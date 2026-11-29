@@ -1,4 +1,4 @@
-import { resolveChristmasWindow } from '../../shared/christmas';
+import { resolveChristmasWindow } from '../../shared/christmas.js';
 import type { PoliticalRecord, RecordSection, RecordVisibility, SiteSettings } from '../../shared/types';
 
 export const ALLOWED_STATUSES = [

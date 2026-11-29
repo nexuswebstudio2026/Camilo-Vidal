@@ -1,4 +1,4 @@
-import { DEFAULT_CHRISTMAS_WINDOW } from '../../shared/christmas';
+import { DEFAULT_CHRISTMAS_WINDOW } from '../../shared/christmas.js';
 import type { PoliticalRecord, SiteSettings } from '../../shared/types';
 
 // Minimal local seed data so the application can boot when no Google Sheet is configured.
