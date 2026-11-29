@@ -13,3 +13,5 @@ data/
 *.key
 *service-account*.json
 .playwright-cli/
+.video-build/
+output/

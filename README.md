@@ -5,9 +5,10 @@ Aplicación web full-stack en español (`lang="es"`) con sitio público editoria
 ## Arquitectura implementada
 
 - **Frontend (`src/`)**: React + TypeScript + Tailwind CSS v4 + React Router.
-  - Tema automático por hora local: Modo día (`6:00 a. m. – 5:59 p. m.`) y Modo noche (`6:00 p. m. – 5:59 a. m.`).
+  - Paleta rojo escarlata (día `#d21f18`, noche `#ff4a35`). Tema automático por hora local (`6:00 a. m. – 5:59 p. m.` día; `6:00 p. m. – 5:59 a. m.` noche) con botón flotante global **Modo día / Modo noche** que fija la preferencia en `localStorage` (`camilo-theme-mode`) y opción **Auto** para volver al horario.
+  - Animación navideña global (nieve y guirnalda), activa del 25 de noviembre al 6 de enero por defecto; se activa, desactiva y reprograma desde `/dashboard` → **Inicio / Panel** → **Animación navideña**.
   - Rutas públicas: `/`, `/vida-personal`, `/vida-politica`, `/proyectos`, `/historia`, `/iniciar-sesion`.
-  - Panel privado: `/dashboard` con barra lateral colapsable pulsando el avatar `ACV` y módulos `Inicio / Panel`, `Vida política` (CRUD), `Base de datos`, `Agentes de IA` y `Sitio público`.
+  - Panel privado: `/dashboard` con barra lateral colapsable pulsando el avatar `ACV` y módulos `Inicio / Panel`, `Vida política` (CRUD), `Proyectos` (CRUD), `Base de datos`, `Agentes de IA` y `Sitio público`.
 - **Backend (`server.ts` + `server/`)**: Express + TypeScript organizado por servicios (`auth`, `sheets`, `ai`, `validation`, `config`).
   - Autenticación con hash `scrypt` + token HMAC-SHA256 en cookie `HttpOnly`, `SameSite=Lax`, más verificación de origen (`Origin`) contra CSRF.
   - Almacenamiento persistente local (`data/store.json`) y fotos subidas en `data/uploads/` (JPG, PNG o WebP, máximo 5 MB).
@@ -15,11 +16,21 @@ Aplicación web full-stack en español (`lang="es"`) con sitio público editoria
 
 ## Estructura de Google Sheets requerida
 
-Si conectas Google Sheets, la primera fila de la hoja debe contener exactamente estos 9 encabezados:
+Si conectas Google Sheets, la primera fila de cada pestaña debe contener los encabezados exactos:
 
-`id`, `section`, `category`, `title`, `period`, `detail`, `status`, `visibility`, `sort_order`
+- **Registros** (`GOOGLE_SHEETS_SHEET_NAME`, por defecto `Registros`): `id`, `section`, `category`, `title`, `period`, `detail`, `status`, `visibility`, `sort_order`.
+- **Proyectos** (`GOOGLE_SHEETS_PROJECTS_SHEET_NAME`, por defecto `Proyectos`): `id`, `type`, `title`, `organization`, `chronology_start`, `chronology_end`, `status`, `detail`, `visibility`, `sort_order`.
+
+La pestaña **Proyectos** es la fuente única tanto de la ruta pública `/proyectos` (solo registros con `visibility === "publica"`) como del módulo **Proyectos** del panel `/dashboard`. Las altas, ediciones y bajas del panel se escriben de inmediato en esa misma pestaña; el servicio crea la pestaña y sus encabezados automáticamente si aún no existen.
 
 - **Caché y disponibilidad**: El backend cachea la lectura de Google Sheets por 60 segundos y respalda en `data/store.json`. Los cambios guardados en el panel se escriben de inmediato; si Google Sheets falla o no tiene credenciales, el panel reporta la incidencia sin ocultar el error y las rutas públicas continúan filtrando estrictamente `visibility === "publica"`.
+
+## Tema y fechas navideñas
+
+- El botón de tema está disponible en todo el sitio, incluido `/dashboard`. La primera pulsación guarda el modo elegido en el navegador; **Auto** elimina esa preferencia y restaura el cambio automático por hora.
+- Las fechas navideñas se guardan en `data/store.json` con el resto de la configuración del sitio (Google Sheets solo sincroniza los enlaces de redes sociales). Se escriben como `AAAA-MM-DD`; la fecha final es inclusiva.
+- Si la fecha final es anterior a la inicial, se interpreta como un periodo anual que cruza el año: con `2026-11-25` → `2026-01-06`, la animación aparece cada año entre el 25 de noviembre y el 6 de enero. Con fechas en orden normal se usa el rango exacto.
+- La capa decorativa es `pointer-events: none` y respeta `prefers-reduced-motion`.
 
 ## Variables de entorno del servidor
 
@@ -35,6 +46,7 @@ Configura estas variables en `.env` (local, ignorado por Git) o en **Settings �
 - `GEMINI_API_KEY`: Clave del servidor para el agente **Auditor Full Stack del sitio Camilo Vidal** y las auditorías programadas.
 - `GOOGLE_SHEETS_SPREADSHEET_ID`: ID de la hoja de cálculo.
 - `GOOGLE_SHEETS_SHEET_NAME`: Nombre de la pestaña (por defecto `Registros`).
+- `GOOGLE_SHEETS_PROJECTS_SHEET_NAME`: Pestaña de proyectos usada por `/proyectos` y por el panel (por defecto `Proyectos`).
 - `GOOGLE_SHEETS_INFORMATION_SHEET_NAME`: Pestaña donde se guarda la URL de la foto (por defecto `Información`).
 - `GOOGLE_SHEETS_ACADEMIC_SHEET_NAME`: Pestaña de vida académica (por defecto `Vida académica`).
 - `GOOGLE_SHEETS_EMPLOYMENT_SHEET_NAME`: Pestaña de vida laboral (por defecto `Vida laboral`).

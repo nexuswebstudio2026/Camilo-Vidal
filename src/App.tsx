@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ChristmasAnimation } from './components/ChristmasAnimation';
 import { PublicLayout } from './components/PublicLayout';
 import { ProfileFavicon } from './components/ProfileFavicon';
+import { ThemeToggle } from './components/ThemeToggle';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PublicDataProvider } from './context/PublicDataContext';
-import { useAutoTheme } from './lib/theme';
+import { ThemeProvider } from './context/ThemeContext';
 import { DashboardPage } from './pages/admin/DashboardPage';
 import { HistoriaPage } from './pages/public/HistoriaPage';
 import { HomePage } from './pages/public/HomePage';
@@ -60,8 +62,6 @@ function GuestOnlyRoute({ children }: { children: ReactNode }) {
 }
 
 function AppRoutes() {
-  useAutoTheme();
-
   return (
     <Routes>
       <Route
@@ -140,12 +140,16 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <PublicDataProvider>
-          <ProfileFavicon />
-          <AppRoutes />
-        </PublicDataProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <PublicDataProvider>
+            <ProfileFavicon />
+            <AppRoutes />
+            <ChristmasAnimation />
+            <ThemeToggle />
+          </PublicDataProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

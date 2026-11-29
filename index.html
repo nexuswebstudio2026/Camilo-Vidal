@@ -3,35 +3,59 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff6f4" />
     <link rel="icon" type="image/png" href="/profile-photo.png" />
     <title>Andrés Camilo Vidal Canchón — Trayectoria comunitaria y servicio público</title>
     <meta
       name="description"
-      content="Sitio oficial de Andrés Camilo Vidal Canchón: biografía confirmada, trayectoria comunitaria en Juntas de Acción Comunal, proyectos y aspiración futura a edil de la Comuna 8 de Pasto."
+      content="Sitio oficial de Andrés Camilo Vidal Canchón: biografía confirmada, trayectoria comunitaria en Juntas de Acción Comunal y proyectos."
     />
     <meta property="og:title" content="Andrés Camilo Vidal Canchón — Trayectoria comunitaria" />
     <meta
       property="og:description"
-      content="Biografía, trabajo comunitario, proyectos y aspiración futura a edil de la Comuna 8 de Pasto."
+      content="Biografía, trabajo comunitario y proyectos."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script>
+      /*
+       * Tema: preferencia manual guardada por el botón global o, si no
+       * existe, franja horaria local (06:00–17:59 día; 18:00–05:59 noche).
+       * Sincronizado con src/lib/theme.ts y src/context/ThemeContext.tsx.
+       */
       (function () {
-        try {
-          var h = new Date().getHours();
-          if (h < 6 || h >= 18) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
+        var STORAGE_KEY = 'camilo-theme-mode';
+        var DAY_START = 6;
+        var NIGHT_START = 18;
+
+        function storedMode() {
+          try {
+            var value = window.localStorage.getItem(STORAGE_KEY);
+            return value === 'light' || value === 'dark' ? value : null;
+          } catch (e) {
+            return null;
           }
-        } catch (e) {}
+        }
+
+        function syncTheme() {
+          var saved = storedMode();
+          var hour = new Date().getHours();
+          var isNight = saved ? saved === 'dark' : hour < DAY_START || hour >= NIGHT_START;
+          document.documentElement.classList.toggle('dark', isNight);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', isNight ? '#140b09' : '#fff6f4');
+          }
+        }
+
+        syncTheme();
+        window.setInterval(syncTheme, 60_000);
       })();
     </script>
   </head>

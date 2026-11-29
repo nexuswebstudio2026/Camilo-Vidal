@@ -168,7 +168,7 @@ export function DashboardPage() {
                     : 'Expandir barra lateral del panel'
                 }
                 title="Pulsa el avatar para abrir o cerrar la barra lateral"
-                className="w-11 h-11 rounded-full overflow-hidden bg-[var(--brand-green)] text-white dark:text-[#0b140f] font-editorial text-base font-semibold tracking-wider flex items-center justify-center shrink-0 border border-[var(--accent-gold)] hover:bg-[var(--brand-green-hover)] transition-colors cursor-pointer"
+                className="w-11 h-11 rounded-full overflow-hidden bg-[var(--brand-green)] text-[var(--brand-primary-ink)] font-editorial text-base font-semibold tracking-wider flex items-center justify-center shrink-0 border border-[var(--accent-gold)] hover:bg-[var(--brand-green-hover)] transition-colors cursor-pointer"
               >
                 {settings?.authorizedPhotoUrl ? (
                   <img src={settings.authorizedPhotoUrl} alt="" className="w-full h-full object-cover" />

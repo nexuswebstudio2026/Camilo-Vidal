@@ -1,3 +1,4 @@
+import { DEFAULT_CHRISTMAS_WINDOW } from '../../shared/christmas';
 import type { PoliticalRecord, SiteSettings } from '../../shared/types';
 
 // Minimal local seed data so the application can boot when no Google Sheet is configured.
@@ -8,9 +9,9 @@ export const INITIAL_SETTINGS: SiteSettings = {
   projects: {
     jacSummary: '',
     nexusSummary: '',
-    edilSummary: '',
   },
   personalNote: '',
   authorizedPhotoUrl: '/profile-photo.png',
   authorizedPhotoCaption: '',
+  christmas: { ...DEFAULT_CHRISTMAS_WINDOW },
 };

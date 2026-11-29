@@ -144,8 +144,8 @@ export function LoginPage() {
   if (session.authenticated) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 space-y-5">
-          <p className="text-xs uppercase tracking-widest text-[var(--accent-gold)] font-medium">
+        <div className="surface card-pad space-y-5">
+          <p className="eyebrow">
             Sesión activa
           </p>
           <h1 className="font-editorial text-3xl font-semibold text-[var(--text-ink)]">
@@ -157,14 +157,14 @@ export function LoginPage() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               to="/dashboard"
-              className="px-5 py-2.5 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-white dark:text-[#0b140f] hover:bg-[var(--brand-green-hover)]"
+              className="btn btn-primary"
             >
               Ir al panel privado
             </Link>
             <button
               type="button"
               onClick={() => void logout()}
-              className="px-5 py-2.5 rounded-md text-sm font-semibold border border-[var(--border-hairline)] text-[var(--text-ink)] hover:bg-[var(--bg-surface)] cursor-pointer"
+              className="btn btn-secondary"
             >
               Cerrar sesión
             </button>
@@ -176,9 +176,9 @@ export function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-14 sm:py-20">
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-8 space-y-6">
+      <div className="surface card-pad space-y-6">
         <header className="space-y-2">
-          <p className="text-xs uppercase tracking-widest text-[var(--accent-gold)] font-medium">
+          <p className="eyebrow">
             {isSetupMode ? 'Configuración inicial' : 'Panel privado'}
           </p>
           <h1 className="font-editorial text-3xl font-semibold text-[var(--text-ink)]">
@@ -211,7 +211,7 @@ export function LoginPage() {
               <div className="space-y-1.5">
                 <label htmlFor="recovery-new-password" className="block text-xs font-semibold text-[var(--text-ink)]">Nueva contraseña</label>
                 <div className="relative">
-                  <input id="recovery-new-password" type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3.5 pr-10 py-2.5 text-sm rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)]" />
+                  <input id="recovery-new-password" type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="input pr-10" />
                   <button type="button" onClick={() => setShowNewPassword((shown) => !shown)} aria-label={showNewPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={showNewPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer">
                     {showNewPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                   </button>
@@ -220,13 +220,13 @@ export function LoginPage() {
               <div className="space-y-1.5">
                 <label htmlFor="recovery-confirm-password" className="block text-xs font-semibold text-[var(--text-ink)]">Confirmar nueva contraseña</label>
                 <div className="relative">
-                  <input id="recovery-confirm-password" type={showConfirmNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} className="w-full px-3.5 pr-10 py-2.5 text-sm rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)]" />
+                  <input id="recovery-confirm-password" type={showConfirmNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} className="input pr-10" />
                   <button type="button" onClick={() => setShowConfirmNewPassword((shown) => !shown)} aria-label={showConfirmNewPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={showConfirmNewPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer">
                     {showConfirmNewPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                   </button>
                 </div>
               </div>
-              <button type="submit" disabled={submitting} className="w-full py-2.5 px-4 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-white dark:text-[#0b140f] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 transition-colors cursor-pointer">
+              <button type="submit" disabled={submitting} className="btn btn-primary w-full">
                 {submitting ? 'Restableciendo...' : 'Restablecer contraseña y entrar'}
               </button>
               <button type="button" onClick={() => { setRecoveryMode(false); setError(null); }} className="w-full py-2 text-sm text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer">Volver al inicio de sesión</button>
@@ -246,7 +246,7 @@ export function LoginPage() {
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)]"
+              className="input"
               placeholder="Usuario"
             />
           </div>
@@ -263,7 +263,7 @@ export function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 pr-10 py-2.5 text-sm rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)]"
+                className="input pr-10"
                 placeholder="Contraseña"
               />
               <button type="button" onClick={() => setShowPassword((shown) => !shown)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer">
@@ -288,7 +288,7 @@ export function LoginPage() {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-3.5 pr-10 py-2.5 text-sm rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)]"
+                  className="input pr-10"
                 />
                 <button type="button" onClick={() => setShowConfirmPassword((shown) => !shown)} aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer">
                   {showConfirmPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
@@ -300,7 +300,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-white dark:text-[#0b140f] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 transition-colors cursor-pointer"
+            className="btn btn-primary w-full"
           >
             {submitting
               ? 'Verificando...'

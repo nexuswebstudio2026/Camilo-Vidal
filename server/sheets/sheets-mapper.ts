@@ -1,4 +1,5 @@
 import type { PoliticalRecord, RecordSection, RecordVisibility } from '../../shared/types';
+import { withoutEdilPoliticalRecords } from '../../shared/visible-content.js';
 import { inferSectionFromText } from '../validation/records.js';
 
 export const SHEET_HEADERS = [
@@ -64,7 +65,7 @@ export function recordToRowArray(record: PoliticalRecord): string[] {
 }
 
 export function filterPublicRecords(records: PoliticalRecord[]): PoliticalRecord[] {
-  return records
+  return withoutEdilPoliticalRecords(records)
     .filter((r) => r.visibility === 'publica')
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order);

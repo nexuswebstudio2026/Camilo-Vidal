@@ -322,7 +322,7 @@ export function AdminAiAgentsTab() {
                   type="button"
                   onClick={handleRunAudit}
                   disabled={runningAudit}
-                  className="px-5 py-2.5 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-white dark:text-[#0b140f] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2.5 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-[var(--brand-primary-ink)] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
                 >
                   {runningAudit ? 'Ejecutando auditoría de solo lectura...' : 'Ejecutar auditoría ahora'}
                 </button>
@@ -504,7 +504,7 @@ export function AdminAiAgentsTab() {
               <button
                 type="submit"
                 disabled={creatingTask}
-                className="px-5 py-2 rounded-md text-xs font-semibold bg-[var(--brand-green)] text-white dark:text-[#0b140f] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
+                className="px-5 py-2 rounded-md text-xs font-semibold bg-[var(--brand-green)] text-[var(--brand-primary-ink)] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
               >
                 {creatingTask ? 'Guardando...' : 'Crear automatización'}
               </button>

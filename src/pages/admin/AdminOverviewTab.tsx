@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { resolveChristmasWindow } from '../../../shared/christmas';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -42,12 +43,17 @@ export function AdminOverviewTab({ records, sheetsStatus, settings, onSettingsSa
   const [form, setForm] = useState<SiteSettings>(() => ({
     ...settings,
     socialLinks: withDefaultSocialLinks(settings.socialLinks),
+    christmas: resolveChristmasWindow(settings.christmas),
   }));
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    setForm({ ...settings, socialLinks: withDefaultSocialLinks(settings.socialLinks) });
+    setForm({
+      ...settings,
+      socialLinks: withDefaultSocialLinks(settings.socialLinks),
+      christmas: resolveChristmasWindow(settings.christmas),
+    });
   }, [settings]);
 
   const publicCount = records.filter((r) => r.visibility === 'publica').length;
@@ -77,7 +83,7 @@ export function AdminOverviewTab({ records, sheetsStatus, settings, onSettingsSa
         type: data.sheetsWarning ? 'error' : 'success',
         text: data.sheetsWarning
           ? `La configuración quedó guardada localmente, pero Google Sheets no se actualizó: ${String(data.sheetsWarning)}`
-          : 'Configuración guardada y redes sincronizadas con Google Sheets.',
+          : 'Configuración guardada: redes sincronizadas con Google Sheets y fechas navideñas actualizadas.',
       });
     } catch {
       setFeedback({ type: 'error', text: 'Error de red al guardar la configuración.' });
@@ -223,11 +229,74 @@ export function AdminOverviewTab({ records, sheetsStatus, settings, onSettingsSa
 
         </div>
 
+        <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
+          <h3 className="text-sm font-semibold text-[var(--text-ink)]">
+            Animación navideña
+          </h3>
+          <p className="text-xs text-[var(--text-muted)]">
+            Activa la nieve y la guirnalda del sitio dentro de este periodo. Las fechas se guardan en la configuración del sitio.
+          </p>
+          <label className="flex items-center gap-2 text-xs text-[var(--text-ink)]">
+            <input
+              id="christmas-enabled"
+              type="checkbox"
+              checked={form.christmas.enabled}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  christmas: { ...form.christmas, enabled: e.target.checked },
+                })
+              }
+              className="size-4 accent-[var(--brand-primary)]"
+            />
+            Mostrar animación navideña
+          </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label htmlFor="christmas-start" className="block text-xs font-medium text-[var(--text-ink)]">
+                Fecha de inicio
+              </label>
+              <input
+                id="christmas-start"
+                type="date"
+                value={form.christmas.start}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    christmas: { ...form.christmas, start: e.target.value },
+                  })
+                }
+                className="w-full px-3 py-2 text-xs font-mono-tabular rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)]"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="christmas-end" className="block text-xs font-medium text-[var(--text-ink)]">
+                Fecha final (incluida)
+              </label>
+              <input
+                id="christmas-end"
+                type="date"
+                value={form.christmas.end}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    christmas: { ...form.christmas, end: e.target.value },
+                  })
+                }
+                className="w-full px-3 py-2 text-xs font-mono-tabular rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)]"
+              />
+            </div>
+          </div>
+          <p className="text-[0.7rem] text-[var(--text-muted)]">
+            Si la fecha final es anterior a la inicial, el periodo se repite cada año (por ejemplo, 25 de noviembre a 6 de enero).
+          </p>
+        </div>
+
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2.5 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-white dark:text-[#0b140f] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
+            className="px-5 py-2.5 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-[var(--brand-primary-ink)] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
           >
             {saving ? 'Guardando...' : 'Guardar configuración'}
           </button>

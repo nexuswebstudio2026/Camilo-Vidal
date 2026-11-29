@@ -5,8 +5,8 @@ const PUBLIC_ROUTES = [
   { path: '/', title: 'Inicio', desc: 'Portada institucional, biografía breve y marco visual autorizado.' },
   { path: '/vida-academica', title: 'Vida académica', desc: 'Estudios, programas, cursos, diplomados y conocimientos registrados.' },
   { path: '/vida-laboral', title: 'Vida laboral', desc: 'Experiencia profesional, cargos y actividades registradas.' },
-  { path: '/vida-politica', title: 'Vida política', desc: 'Etapas en la JAC, hitos comunitarios, aspiración 2027 y proyección condicional.' },
-  { path: '/proyectos', title: 'Proyectos', desc: 'Junta de Acción Comunal, Nexus Web Studio y proyecto hacia edil.' },
+  { path: '/vida-politica', title: 'Vida política', desc: 'Etapas en la JAC e hitos comunitarios documentados.' },
+  { path: '/proyectos', title: 'Proyectos', desc: 'Junta de Acción Comunal y Nexus Web Studio.' },
   { path: '/historia', title: 'Biografía', desc: 'Línea temporal completa y verificada.' },
 ];
 

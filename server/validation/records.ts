@@ -1,3 +1,4 @@
+import { resolveChristmasWindow } from '../../shared/christmas';
 import type { PoliticalRecord, RecordSection, RecordVisibility, SiteSettings } from '../../shared/types';
 
 export const ALLOWED_STATUSES = [
@@ -122,6 +123,13 @@ function isValidLocalProfilePhotoPath(url: string): boolean {
   return /^\/(?:profile-photo\.png|uploads\/profile-[0-9a-f-]+\.(?:jpg|png|webp))$/i.test(url);
 }
 
+function isValidIsoDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
 export function validateSiteSettingsInput(raw: Record<string, unknown>): ValidationResult<SiteSettings> {
   const errors: Record<string, string> = {};
   const socialRaw = Array.isArray(raw.socialLinks) ? raw.socialLinks : null;
@@ -155,6 +163,15 @@ export function validateSiteSettingsInput(raw: Record<string, unknown>): Validat
     errors.authorizedPhotoUrl = 'La URL de fotografía autorizada debe usar http://, https:// o una ruta local de foto del sitio.';
   }
 
+  const christmasRaw =
+    raw.christmas && typeof raw.christmas === 'object' ? (raw.christmas as Record<string, unknown>) : {};
+  if (christmasRaw.start !== undefined && !isValidIsoDate(christmasRaw.start)) {
+    errors['christmas.start'] = 'La fecha de inicio navideña debe tener el formato AAAA-MM-DD.';
+  }
+  if (christmasRaw.end !== undefined && !isValidIsoDate(christmasRaw.end)) {
+    errors['christmas.end'] = 'La fecha final navideña debe tener el formato AAAA-MM-DD.';
+  }
+
   if (Object.keys(errors).length > 0) {
     return { ok: false, errors };
   }
@@ -166,11 +183,15 @@ export function validateSiteSettingsInput(raw: Record<string, unknown>): Validat
       projects: {
         jacSummary: sanitizeText(projectsRaw?.jacSummary, 1600),
         nexusSummary: sanitizeText(projectsRaw?.nexusSummary, 1600),
-        edilSummary: sanitizeText(projectsRaw?.edilSummary, 1600),
       },
       personalNote: sanitizeText(raw.personalNote, 2000),
       authorizedPhotoUrl,
       authorizedPhotoCaption: sanitizeText(raw.authorizedPhotoCaption, 220),
+      christmas: resolveChristmasWindow({
+        enabled: typeof christmasRaw.enabled === 'boolean' ? christmasRaw.enabled : undefined,
+        start: isValidIsoDate(christmasRaw.start) ? christmasRaw.start : undefined,
+        end: isValidIsoDate(christmasRaw.end) ? christmasRaw.end : undefined,
+      }),
     },
   };
 }

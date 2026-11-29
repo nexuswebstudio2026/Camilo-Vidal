@@ -351,7 +351,7 @@ export function AdminPoliticalCrudTab({ records, onRefreshAll }: Props) {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-white dark:text-[#0b140f] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-semibold bg-[var(--brand-green)] text-[var(--brand-primary-ink)] hover:bg-[var(--brand-green-hover)] disabled:opacity-60 cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>

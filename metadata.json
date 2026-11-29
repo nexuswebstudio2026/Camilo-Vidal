@@ -1,6 +1,6 @@
 {
   "name": "Andrés Camilo Vidal Canchón",
-  "description": "Sitio oficial, trayectoria comunitaria y panel administrativo de Andrés Camilo Vidal Canchón (Comuna 8 de Pasto).",
+  "description": "Sitio oficial, trayectoria comunitaria y panel administrativo de Andrés Camilo Vidal Canchón (Pasto).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -49,13 +49,13 @@ export function VidaAcademicaPage() {
     : records.filter((record) => record.type === type).length;
 
   return (
-    <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-10">
-      <header className="border-b border-[var(--border-hairline)] pb-8">
+    <article className="page-container section-pad space-y-10">
+      <header className="border-b hairline pb-10">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_15rem] gap-8 items-center">
           <div className="space-y-4">
-            <p className="text-xs font-medium tracking-widest uppercase text-[var(--accent-gold)]">Formación · Registro académico</p>
-            <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-[var(--text-ink)]">Vida académica</h1>
-            <p className="text-base text-[var(--text-muted)] max-w-prose leading-relaxed">
+            <p className="eyebrow">Formación · Registro académico</p>
+            <h1 className="display-title">Vida académica</h1>
+            <p className="lead">
               Estudios, programas en curso, cursos, diplomados y áreas de conocimiento registrados por Andrés Camilo Vidal Canchón.
             </p>
           </div>
@@ -63,7 +63,7 @@ export function VidaAcademicaPage() {
         </div>
       </header>
 
-      {loading && <p className="p-6 rounded-xl border border-[var(--border-hairline)] text-sm text-[var(--text-muted)]">Cargando registros desde Google Sheets…</p>}
+      {loading && <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">Cargando registros desde Google Sheets…</p>}
       {error && <p role="alert" className="p-6 rounded-xl border border-[var(--status-error)] text-sm text-[var(--status-error)]">{error}</p>}
       {!loading && !error && (records.length ? (
         <>
@@ -77,38 +77,38 @@ export function VidaAcademicaPage() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setSelectedType(type)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${selected ? 'border-[var(--brand-green)] bg-[var(--brand-green)] text-white' : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-ink)] hover:border-[var(--brand-green)]'}`}
+                className="chip"
               >
-                <span>{type}</span><span className={selected ? 'text-white/75' : 'text-[var(--text-muted)]'}>{countForType(type)}</span>
+                <span>{type}</span><span className={selected ? 'text-[var(--brand-primary-ink)] opacity-75' : 'text-[var(--text-muted)]'}>{countForType(type)}</span>
               </button>;
             })}
           </div>
         </section>
         {filteredRecords.length ? <ol className="space-y-4">
           {filteredRecords.map((record) => (
-            <li key={record.id} className="p-6 sm:p-7 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] space-y-3">
+            <li key={record.id} className="surface card-pad space-y-3">
               <div className="flex flex-wrap gap-2 items-center text-xs text-[var(--text-muted)]">
                 <span className="text-[var(--accent-gold)] uppercase tracking-wider font-semibold">{record.type}</span>
                 <span aria-hidden="true">·</span><span>{chronology(record)}</span>
                 <span aria-hidden="true">·</span><span>{record.status}</span>
               </div>
-              <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">{record.title}</h2>
+              <h2 className="card-title">{record.title}</h2>
               {record.institution && <p className="text-sm font-medium text-[var(--text-ink)]">{record.institution}</p>}
-              <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-prose leading-relaxed">{record.detail}</p>
-              {record.support_url && <button type="button" onClick={() => setPreviewRecord(record)} className="inline-flex items-center rounded-md border border-[var(--brand-green)] px-4 py-2 text-sm font-medium text-[var(--brand-green)] hover:bg-[var(--brand-green)] hover:text-white transition-colors">Ver certificado PDF</button>}
+              <p className="text-sm sm:lead">{record.detail}</p>
+              {record.support_url && <button type="button" onClick={() => setPreviewRecord(record)} className="btn btn-secondary btn-sm">Ver certificado PDF</button>}
             </li>
           ))}
-        </ol> : <p className="p-6 rounded-xl border border-[var(--border-hairline)] text-sm text-[var(--text-muted)]">No hay registros públicos para el tipo {selectedType}.</p>}
+        </ol> : <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">No hay registros públicos para el tipo {selectedType}.</p>}
         </>
-      ) : <p className="p-6 rounded-xl border border-[var(--border-hairline)] text-sm text-[var(--text-muted)]">Aún no hay registros académicos públicos.</p>)}
+      ) : <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">Aún no hay registros académicos públicos.</p>)}
       {previewRecord && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setPreviewRecord(null); }} onKeyDown={(event) => { if (event.key === 'Escape') setPreviewRecord(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="academic-pdf-title" className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] shadow-2xl">
-          <header className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] p-4 sm:p-5">
-            <div><p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-gold)]">Soporte académico</p><h2 id="academic-pdf-title" className="mt-1 font-editorial text-xl font-semibold text-[var(--text-ink)]">{previewRecord.title}</h2></div>
+          <header className="flex items-start justify-between gap-4 border-b hairline p-4 sm:p-5">
+            <div><p className="eyebrow">Soporte académico</p><h2 id="academic-pdf-title" className="mt-1 font-editorial text-xl font-semibold text-[var(--text-ink)]">{previewRecord.title}</h2></div>
             <button type="button" onClick={() => setPreviewRecord(null)} aria-label="Cerrar visor del certificado" className="rounded-md border border-[var(--border-hairline)] px-3 py-2 text-sm">Cerrar</button>
           </header>
           {drivePreviewUrl(previewRecord.support_url) ? <iframe src={drivePreviewUrl(previewRecord.support_url)} title={`Certificado PDF: ${previewRecord.title}`} className="min-h-[55vh] flex-1 bg-white" allow="autoplay" /> : <p className="p-6 text-sm text-[var(--text-muted)]">El enlace de soporte no es una URL válida de Google Drive.</p>}
-          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] p-4 text-xs text-[var(--text-muted)]">
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t hairline p-4 text-xs text-[var(--text-muted)]">
             <span>Google Drive conserva los permisos actuales del archivo. Si solicita acceso, ábrelo con una cuenta autorizada.</span>
             <a href={previewRecord.support_url} target="_blank" rel="noreferrer" className="font-semibold text-[var(--brand-green)] underline">Abrir en Google Drive</a>
           </footer>

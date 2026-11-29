@@ -4,7 +4,7 @@ import type { ProjectRecord, ProjectRecordType, RecordVisibility } from '../../.
 import { sortProjectRecords } from '../../../shared/projects';
 import { useAuth } from '../../context/AuthContext';
 
-const TYPES: ProjectRecordType[] = ['Junta de Acción Comunal', 'Nexus Web Studio', 'Campaña política como edil', 'Otro'];
+const TYPES: ProjectRecordType[] = ['Junta de Acción Comunal', 'Nexus Web Studio', 'Otro'];
 const EMPTY = {
   type: 'Junta de Acción Comunal' as ProjectRecordType,
   title: '',
@@ -110,7 +110,7 @@ export function AdminProjectsCrudTab() {
       <div className="space-y-2">
         <p className="text-xs uppercase tracking-widest text-[var(--accent-gold)]">Google Sheets · Proyectos</p>
         <h1 className="font-editorial text-3xl sm:text-4xl font-semibold">Gestión de proyectos</h1>
-        <p className="text-sm text-[var(--text-muted)]">Administra proyectos de la Junta de Acción Comunal, Nexus Web Studio y la campaña cívica. Los cambios se guardan en la hoja “Proyectos”.</p>
+        <p className="text-sm text-[var(--text-muted)]">Administra proyectos de la Junta de Acción Comunal y Nexus Web Studio. Los cambios se guardan en la hoja “Proyectos”.</p>
       </div>
       <button type="button" onClick={() => void load()} className="inline-flex items-center gap-2 rounded-md border border-[var(--border-hairline)] px-4 py-2 text-sm"><RefreshCw className="w-4 h-4"/>Actualizar</button>
     </header>

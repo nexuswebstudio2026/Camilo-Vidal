@@ -4,8 +4,10 @@ import path from 'node:path';
 import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
+import { resolveChristmasWindow } from '../../shared/christmas.js';
 import { compareRecordsById, inferEmploymentSector, sortRecordsById } from '../../shared/employment.js';
 import { sortProjectRecords } from '../../shared/projects.js';
+import { withoutEdilProjectRecords } from '../../shared/visible-content.js';
 import {
   filterPublicRecords,
   recordToRowArray,
@@ -112,6 +114,10 @@ export class SheetsRepositoryService {
           const migrated = {
             ...parsed,
             records: parsed.records.map(normalizeStoredRecord),
+            settings: {
+              ...parsed.settings,
+              christmas: resolveChristmasWindow(parsed.settings.christmas),
+            },
           };
           this.saveLocalStore(migrated);
           return migrated;
@@ -1147,7 +1153,8 @@ export class SheetsRepositoryService {
 
   async getProjectRecords(publicOnly = false): Promise<ProjectRecord[]> {
     const records = await this.readProjectRecords();
-    return sortProjectRecords(publicOnly ? records.filter((record) => record.visibility === 'publica') : records);
+    const filtered = publicOnly ? records.filter((record) => record.visibility === 'publica') : records;
+    return sortProjectRecords(withoutEdilProjectRecords(filtered));
   }
 
   async getCommunityManagementRecords(publicOnly = true): Promise<CommunityManagementRecord[]> {

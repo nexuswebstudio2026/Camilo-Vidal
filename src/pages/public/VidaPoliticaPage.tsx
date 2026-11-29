@@ -7,7 +7,7 @@ import { usePublicData } from '../../context/PublicDataContext';
 
 function RecordRow({ item }: { item: PoliticalRecord }) {
   return (
-    <li className="py-5 border-b border-[var(--border-hairline)] last:border-b-0 space-y-2">
+    <li className="py-5 border-b hairline last:border-b-0 space-y-2">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)]">
         <span className="font-mono-tabular font-medium text-[var(--accent-gold)]">
           {formatRecordChronology(item)}
@@ -15,10 +15,10 @@ function RecordRow({ item }: { item: PoliticalRecord }) {
         <span aria-hidden="true">·</span>
         <span>{item.status}</span>
       </div>
-      <h3 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
+      <h3 className="card-title">
         {item.title}
       </h3>
-      <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-prose leading-relaxed">
+      <p className="text-sm sm:lead">
         {item.detail}
       </p>
     </li>
@@ -65,23 +65,20 @@ export function VidaPoliticaPage() {
   const presTimelineRecords = orderedRecords.filter(
     (r) => r.section === 'presidente_jac' && !/candidat|aspiraci|edil/i.test(`${r.title} ${r.detail}`)
   );
-  const aspiracionRecords = orderedRecords.filter(
-    (r) => r.section === 'aspiracion_edil' || /candidat|aspiraci|edil/i.test(`${r.title} ${r.detail}`)
-  );
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-14">
-      <header className="border-b border-[var(--border-hairline)] pb-8">
+    <div className="page-container section-pad space-y-14">
+      <header className="border-b hairline pb-10">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_15rem] gap-8 items-center">
           <div className="space-y-4">
-            <p className="text-xs font-medium tracking-widest uppercase text-[var(--accent-gold)]">
+            <p className="eyebrow">
               Vida política · Trayectoria comunitaria por etapas
             </p>
-            <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-[var(--text-ink)]">
+            <h1 className="display-title">
               Del liderazgo comunal a la participación local
             </h1>
-            <p className="text-base text-[var(--text-muted)] max-w-prose leading-relaxed">
-              Recorrido documentado de Andrés Camilo Vidal Canchón en Juntas de Acción Comunal, su aspiración futura como edil de la Comuna 8 de Pasto y un espacio condicional preparado para una eventual gestión pública.
+            <p className="lead">
+              Recorrido documentado de Andrés Camilo Vidal Canchón en las Juntas de Acción Comunal y los hitos vecinales que conforman su trayectoria comunitaria.
             </p>
           </div>
           <PublicPortrait src={settings?.authorizedPhotoUrl} />
@@ -89,7 +86,7 @@ export function VidaPoliticaPage() {
       </header>
 
       {loading && (
-        <div className="p-8 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-sm text-[var(--text-muted)]">
+        <div className="surface card-pad text-sm text-[var(--text-muted)]">
           Cargando trayectoria comunitaria...
         </div>
       )}
@@ -162,7 +159,7 @@ export function VidaPoliticaPage() {
                 </span>
               </button>
               {showManagements && (
-                <div id="gestiones-jac" className="border-t border-[var(--border-hairline)] px-5 sm:px-6">
+                <div id="gestiones-jac" className="border-t hairline px-5 sm:px-6">
                   {managementsLoading ? (
                     <p className="py-5 text-sm text-[var(--text-muted)]">Cargando gestiones desde Google Sheets…</p>
                   ) : managementsError ? (
@@ -179,7 +176,7 @@ export function VidaPoliticaPage() {
                             {(item.chronology || item.status) && <span>{item.chronology || item.status}</span>}
                           </div>
                           <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
-                          <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-prose leading-relaxed">{item.detail}</p>
+                          <p className="text-sm sm:lead">{item.detail}</p>
                         </li>
                       ))}
                     </ul>
@@ -199,24 +196,6 @@ export function VidaPoliticaPage() {
               </ul>
             )}
           </section>
-
-          {/* Etapa 3 */}
-          <section aria-labelledby="etapa-aspiracion" className="space-y-4">
-            <div className="space-y-1">
-              <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--accent-gold)]">
-                Etapa 03 · Proyecto hacia octubre de 2027
-              </p>
-              <h2 id="etapa-aspiracion" className="font-editorial text-3xl font-semibold text-[var(--text-ink)]">
-                Aspiración a edil de la Comuna 8
-              </h2>
-            </div>
-            <ul className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-6">
-              {aspiracionRecords.map((item) => (
-                <RecordRow key={item.id} item={item} />
-              ))}
-            </ul>
-          </section>
-
         </div>
       )}
     </div>

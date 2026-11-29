@@ -10,6 +10,7 @@ import { AuthService, type AuthenticatedRequest } from './server/auth/auth.servi
 import { loadServerConfig } from './server/config/env.js';
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
+import { withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
 import {
   validatePoliticalRecordInput,
   validateSiteSettingsInput,
@@ -268,7 +269,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const records = await sheetsService.getAllRecords(forceSync);
       const sheetsStatus = sheetsService.getSheetsStatus();
       const settings = await sheetsService.getPublicSettings();
-      res.json({ records, sheetsStatus, settings });
+      res.json({ records: withoutEdilPoliticalRecords(records), sheetsStatus, settings });
     } catch {
       res.status(500).json({ error: 'No fue posible consultar los registros administrativos.' });
     }
@@ -342,7 +343,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   adminRouter.get('/project-records', async (_req, res) => {
     try {
-      res.json({ records: await sheetsService.getProjectRecords(false) });
+      res.json({ records: withoutEdilProjectRecords(await sheetsService.getProjectRecords(false)) });
     } catch (error) {
       res.status(503).json({ error: error instanceof Error ? error.message : 'No fue posible consultar los proyectos.' });
     }

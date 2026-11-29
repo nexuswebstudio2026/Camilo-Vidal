@@ -114,11 +114,15 @@ export interface SiteSettings {
   projects: {
     jacSummary: string;
     nexusSummary: string;
-    edilSummary: string;
   };
   personalNote: string;
   authorizedPhotoUrl: string;
   authorizedPhotoCaption: string;
+  christmas: {
+    enabled: boolean;
+    start: string;
+    end: string;
+  };
 }
 
 export interface AuditReport {
