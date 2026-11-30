@@ -155,6 +155,9 @@ export function VidaPoliticaPage() {
     (r) => r.section === 'presidente_jac' && !/candidat|aspiraci|edil/i.test(`${r.title} ${r.detail}`)
   );
   const selectedRecord = orderedRecords.find((r) => r.id === selectedRecordId) || null;
+  const sourceLinks = managements
+    .filter((item) => item.source_url)
+    .sort((a, b) => a.sort_order - b.sort_order);
 
   return (
     <div className="page-container section-pad space-y-14">
@@ -170,6 +173,23 @@ export function VidaPoliticaPage() {
             <p className="lead">
               Recorrido documentado de Andrés Camilo Vidal Canchón en las Juntas de Acción Comunal y los hitos vecinales que conforman su trayectoria comunitaria.
             </p>
+            {sourceLinks.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                <span className="text-[var(--text-muted)]">Fuentes y publicaciones:</span>
+                {sourceLinks.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Ver publicación: ${item.title}`}
+                    className="text-link inline-flex font-semibold"
+                  >
+                    Ver publicación ↗
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
           <PublicPortrait src={settings?.authorizedPhotoUrl} />
         </div>
