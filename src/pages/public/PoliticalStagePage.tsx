@@ -80,25 +80,6 @@ export function PoliticalStagePage({ stage }: { stage: PoliticalStage }) {
             </nav>
             <p className="eyebrow">{config.eyebrow}</p>
             <h1 className="display-title">{config.title}</h1>
-            {linkedManagements.filter((item) => item.source_url).length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                <span className="text-[var(--text-muted)]">Fuentes y publicaciones:</span>
-                {linkedManagements
-                  .filter((item) => item.source_url)
-                  .map((item) => (
-                    <a
-                      key={item.id}
-                      href={item.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Ver publicación: ${item.title}`}
-                      className="text-link inline-flex font-semibold"
-                    >
-                      {item.source_url.replace(/^https?:\/\/(www\.)?/, '')}
-                    </a>
-                  ))}
-              </div>
-            )}
             <p className="lead">{config.lead}</p>
           </div>
           <PublicPortrait src={settings?.authorizedPhotoUrl} />
