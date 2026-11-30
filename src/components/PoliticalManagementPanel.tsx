@@ -54,9 +54,28 @@ export function PoliticalManagementPanel({
                     target="_blank"
                     rel="noopener noreferrer"
                     title={item.source_url}
-                    className="text-link inline-block max-w-full break-all text-xs sm:text-sm"
+                    aria-label={`Abrir publicación en Facebook: ${item.title}`}
+                    className="block rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3 transition-colors hover:border-[var(--accent-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
                   >
-                    {item.source_url.replace(/^https?:\/\/(www\.)?/, '')}
+                    <span className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-gold-soft)] font-editorial text-xl font-bold text-[var(--accent-gold)]"
+                      >
+                        f
+                      </span>
+                      <span className="min-w-0 flex-1 space-y-1">
+                        <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+                          Facebook · Vista previa del enlace
+                        </span>
+                        <span className="block break-all font-mono-tabular text-xs text-[var(--text-muted)]">
+                          {item.source_url}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-ink)]">
+                          Abrir publicación <span aria-hidden="true">↗</span>
+                        </span>
+                      </span>
+                    </span>
                   </a>
                 )}
                 <p className="text-sm sm:lead">{item.detail}</p>
