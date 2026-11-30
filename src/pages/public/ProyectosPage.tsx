@@ -1,6 +1,6 @@
 import { Building2, Code2, FolderKanban, GraduationCap, Landmark } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { ProjectRecord } from '../../../shared/types';
+import type { ProjectRecord, ProjectRecordType } from '../../../shared/types';
 import { sortProjectRecords } from '../../../shared/projects';
 import { withoutEdilProjectRecords } from '../../../shared/visible-content';
 import { PublicPortrait } from '../../components/PublicPortrait';
@@ -22,6 +22,7 @@ function chronology(record: ProjectRecord) {
 export function ProyectosPage() {
   const { settings } = usePublicData();
   const [records, setRecords] = useState<ProjectRecord[]>([]);
+  const [selectedType, setSelectedType] = useState<ProjectRecordType | 'Todos'>('Todos');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -41,6 +42,15 @@ export function ProyectosPage() {
     return () => { active = false; };
   }, []);
 
+  const typeOrder: ProjectRecordType[] = ['Proyectos Web', 'Politica', 'Estudios', 'Junta de Acción Comunal', 'Nexus Web Studio', 'Otro'];
+  const availableTypes = typeOrder.filter((type) => records.some((record) => record.type === type));
+  const filteredRecords = selectedType === 'Todos'
+    ? records
+    : records.filter((record) => record.type === selectedType);
+  const countForType = (type: ProjectRecordType | 'Todos') => type === 'Todos'
+    ? records.length
+    : records.filter((record) => record.type === type).length;
+
   return (
     <article className="page-container section-pad space-y-10">
       <header className="border-b hairline pb-10">
@@ -59,8 +69,26 @@ export function ProyectosPage() {
       {loading && <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">Cargando proyectos desde Google Sheets…</p>}
       {error && <p role="alert" className="p-6 rounded-xl border border-[var(--status-error)] text-sm text-[var(--status-error)]">{error}</p>}
       {!loading && !error && (records.length ? (
-        <ol className="space-y-4">
-          {records.map((record) => {
+        <>
+        <section className="space-y-3" aria-label="Filtrar proyectos por tipo">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">Filtrar por tipo</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de proyecto">
+            {(['Todos', ...availableTypes] as Array<ProjectRecordType | 'Todos'>).map((type) => {
+              const selected = selectedType === type;
+              return <button
+                key={type}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setSelectedType(type)}
+                className="chip"
+              >
+                <span>{type}</span><span className={selected ? 'text-[var(--brand-primary-ink)] opacity-75' : 'text-[var(--text-muted)]'}>{countForType(type)}</span>
+              </button>;
+            })}
+          </div>
+        </section>
+        {filteredRecords.length ? <ol className="space-y-4">
+          {filteredRecords.map((record) => {
             const Icon = TYPE_ICONS[record.type] || FolderKanban;
             return (
               <li key={record.id} className="surface card-pad space-y-3">
@@ -76,7 +104,8 @@ export function ProyectosPage() {
               </li>
             );
           })}
-        </ol>
+        </ol> : <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">No hay proyectos públicos para el tipo {selectedType}.</p>}
+        </>
       ) : <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">Aún no hay proyectos públicos registrados.</p>)}
     </article>
   );
