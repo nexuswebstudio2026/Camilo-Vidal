@@ -8,6 +8,7 @@
     { "source": "/vida-personal", "destination": "/index.html" },
     { "source": "/vida-laboral", "destination": "/index.html" },
     { "source": "/vida-politica", "destination": "/index.html" },
+    { "source": "/vida-politica/:path*", "destination": "/index.html" },
     { "source": "/proyectos", "destination": "/index.html" },
     { "source": "/historia", "destination": "/index.html" },
     { "source": "/iniciar-sesion", "destination": "/index.html" },

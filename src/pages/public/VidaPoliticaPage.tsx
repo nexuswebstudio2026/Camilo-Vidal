@@ -98,18 +98,51 @@ export function VidaPoliticaPage() {
             <p className="lead">
               Recorrido documentado de Andrés Camilo Vidal Canchón en las Juntas de Acción Comunal y los hitos vecinales que conforman su trayectoria comunitaria.
             </p>
-            <nav aria-label="Etapas de vida política" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-              <Link to="/vida-politica/secretario-jac" className="text-link inline-flex">
-                Etapa Secretario JAC →
-              </Link>
-              <Link to="/vida-politica/presidente-jac" className="text-link inline-flex">
-                Etapa Presidente JAC →
-              </Link>
-            </nav>
           </div>
           <PublicPortrait src={settings?.authorizedPhotoUrl} />
         </div>
       </header>
+
+      <section aria-labelledby="etapas-vida-politica" className="surface card-pad space-y-5">
+        <div className="space-y-1">
+          <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">
+            Explora por etapa
+          </p>
+          <h2 id="etapas-vida-politica" className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
+            Accede al detalle de cada etapa
+          </h2>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="surface-soft card-pad flex flex-col items-start space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-gold)]">
+              Etapa 02 · 2022 – 2026
+            </p>
+            <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">
+              Presidente de la Junta de Acción Comunal
+            </h3>
+            <p className="text-sm text-[var(--text-muted)]">
+              Cronología y gestiones realizadas durante la presidencia de la JAC.
+            </p>
+            <Link to="/vida-politica/presidente-jac" className="btn btn-primary">
+              Ver gestiones realizadas →
+            </Link>
+          </div>
+          <div className="surface-soft card-pad flex flex-col items-start space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-gold)]">
+              Etapa 01 · 2017 – 2022
+            </p>
+            <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">
+              Secretario de la Junta de Acción Comunal
+            </h3>
+            <p className="text-sm text-[var(--text-muted)]">
+              Cronología y gestiones vinculadas a la etapa de la secretaría.
+            </p>
+            <Link to="/vida-politica/secretario-jac" className="btn btn-secondary">
+              Ver etapa Secretario →
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {loading && (
         <div className="surface card-pad text-sm text-[var(--text-muted)]">
