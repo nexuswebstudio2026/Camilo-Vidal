@@ -58,6 +58,10 @@ Configura estas variables en `.env` (local, ignorado por Git) o en **Settings �
 - `GOOGLE_SERVICE_ACCOUNT_EMAIL`: Correo `client_email` de la cuenta de servicio.
 - `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`: Clave privada PEM de la cuenta de servicio (con `\n` escapados).
 
+## Indexación (SEO)
+
+`public/robots.txt` permite el rastreo de las páginas públicas y bloquea `/api/`, `/dashboard`, `/panel` e `/iniciar-sesion`; referencia `public/sitemap.xml`, que lista las ocho rutas públicas canónicas (`/`, `/historia`, `/vida-politica` y sus dos etapas, `/proyectos`, `/vida-academica` y `/vida-laboral`). La verificación de la propiedad y la medición de tráfico se gestionan en Google Search Console y Google Analytics, fuera de este repositorio.
+
 ## Instalación y ejecución local
 
 ```bash
