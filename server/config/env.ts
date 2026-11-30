@@ -95,6 +95,12 @@ export function loadServerConfig(): ServerConfig {
     }
   }
 
+  const configuredRecordsSheetName = process.env.GOOGLE_SHEETS_SHEET_NAME?.trim();
+  // "Registros" era una pestaña legacy vacía; la fuente real de vida política es VidaPolitica.
+  const recordsSheetName = configuredRecordsSheetName && configuredRecordsSheetName !== 'Registros'
+    ? configuredRecordsSheetName
+    : 'VidaPolitica';
+
   return {
     port,
     nodeEnv: process.env.NODE_ENV || 'development',
@@ -112,7 +118,7 @@ export function loadServerConfig(): ServerConfig {
     openAiModel: process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna',
     googleSheets: {
       spreadsheetId,
-      sheetName: process.env.GOOGLE_SHEETS_SHEET_NAME?.trim() || 'Registros',
+      sheetName: recordsSheetName,
       informationSheetName: process.env.GOOGLE_SHEETS_INFORMATION_SHEET_NAME?.trim() || 'Información',
       socialLinksSheetName: process.env.GOOGLE_SHEETS_SOCIAL_LINKS_SHEET_NAME?.trim() || 'Redes sociales',
       academicSheetName: process.env.GOOGLE_SHEETS_ACADEMIC_SHEET_NAME?.trim() || 'Vida académica',

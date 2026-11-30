@@ -18,7 +18,7 @@ Aplicación web full-stack en español (`lang="es"`) con sitio público editoria
 
 Si conectas Google Sheets, la primera fila de cada pestaña debe contener los encabezados exactos:
 
-- **Registros** (`GOOGLE_SHEETS_SHEET_NAME`, por defecto `Registros`): `id`, `section`, `category`, `title`, `period`, `detail`, `status`, `visibility`, `sort_order`.
+- **VidaPolitica** (`GOOGLE_SHEETS_SHEET_NAME`, por defecto `VidaPolitica`; el valor legacy `Registros` se ignora): `id`, `title`, `chronology_start`, `chronology_end`, `detail`, `status`, `visibility`, `sort_order`.
 - **Proyectos** (`GOOGLE_SHEETS_PROJECTS_SHEET_NAME`, por defecto `Proyectos`): `id`, `type`, `title`, `organization`, `chronology_start`, `chronology_end`, `status`, `detail`, `visibility`, `sort_order`.
 
 La pestaña **Proyectos** es la fuente única tanto de la ruta pública `/proyectos` (solo registros con `visibility === "publica"`) como del módulo **Proyectos** del panel `/dashboard`. Las altas, ediciones y bajas del panel se escriben de inmediato en esa misma pestaña; el servicio crea la pestaña y sus encabezados automáticamente si aún no existen.
@@ -45,7 +45,7 @@ Configura estas variables en `.env` (local, ignorado por Git) o en **Settings �
 - `OPENAI_MODEL`: Modelo de OpenAI para los agentes personalizados (por defecto `gpt-6-luna`).
 - `GEMINI_API_KEY`: Clave del servidor para el agente **Auditor Full Stack del sitio Camilo Vidal** y las auditorías programadas.
 - `GOOGLE_SHEETS_SPREADSHEET_ID`: ID de la hoja de cálculo.
-- `GOOGLE_SHEETS_SHEET_NAME`: Nombre de la pestaña (por defecto `Registros`).
+- `GOOGLE_SHEETS_SHEET_NAME`: Nombre de la pestaña de vida política (por defecto `VidaPolitica`; `Registros` se trata como valor legacy).
 - `GOOGLE_SHEETS_PROJECTS_SHEET_NAME`: Pestaña de proyectos usada por `/proyectos` y por el panel (por defecto `Proyectos`).
 - `GOOGLE_SHEETS_INFORMATION_SHEET_NAME`: Pestaña donde se guarda la URL de la foto (por defecto `Información`).
 - `GOOGLE_SHEETS_ACADEMIC_SHEET_NAME`: Pestaña de vida académica (por defecto `Vida académica`).
