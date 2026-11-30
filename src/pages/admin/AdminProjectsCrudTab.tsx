@@ -4,7 +4,7 @@ import type { ProjectRecord, ProjectRecordType, RecordVisibility } from '../../.
 import { sortProjectRecords } from '../../../shared/projects';
 import { useAuth } from '../../context/AuthContext';
 
-const TYPES: ProjectRecordType[] = ['Junta de Acción Comunal', 'Nexus Web Studio', 'Otro'];
+const TYPES: ProjectRecordType[] = ['Junta de Acción Comunal', 'Nexus Web Studio', 'Proyectos Web', 'Politica', 'Estudios', 'Otro'];
 const EMPTY = {
   type: 'Junta de Acción Comunal' as ProjectRecordType,
   title: '',

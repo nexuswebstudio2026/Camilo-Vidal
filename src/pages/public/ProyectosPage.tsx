@@ -1,4 +1,4 @@
-import { Building2, Code2, FolderKanban } from 'lucide-react';
+import { Building2, Code2, FolderKanban, GraduationCap, Landmark } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ProjectRecord } from '../../../shared/types';
 import { sortProjectRecords } from '../../../shared/projects';
@@ -9,6 +9,9 @@ import { usePublicData } from '../../context/PublicDataContext';
 const TYPE_ICONS: Record<string, typeof FolderKanban> = {
   'Junta de Acción Comunal': Building2,
   'Nexus Web Studio': Code2,
+  'Proyectos Web': Code2,
+  Politica: Landmark,
+  Estudios: GraduationCap,
   Otro: FolderKanban,
 };
 

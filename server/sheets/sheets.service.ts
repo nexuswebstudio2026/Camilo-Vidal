@@ -1133,7 +1133,7 @@ export class SheetsRepositoryService {
       throw new Error(`La hoja ${projectsSheetName} requiere las columnas de proyectos inicializadas por el sitio.`);
     }
     const read = (row: string[], name: string) => String(row[index(name)] ?? '').trim();
-    const types: ProjectRecordType[] = ['Junta de Acción Comunal', 'Nexus Web Studio', 'Campaña política como edil', 'Otro'];
+    const types: ProjectRecordType[] = ['Junta de Acción Comunal', 'Nexus Web Studio', 'Proyectos Web', 'Politica', 'Estudios', 'Campaña política como edil', 'Otro'];
     const records = rows.slice(1).flatMap((row) => {
       const id = read(row, 'id');
       const title = read(row, 'title');

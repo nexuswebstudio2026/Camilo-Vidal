@@ -71,6 +71,9 @@ export type EmploymentSector = 'Público' | 'Privado' | 'Comunitario' | 'Sin cla
 export type ProjectRecordType =
   | 'Junta de Acción Comunal'
   | 'Nexus Web Studio'
+  | 'Proyectos Web'
+  | 'Politica'
+  | 'Estudios'
   | 'Campaña política como edil'
   | 'Otro';
 
