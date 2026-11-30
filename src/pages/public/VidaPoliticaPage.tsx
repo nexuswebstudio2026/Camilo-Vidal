@@ -93,17 +93,18 @@ function ManagementPanel({
                   {(item.chronology || item.status) && <span>{item.chronology || item.status}</span>}
                 </div>
                 <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
-                <p className="text-sm sm:lead">{item.detail}</p>
                 {item.source_url && (
                   <a
                     href={item.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-link inline-flex text-sm font-semibold"
+                    title={item.source_url}
+                    className="text-link inline-block max-w-full break-all text-xs sm:text-sm"
                   >
-                    Ver publicación
+                    {item.source_url.replace(/^https?:\/\/(www\.)?/, '')}
                   </a>
                 )}
+                <p className="text-sm sm:lead">{item.detail}</p>
               </div>
             </li>
           ))}
@@ -170,9 +171,6 @@ export function VidaPoliticaPage() {
             <h1 className="display-title">
               Del liderazgo comunal a la participación local
             </h1>
-            <p className="lead">
-              Recorrido documentado de Andrés Camilo Vidal Canchón en las Juntas de Acción Comunal y los hitos vecinales que conforman su trayectoria comunitaria.
-            </p>
             {sourceLinks.length > 0 && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                 <span className="text-[var(--text-muted)]">Fuentes y publicaciones:</span>
@@ -185,11 +183,14 @@ export function VidaPoliticaPage() {
                     aria-label={`Ver publicación: ${item.title}`}
                     className="text-link inline-flex font-semibold"
                   >
-                    Ver publicación ↗
+                    {item.source_url.replace(/^https?:\/\/(www\.)?/, '')}
                   </a>
                 ))}
               </div>
             )}
+            <p className="lead">
+              Recorrido documentado de Andrés Camilo Vidal Canchón en las Juntas de Acción Comunal y los hitos vecinales que conforman su trayectoria comunitaria.
+            </p>
           </div>
           <PublicPortrait src={settings?.authorizedPhotoUrl} />
         </div>
