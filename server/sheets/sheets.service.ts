@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
+import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
 import { resolveChristmasWindow } from '../../shared/christmas.js';
@@ -33,6 +33,11 @@ const PROJECT_HEADERS = [
 
 const COMMUNITY_MANAGEMENT_HEADERS = [
   'id', 'title', 'category', 'chronology', 'status', 'detail', 'visibility', 'sort_order',
+] as const;
+
+const POLITICAL_MANAGEMENT_HEADERS = [
+  'id', 'political_record_id', 'title', 'category', 'chronology', 'status', 'detail',
+  'image_url', 'visibility', 'sort_order',
 ] as const;
 
 const INITIAL_ACADEMIC_ROWS: Omit<AcademicRecord, 'id'>[] = [
@@ -1195,6 +1200,57 @@ export class SheetsRepositoryService {
         chronology: read(row, 'chronology'),
         status: read(row, 'status'),
         detail: read(row, 'detail'),
+        visibility: read(row, 'visibility').toLowerCase() === 'privada' ? 'privada' : 'publica',
+        sort_order: Number.isFinite(sortOrder) ? sortOrder : 100,
+      }];
+    });
+
+    return records
+      .filter((record) => !publicOnly || record.visibility === 'publica')
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }
+
+  async getPoliticalManagementRecords(publicOnly = true): Promise<PoliticalManagementRecord[]> {
+    const { spreadsheetId, politicalManagementsSheetName } = this.config.googleSheets;
+    if (!this.isSheetsConfigured() || !spreadsheetId) {
+      throw new Error('Google Sheets no está configurado en este servidor.');
+    }
+
+    const token = await this.getServiceAccountAccessToken();
+    const escapedSheetName = politicalManagementsSheetName.replace(/'/g, "''");
+    const range = encodeURIComponent(`'${escapedSheetName}'!A1:J1000`);
+    const response = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!response.ok) {
+      throw new Error(`No se pudieron leer las gestiones de vida política (HTTP ${response.status}).`);
+    }
+
+    const body = (await response.json()) as { values?: string[][] };
+    const rows = body.values || [];
+    const headers = (rows[0] || []).map((value) => value.trim().toLowerCase());
+    const index = (name: string) => headers.indexOf(name);
+    if (POLITICAL_MANAGEMENT_HEADERS.some((header) => index(header) < 0)) {
+      throw new Error(`La hoja ${politicalManagementsSheetName} requiere las columnas: ${POLITICAL_MANAGEMENT_HEADERS.join(', ')}.`);
+    }
+
+    const read = (row: string[], name: string) => String(row[index(name)] ?? '').trim();
+    const records = rows.slice(1).flatMap((row): PoliticalManagementRecord[] => {
+      const id = read(row, 'id');
+      const title = read(row, 'title');
+      if (!id || !title) return [];
+      const rawImageUrl = read(row, 'image_url');
+      const sortOrder = Number(read(row, 'sort_order'));
+      return [{
+        id,
+        political_record_id: read(row, 'political_record_id'),
+        title,
+        category: read(row, 'category'),
+        chronology: read(row, 'chronology'),
+        status: read(row, 'status'),
+        detail: read(row, 'detail'),
+        image_url: /^(https?:\/\/|\/uploads\/)/i.test(rawImageUrl) ? rawImageUrl : '',
         visibility: read(row, 'visibility').toLowerCase() === 'privada' ? 'privada' : 'publica',
         sort_order: Number.isFinite(sortOrder) ? sortOrder : 100,
       }];

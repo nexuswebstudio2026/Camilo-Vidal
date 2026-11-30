@@ -1,4 +1,4 @@
-import type { PoliticalRecord, ProjectRecord } from './types';
+import type { PoliticalManagementRecord, PoliticalRecord, ProjectRecord } from './types';
 
 const EDIL_REFERENCE = /candidat|aspiraci|edil|proyecci[oó]n condicional/i;
 const EDIL_SECTIONS = new Set(['aspiracion_edil', 'proyeccion_edil', 'proyecto_edil']);
@@ -26,4 +26,9 @@ export function withoutEdilPoliticalRecords(records: PoliticalRecord[]): Politic
 
 export function withoutEdilProjectRecords(records: ProjectRecord[]): ProjectRecord[] {
   return records.filter(isVisibleProjectRecord);
+}
+
+/** Las gestiones públicas de vida política excluyen las referencias a la etapa edil. */
+export function withoutEdilPoliticalManagementRecords(records: PoliticalManagementRecord[]): PoliticalManagementRecord[] {
+  return records.filter((record) => !mentionsEdil(record.title, record.category, record.status, record.detail));
 }

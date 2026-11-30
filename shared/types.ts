@@ -33,6 +33,19 @@ export interface CommunityManagementRecord {
   sort_order: number;
 }
 
+export interface PoliticalManagementRecord {
+  id: string;
+  political_record_id: string;
+  title: string;
+  category: string;
+  chronology: string;
+  status: string;
+  detail: string;
+  image_url: string;
+  visibility: RecordVisibility;
+  sort_order: number;
+}
+
 export type AcademicRecordType =
   | 'Primaria'
   | 'Bachillerato'

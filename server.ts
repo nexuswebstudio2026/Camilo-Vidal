@@ -10,7 +10,7 @@ import { AuthService, type AuthenticatedRequest } from './server/auth/auth.servi
 import { loadServerConfig } from './server/config/env.js';
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
-import { withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
+import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
 import {
   validatePoliticalRecordInput,
   validateSiteSettingsInput,
@@ -185,6 +185,17 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     } catch (error) {
       res.status(503).json({
         error: error instanceof Error ? error.message : 'No fue posible cargar las gestiones desde Google Sheets.',
+      });
+    }
+  });
+
+  app.get('/api/public/political-managements', async (_req, res) => {
+    try {
+      const records = await sheetsService.getPoliticalManagementRecords(true);
+      res.json({ records: withoutEdilPoliticalManagementRecords(records) });
+    } catch (error) {
+      res.status(503).json({
+        error: error instanceof Error ? error.message : 'No fue posible cargar las gestiones de vida política desde Google Sheets.',
       });
     }
   });
