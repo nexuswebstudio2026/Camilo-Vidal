@@ -8,6 +8,7 @@ import { AiAgentsService } from './server/ai/agents.service.js';
 import { AutomationsService } from './server/ai/automations.service.js';
 import { AuthService, type AuthenticatedRequest } from './server/auth/auth.service.js';
 import { loadServerConfig } from './server/config/env.js';
+import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-preview.service.js';
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
@@ -196,6 +197,23 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     } catch (error) {
       res.status(503).json({
         error: error instanceof Error ? error.message : 'No fue posible cargar las gestiones de vida política desde Google Sheets.',
+      });
+    }
+  });
+
+  app.get('/api/public/facebook-preview', async (req, res) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+    if (!isAllowedFacebookPostUrl(rawUrl)) {
+      res.status(400).json({ error: 'La URL no corresponde a una publicación pública de Facebook.' });
+      return;
+    }
+    try {
+      const preview = await getFacebookPreview(rawUrl);
+      res.setHeader('Cache-Control', 'public, max-age=1800');
+      res.json(preview);
+    } catch (error) {
+      res.status(503).json({
+        error: error instanceof Error ? error.message : 'No fue posible cargar la publicación de Facebook.',
       });
     }
   });

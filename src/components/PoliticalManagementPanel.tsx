@@ -1,4 +1,5 @@
 import type { PoliticalManagementRecord } from '../../shared/types';
+import { FacebookPostPreview } from './FacebookPostPreview';
 
 export function PoliticalManagementPanel({
   title,
@@ -49,20 +50,7 @@ export function PoliticalManagementPanel({
                 </div>
                 <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
                 {item.source_url && (
-                  <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
-                    <iframe
-                      src={`https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(item.source_url)}&show_text=true&width=500&app_id=2220391788200892`}
-                      title={`Publicación de Facebook: ${item.title}`}
-                      width="100%"
-                      height="680"
-                      loading="lazy"
-                      scrolling="no"
-                      frameBorder="0"
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      className="block w-full border-0"
-                    />
-                  </div>
+                  <FacebookPostPreview url={item.source_url} fallbackText={item.detail} />
                 )}
                 <p className="text-sm sm:lead">{item.detail}</p>
               </div>
