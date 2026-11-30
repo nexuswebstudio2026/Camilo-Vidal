@@ -49,34 +49,20 @@ export function PoliticalManagementPanel({
                 </div>
                 <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
                 {item.source_url && (
-                  <a
-                    href={item.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={item.source_url}
-                    aria-label={`Abrir publicación en Facebook: ${item.title}`}
-                    className="block rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3 transition-colors hover:border-[var(--accent-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
-                  >
-                    <span className="flex items-start gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-gold-soft)] font-editorial text-xl font-bold text-[var(--accent-gold)]"
-                      >
-                        f
-                      </span>
-                      <span className="min-w-0 flex-1 space-y-1">
-                        <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
-                          Facebook · Vista previa del enlace
-                        </span>
-                        <span className="block break-all font-mono-tabular text-xs text-[var(--text-muted)]">
-                          {item.source_url}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-ink)]">
-                          Abrir publicación <span aria-hidden="true">↗</span>
-                        </span>
-                      </span>
-                    </span>
-                  </a>
+                  <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+                    <iframe
+                      src={`https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(item.source_url)}&show_text=true&width=500&app_id=2220391788200892`}
+                      title={`Publicación de Facebook: ${item.title}`}
+                      width="100%"
+                      height="680"
+                      loading="lazy"
+                      scrolling="no"
+                      frameBorder="0"
+                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      className="block w-full border-0"
+                    />
+                  </div>
                 )}
                 <p className="text-sm sm:lead">{item.detail}</p>
               </div>
