@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
-import type { PoliticalManagementRecord, PoliticalRecord } from '../../../shared/types';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { PoliticalRecord } from '../../../shared/types';
 import { formatRecordChronology } from '../../../shared/records';
+import { PoliticalManagementPanel } from '../../components/PoliticalManagementPanel';
 import { PublicPortrait } from '../../components/PublicPortrait';
+import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
 import { usePublicData } from '../../context/PublicDataContext';
 
 function RecordRow({
@@ -43,110 +46,14 @@ function RecordRow({
   );
 }
 
-function ManagementPanel({
-  record,
-  records,
-  loading,
-  error,
-}: {
-  record: PoliticalRecord;
-  records: PoliticalManagementRecord[];
-  loading: boolean;
-  error: string;
-}) {
-  const linked = records.filter((item) => item.political_record_id === record.id);
-
-  return (
-    <section id="gestiones-vida-politica" aria-labelledby="gestiones-title" className="space-y-4">
-      <div className="space-y-1">
-        <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">
-          Gestiones realizadas
-        </p>
-        <h2 id="gestiones-title" className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
-          {record.title}
-        </h2>
-      </div>
-      {loading ? (
-        <p className="py-5 text-sm text-[var(--text-muted)]">Cargando gestiones desde Google Sheets…</p>
-      ) : error ? (
-        <p role="alert" className="py-5 text-sm text-[var(--status-error)]">{error}</p>
-      ) : linked.length === 0 ? (
-        <p className="py-5 text-sm text-[var(--text-muted)]">
-          Este registro aún no tiene gestiones vinculadas en la hoja “Gestiones Vida Política”.
-        </p>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {linked.map((item) => (
-            <li key={item.id} className="surface overflow-hidden">
-              {item.image_url && (
-                <img
-                  src={item.image_url}
-                  alt={item.title}
-                  loading="lazy"
-                  className="h-44 w-full object-cover"
-                />
-              )}
-              <div className="space-y-2 p-5">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)]">
-                  {item.category && <span className="text-[var(--accent-gold)]">{item.category}</span>}
-                  {item.category && (item.chronology || item.status) && <span aria-hidden="true">·</span>}
-                  {(item.chronology || item.status) && <span>{item.chronology || item.status}</span>}
-                </div>
-                <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
-                {item.source_url && (
-                  <a
-                    href={item.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={item.source_url}
-                    className="text-link inline-block max-w-full break-all text-xs sm:text-sm"
-                  >
-                    {item.source_url.replace(/^https?:\/\/(www\.)?/, '')}
-                  </a>
-                )}
-                <p className="text-sm sm:lead">{item.detail}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 export function VidaPoliticaPage() {
   const { records, settings, loading, error } = usePublicData();
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
-  const [managements, setManagements] = useState<PoliticalManagementRecord[]>([]);
-  const [managementsLoading, setManagementsLoading] = useState(true);
-  const [managementsError, setManagementsError] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setManagementsLoading(true);
-      setManagementsError('');
-      try {
-        const response = await fetch('/api/public/political-managements', {
-          headers: { Accept: 'application/json' },
-        });
-        if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
-          throw new Error('El servidor no devolvió las gestiones de Google Sheets.');
-        }
-        const data = (await response.json()) as { records?: PoliticalManagementRecord[]; error?: string };
-        if (!response.ok) throw new Error(data.error || 'No fue posible cargar las gestiones realizadas.');
-        if (active) setManagements(Array.isArray(data.records) ? data.records : []);
-      } catch (reason) {
-        if (active) {
-          setManagementsError(reason instanceof Error ? reason.message : 'No fue posible cargar las gestiones realizadas.');
-        }
-      } finally {
-        if (active) setManagementsLoading(false);
-      }
-    };
-    void load();
-    return () => { active = false; };
-  }, []);
+  const {
+    records: managements,
+    loading: managementsLoading,
+    error: managementsError,
+  } = usePoliticalManagements();
 
   const orderedRecords = [...records]
     .filter((r) => r.visibility === 'publica')
@@ -191,6 +98,14 @@ export function VidaPoliticaPage() {
             <p className="lead">
               Recorrido documentado de Andrés Camilo Vidal Canchón en las Juntas de Acción Comunal y los hitos vecinales que conforman su trayectoria comunitaria.
             </p>
+            <nav aria-label="Etapas de vida política" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+              <Link to="/vida-politica/secretario-jac" className="text-link inline-flex">
+                Etapa Secretario JAC →
+              </Link>
+              <Link to="/vida-politica/presidente-jac" className="text-link inline-flex">
+                Etapa Presidente JAC →
+              </Link>
+            </nav>
           </div>
           <PublicPortrait src={settings?.authorizedPhotoUrl} />
         </div>
@@ -275,9 +190,9 @@ export function VidaPoliticaPage() {
           </div>
 
           {selectedRecord && (
-            <ManagementPanel
-              record={selectedRecord}
-              records={managements}
+            <PoliticalManagementPanel
+              title={selectedRecord.title}
+              records={managements.filter((item) => item.political_record_id === selectedRecord.id)}
               loading={managementsLoading}
               error={managementsError}
             />

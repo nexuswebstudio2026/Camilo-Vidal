@@ -11,7 +11,9 @@ import { DashboardPage } from './pages/admin/DashboardPage';
 import { HistoriaPage } from './pages/public/HistoriaPage';
 import { HomePage } from './pages/public/HomePage';
 import { LoginPage } from './pages/public/LoginPage';
+import { PresidenteJacPage } from './pages/public/PresidenteJacPage';
 import { ProyectosPage } from './pages/public/ProyectosPage';
+import { SecretarioJacPage } from './pages/public/SecretarioJacPage';
 import { VidaAcademicaPage } from './pages/public/VidaAcademicaPage';
 import { VidaLaboralPage } from './pages/public/VidaLaboralPage';
 import { VidaPoliticaPage } from './pages/public/VidaPoliticaPage';
@@ -94,6 +96,22 @@ function AppRoutes() {
         element={
           <PublicLayout>
             <VidaPoliticaPage />
+          </PublicLayout>
+        }
+      />
+      <Route
+        path="/vida-politica/presidente-jac"
+        element={
+          <PublicLayout>
+            <PresidenteJacPage />
+          </PublicLayout>
+        }
+      />
+      <Route
+        path="/vida-politica/secretario-jac"
+        element={
+          <PublicLayout>
+            <SecretarioJacPage />
           </PublicLayout>
         }
       />
