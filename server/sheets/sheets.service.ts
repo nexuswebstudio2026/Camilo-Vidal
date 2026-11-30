@@ -37,7 +37,7 @@ const COMMUNITY_MANAGEMENT_HEADERS = [
 
 const POLITICAL_MANAGEMENT_HEADERS = [
   'id', 'political_record_id', 'title', 'category', 'chronology', 'status', 'detail',
-  'image_url', 'visibility', 'sort_order',
+  'image_url', 'visibility', 'sort_order', 'source_url',
 ] as const;
 
 const INITIAL_ACADEMIC_ROWS: Omit<AcademicRecord, 'id'>[] = [
@@ -1218,7 +1218,7 @@ export class SheetsRepositoryService {
 
     const token = await this.getServiceAccountAccessToken();
     const escapedSheetName = politicalManagementsSheetName.replace(/'/g, "''");
-    const range = encodeURIComponent(`'${escapedSheetName}'!A1:J1000`);
+    const range = encodeURIComponent(`'${escapedSheetName}'!A1:K1000`);
     const response = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}`,
       { headers: { Authorization: `Bearer ${token}` } },
@@ -1241,6 +1241,7 @@ export class SheetsRepositoryService {
       const title = read(row, 'title');
       if (!id || !title) return [];
       const rawImageUrl = read(row, 'image_url');
+      const rawSourceUrl = read(row, 'source_url');
       const sortOrder = Number(read(row, 'sort_order'));
       return [{
         id,
@@ -1251,6 +1252,7 @@ export class SheetsRepositoryService {
         status: read(row, 'status'),
         detail: read(row, 'detail'),
         image_url: /^(https?:\/\/|\/uploads\/)/i.test(rawImageUrl) ? rawImageUrl : '',
+        source_url: /^https?:\/\//i.test(rawSourceUrl) ? rawSourceUrl : '',
         visibility: read(row, 'visibility').toLowerCase() === 'privada' ? 'privada' : 'publica',
         sort_order: Number.isFinite(sortOrder) ? sortOrder : 100,
       }];

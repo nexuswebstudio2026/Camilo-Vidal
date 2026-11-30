@@ -94,6 +94,16 @@ function ManagementPanel({
                 </div>
                 <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
                 <p className="text-sm sm:lead">{item.detail}</p>
+                {item.source_url && (
+                  <a
+                    href={item.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-link inline-flex text-sm font-semibold"
+                  >
+                    Ver publicación
+                  </a>
+                )}
               </div>
             </li>
           ))}

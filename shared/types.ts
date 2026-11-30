@@ -42,6 +42,7 @@ export interface PoliticalManagementRecord {
   status: string;
   detail: string;
   image_url: string;
+  source_url: string;
   visibility: RecordVisibility;
   sort_order: number;
 }

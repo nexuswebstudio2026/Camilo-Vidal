@@ -20,11 +20,11 @@ Si conectas Google Sheets, la primera fila de cada pestaña debe contener los en
 
 - **VidaPolitica** (`GOOGLE_SHEETS_SHEET_NAME`, por defecto `VidaPolitica`; el valor legacy `Registros` se ignora): `id`, `title`, `chronology_start`, `chronology_end`, `detail`, `status`, `visibility`, `sort_order`.
 - **Proyectos** (`GOOGLE_SHEETS_PROJECTS_SHEET_NAME`, por defecto `Proyectos`): `id`, `type`, `title`, `organization`, `chronology_start`, `chronology_end`, `status`, `detail`, `visibility`, `sort_order`.
-- **Gestiones Vida Política** (`GOOGLE_SHEETS_POLITICAL_MANAGEMENTS_SHEET_NAME`, por defecto `Gestiones Vida Política`): `id`, `political_record_id`, `title`, `category`, `chronology`, `status`, `detail`, `image_url`, `visibility`, `sort_order`.
+- **Gestiones Vida Política** (`GOOGLE_SHEETS_POLITICAL_MANAGEMENTS_SHEET_NAME`, por defecto `Gestiones Vida Política`): `id`, `political_record_id`, `title`, `category`, `chronology`, `status`, `detail`, `image_url`, `visibility`, `sort_order`, `source_url`.
 
 La pestaña **Proyectos** es la fuente única tanto de la ruta pública `/proyectos` (solo registros con `visibility === "publica"`) como del módulo **Proyectos** del panel `/dashboard`. Las altas, ediciones y bajas del panel se escriben de inmediato en esa misma pestaña; el servicio crea la pestaña y sus encabezados automáticamente si aún no existen.
 
-En `/vida-politica`, cada registro público de **VidaPolitica** es seleccionable. Al elegirlo se muestran las gestiones de **Gestiones Vida Política** cuyo `political_record_id` coincide con su `id` (por ejemplo, `2` para la etapa de la presidencia de la JAC). Solo se publican las filas con `visibility === "publica"`. La columna `image_url` admite URLs `http(s)` o rutas `/uploads/...`; cuando está vacía, la gestión se muestra solo con texto.
+En `/vida-politica`, cada registro público de **VidaPolitica** es seleccionable. Al elegirlo se muestran las gestiones de **Gestiones Vida Política** cuyo `political_record_id` coincide con su `id` (por ejemplo, `2` para la etapa de la presidencia de la JAC). Solo se publican las filas con `visibility === "publica"`. La columna `image_url` admite URLs `http(s)` o rutas `/uploads/...`; cuando está vacía, la gestión se muestra solo con texto. La columna `source_url` (URL `http(s)`) agrega un enlace “Ver publicación” en la tarjeta cuando la gestión proviene de una fuente externa.
 
 - **Caché y disponibilidad**: El backend cachea la lectura de Google Sheets por 60 segundos y respalda en `data/store.json`. Los cambios guardados en el panel se escriben de inmediato; si Google Sheets falla o no tiene credenciales, el panel reporta la incidencia sin ocultar el error y las rutas públicas continúan filtrando estrictamente `visibility === "publica"`.
 
