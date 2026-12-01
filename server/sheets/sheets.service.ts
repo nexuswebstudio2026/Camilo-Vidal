@@ -1,13 +1,14 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
+import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
 import { resolveChristmasWindow } from '../../shared/christmas.js';
 import { compareRecordsById, inferEmploymentSector, sortRecordsById } from '../../shared/employment.js';
 import { sortProjectRecords } from '../../shared/projects.js';
 import { withoutEdilProjectRecords } from '../../shared/visible-content.js';
+import { parseDocumentationUrls } from '../../shared/parts.js';
 import {
   filterPublicRecords,
   recordToRowArray,
@@ -38,6 +39,10 @@ const COMMUNITY_MANAGEMENT_HEADERS = [
 const POLITICAL_MANAGEMENT_HEADERS = [
   'id', 'political_record_id', 'title', 'category', 'chronology', 'status', 'detail',
   'image_url', 'visibility', 'sort_order', 'source_url',
+] as const;
+
+const MANAGEMENT_PART_HEADERS = [
+  'id', 'management_id', 'title', 'detail', 'documentation_urls', 'sort_order', 'visibility',
 ] as const;
 
 const INITIAL_ACADEMIC_ROWS: Omit<AcademicRecord, 'id'>[] = [
@@ -1253,6 +1258,54 @@ export class SheetsRepositoryService {
         detail: read(row, 'detail'),
         image_url: /^(https?:\/\/|\/uploads\/)/i.test(rawImageUrl) ? rawImageUrl : '',
         source_url: /^https?:\/\//i.test(rawSourceUrl) ? rawSourceUrl : '',
+        visibility: read(row, 'visibility').toLowerCase() === 'privada' ? 'privada' : 'publica',
+        sort_order: Number.isFinite(sortOrder) ? sortOrder : 100,
+      }];
+    });
+
+    return records
+      .filter((record) => !publicOnly || record.visibility === 'publica')
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }
+
+  async getManagementParts(publicOnly = true): Promise<ManagementPart[]> {
+    const { spreadsheetId, managementPartsSheetName } = this.config.googleSheets;
+    if (!this.isSheetsConfigured() || !spreadsheetId) {
+      throw new Error('Google Sheets no está configurado en este servidor.');
+    }
+
+    let tab: { headers: string[]; rows: string[][] };
+    try {
+      tab = await this.readSpreadsheetTab(managementPartsSheetName);
+    } catch (error) {
+      // La pestaña es nueva: si todavía no existe, la web muestra el estado
+      // vacío en lugar de fallar.
+      if (error instanceof Error && /ya no existe/i.test(error.message)) return [];
+      throw error;
+    }
+
+    const headers = tab.headers.map((value) => value.trim().toLowerCase());
+    const index = (name: string) => headers.indexOf(name);
+    if (MANAGEMENT_PART_HEADERS.some((header) => index(header) < 0)) {
+      throw new Error(`La hoja ${managementPartsSheetName} requiere las columnas: ${MANAGEMENT_PART_HEADERS.join(', ')}.`);
+    }
+
+    const read = (row: string[], name: string) => {
+      const position = index(name);
+      return position >= 0 ? String(row[position] ?? '').trim() : '';
+    };
+    const records = tab.rows.flatMap((row): ManagementPart[] => {
+      const id = read(row, 'id');
+      const managementId = read(row, 'management_id');
+      const title = read(row, 'title');
+      if (!id || !managementId || !title) return [];
+      const sortOrder = Number(read(row, 'sort_order'));
+      return [{
+        id,
+        management_id: managementId,
+        title,
+        detail: read(row, 'detail'),
+        documentation_urls: parseDocumentationUrls(read(row, 'documentation_urls')),
         visibility: read(row, 'visibility').toLowerCase() === 'privada' ? 'privada' : 'publica',
         sort_order: Number.isFinite(sortOrder) ? sortOrder : 100,
       }];

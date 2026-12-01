@@ -11,6 +11,7 @@ import { DashboardPage } from './pages/admin/DashboardPage';
 import { HistoriaPage } from './pages/public/HistoriaPage';
 import { HomePage } from './pages/public/HomePage';
 import { LoginPage } from './pages/public/LoginPage';
+import { PoliticalManagementDetailPage } from './pages/public/PoliticalManagementDetailPage';
 import { PresidenteJacPage } from './pages/public/PresidenteJacPage';
 import { ProyectosPage } from './pages/public/ProyectosPage';
 import { SecretarioJacPage } from './pages/public/SecretarioJacPage';
@@ -104,6 +105,14 @@ function AppRoutes() {
         element={
           <PublicLayout>
             <PresidenteJacPage />
+          </PublicLayout>
+        }
+      />
+      <Route
+        path="/vida-politica/presidente-jac/gestiones/:id"
+        element={
+          <PublicLayout>
+            <PoliticalManagementDetailPage />
           </PublicLayout>
         }
       />

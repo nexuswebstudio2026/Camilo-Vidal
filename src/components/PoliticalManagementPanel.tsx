@@ -1,5 +1,8 @@
+import { Link } from 'react-router-dom';
 import type { PoliticalManagementRecord } from '../../shared/types';
 import { FacebookPostPreview } from './FacebookPostPreview';
+
+const DETAIL_PATH = '/vida-politica/presidente-jac/gestiones';
 
 export function PoliticalManagementPanel({
   title,
@@ -33,7 +36,12 @@ export function PoliticalManagementPanel({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {records.map((item) => (
-            <li key={item.id} className="surface overflow-hidden">
+            <li key={item.id} className="surface relative overflow-hidden">
+              <Link
+                to={`${DETAIL_PATH}/${item.id}`}
+                aria-label={`Ver partes y documentación de ${item.title}`}
+                className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+              />
               {item.image_url && (
                 <img
                   src={item.image_url}
@@ -50,9 +58,17 @@ export function PoliticalManagementPanel({
                 </div>
                 <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
                 {item.source_url && (
-                  <FacebookPostPreview url={item.source_url} fallbackText={item.detail} />
+                  <div className="relative z-20">
+                    <FacebookPostPreview url={item.source_url} fallbackText={item.detail} />
+                  </div>
                 )}
                 <p className="text-sm sm:lead">{item.detail}</p>
+                <Link
+                  to={`${DETAIL_PATH}/${item.id}`}
+                  className="relative z-20 inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[var(--accent-gold)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+                >
+                  Ver partes y documentación <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </li>
           ))}

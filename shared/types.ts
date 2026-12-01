@@ -47,6 +47,16 @@ export interface PoliticalManagementRecord {
   sort_order: number;
 }
 
+export interface ManagementPart {
+  id: string;
+  management_id: string;
+  title: string;
+  detail: string;
+  documentation_urls: string[];
+  visibility: RecordVisibility;
+  sort_order: number;
+}
+
 export type AcademicRecordType =
   | 'Primaria'
   | 'Bachillerato'

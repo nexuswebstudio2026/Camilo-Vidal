@@ -12,6 +12,7 @@ import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
+import { filterVisibleManagementParts } from './shared/parts.js';
 import {
   validatePoliticalRecordInput,
   validateSiteSettingsInput,
@@ -197,6 +198,24 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     } catch (error) {
       res.status(503).json({
         error: error instanceof Error ? error.message : 'No fue posible cargar las gestiones de vida política desde Google Sheets.',
+      });
+    }
+  });
+
+  app.get('/api/public/management-parts', async (req, res) => {
+    const managementId = typeof req.query.management_id === 'string' ? req.query.management_id.trim() : '';
+    try {
+      const [managements, parts] = await Promise.all([
+        sheetsService.getPoliticalManagementRecords(true),
+        sheetsService.getManagementParts(true),
+      ]);
+      const visibleManagements = withoutEdilPoliticalManagementRecords(managements);
+      const records = filterVisibleManagementParts(parts, visibleManagements)
+        .filter((part) => !managementId || part.management_id === managementId);
+      res.json({ records });
+    } catch (error) {
+      res.status(503).json({
+        error: error instanceof Error ? error.message : 'No fue posible cargar las partes de las gestiones desde Google Sheets.',
       });
     }
   });
