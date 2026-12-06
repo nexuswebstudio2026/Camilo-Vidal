@@ -43,6 +43,10 @@ export interface PoliticalManagementRecord {
   detail: string;
   image_url: string;
   source_url: string;
+  location?: string;
+  community_role?: string;
+  problem?: string;
+  result?: string;
   visibility: RecordVisibility;
   sort_order: number;
 }
@@ -78,6 +82,7 @@ export interface AcademicRecord {
   status: string;
   detail: string;
   support_url: string;
+  support_public?: boolean;
   visibility: RecordVisibility;
   sort_order: number;
 }
@@ -110,6 +115,11 @@ export interface ProjectRecord {
   chronology_end: string;
   status: string;
   detail: string;
+  role?: string;
+  outcome?: string;
+  cover_url?: string;
+  project_url?: string;
+  featured?: boolean;
   visibility: RecordVisibility;
   sort_order: number;
 }
