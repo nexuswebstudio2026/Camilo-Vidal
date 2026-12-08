@@ -14,7 +14,10 @@ import { LoginPage } from './pages/public/LoginPage';
 import { PoliticalManagementDetailPage } from './pages/public/PoliticalManagementDetailPage';
 import { PresidenteJacPage } from './pages/public/PresidenteJacPage';
 import { ProyectosPage } from './pages/public/ProyectosPage';
+import { ProjectDetailPage } from './pages/public/ProjectDetailPage';
+import { NexusWebStudioPage } from './pages/public/NexusWebStudioPage';
 import { SecretarioJacPage } from './pages/public/SecretarioJacPage';
+import { ServiciosPage } from './pages/public/ServiciosPage';
 import { VidaAcademicaPage } from './pages/public/VidaAcademicaPage';
 import { VidaLaboralPage } from './pages/public/VidaLaboralPage';
 import { VidaPoliticaPage } from './pages/public/VidaPoliticaPage';
@@ -129,6 +132,19 @@ function AppRoutes() {
         element={
           <PublicLayout>
             <ProyectosPage />
+          </PublicLayout>
+        }
+      />
+      <Route
+        path="/servicios"
+        element={<PublicLayout><ServiciosPage /></PublicLayout>}
+      />
+      <Route path="/nexuswebstudio" element={<PublicLayout><NexusWebStudioPage /></PublicLayout>} />
+      <Route
+        path="/proyectos/:slug"
+        element={
+          <PublicLayout>
+            <ProjectDetailPage />
           </PublicLayout>
         }
       />

@@ -10,6 +10,7 @@ import { AuthService, type AuthenticatedRequest } from './server/auth/auth.servi
 import { loadServerConfig } from './server/config/env.js';
 import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-preview.service.js';
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
+import { ServiceCatalog } from './server/sheets/service-catalog.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
 import { filterVisibleManagementParts } from './shared/parts.js';
@@ -104,6 +105,10 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   const config = loadServerConfig();
   const authService = new AuthService(config);
   const sheetsService = new SheetsRepositoryService(config);
+  const serviceCatalog = new ServiceCatalog(
+    sheetsService.isSheetsConfigured() ? config.googleSheets.spreadsheetId : null,
+    () => sheetsService.getServiceAccountAccessToken(),
+  );
   const auditorService = new AuditorService(config);
   const aiAgentsService = new AiAgentsService(config);
   const automationsService = new AutomationsService(config, sheetsService, auditorService);
@@ -154,6 +159,14 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.json({ records, settings });
     } catch {
       res.status(500).json({ error: 'No fue posible cargar la información pública.' });
+    }
+  });
+
+  app.get('/api/public/services', async (_req, res) => {
+    try {
+      res.json({ records: await serviceCatalog.list(true) });
+    } catch {
+      res.status(503).json({ error: 'No fue posible consultar el catálogo de servicios.' });
     }
   });
 

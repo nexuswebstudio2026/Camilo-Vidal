@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, BriefcaseBusiness, Building2, Code2, GraduationCa
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { PoliticalManagementRecord, ProjectRecord } from '../../../shared/types';
+import { projectSlug } from '../../../shared/projects';
 import { SocialLinksBar } from '../../components/SocialLinksBar';
 import { usePublicData } from '../../context/PublicDataContext';
 
@@ -23,38 +24,16 @@ const PROFILE_LINKS = [
 
 function usePublishedHighlights<T extends { id: string }>(endpoint: string) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
   const [records, setRecords] = useState<T[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || typeof IntersectionObserver === 'undefined') {
-      setShouldLoad(true);
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setShouldLoad(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: '250px' });
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!shouldLoad) return;
     const controller = new AbortController();
-
     async function load() {
       try {
-        const response = await fetch(endpoint, {
-          headers: { Accept: 'application/json' },
-          signal: controller.signal,
-        });
+        const response = await fetch(endpoint, { headers: { Accept: 'application/json' }, signal: controller.signal });
         if (!response.ok) throw new Error('No fue posible cargar los destacados.');
-        const result = await response.json() as { records?: T[] };
+        const result = (await response.json()) as { records?: T[] };
         if (!Array.isArray(result.records)) throw new Error('No se recibieron los destacados.');
         if (!controller.signal.aborted) {
           setRecords(result.records);
@@ -64,10 +43,9 @@ function usePublishedHighlights<T extends { id: string }>(endpoint: string) {
         if (!controller.signal.aborted) setState('error');
       }
     }
-
     void load();
     return () => controller.abort();
-  }, [endpoint, shouldLoad]);
+  }, [endpoint]);
 
   return { sectionRef, records, state };
 }
@@ -77,7 +55,7 @@ function HighlightStatus({ state, emptyMessage, errorMessage }: {
   emptyMessage: string;
   errorMessage: string;
 }) {
-  if (state === 'loading') return <p role="status" className="body-copy text-sm">Cargando destacados…</p>;
+  if (state === 'loading') return <p role="status" className="body-copy text-sm">Cargando destacados...</p>;
   if (state === 'error') return <p className="body-copy text-sm">{errorMessage}</p>;
   return <p className="body-copy text-sm">{emptyMessage}</p>;
 }
@@ -152,7 +130,7 @@ export function HomePage() {
                     {project.status && <p className="text-sm font-semibold text-[var(--accent-gold)]">{project.status}</p>}
                     {project.detail && <p className="body-copy line-clamp-3 text-sm">{project.detail}</p>}
                   </div>
-                  <Link to={`/proyectos#proyecto-${encodeURIComponent(project.id)}`} className="text-link mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                  <Link to={`/proyectos/${projectSlug(project)}`} className="text-link mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
                     Ver proyecto <span className="sr-only">{project.title}</span>
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>

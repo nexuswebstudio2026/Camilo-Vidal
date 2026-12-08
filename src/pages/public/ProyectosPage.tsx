@@ -1,7 +1,8 @@
-import { Building2, Code2, FolderKanban, GraduationCap, Landmark } from 'lucide-react';
+import { ArrowRight, Building2, Code2, FolderKanban, GraduationCap, Landmark } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { ProjectRecord, ProjectRecordType } from '../../../shared/types';
-import { sortProjectRecords } from '../../../shared/projects';
+import { projectSlug, sortProjectRecords } from '../../../shared/projects';
 import { withoutEdilProjectRecords } from '../../../shared/visible-content';
 import { PublicPortrait } from '../../components/PublicPortrait';
 import { usePublicData } from '../../context/PublicDataContext';
@@ -59,14 +60,14 @@ export function ProyectosPage() {
             <p className="eyebrow">Iniciativas · Gestión y desarrollo</p>
             <h1 className="display-title">Proyectos</h1>
             <p className="lead">
-              Proyectos de la Junta de Acción Comunal y Nexus Web Studio registrados por Andrés Camilo Vidal Canchón. Esta sección se actualiza con la información publicada desde el panel administrativo.
+              Proyectos web y de gestión registrados por Andrés Camilo Vidal Canchón. Cada proyecto tiene su propia URL para compartir avances y detalles.
             </p>
           </div>
           <PublicPortrait src={settings?.authorizedPhotoUrl} />
         </div>
       </header>
 
-      {loading && <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">Cargando proyectos desde Google Sheets…</p>}
+      {loading && <p className="surface-soft card-pad text-sm text-[var(--text-muted)]">Cargando proyectos desde Google Sheets...</p>}
       {error && <p role="alert" className="p-6 rounded-xl border border-[var(--status-error)] text-sm text-[var(--status-error)]">{error}</p>}
       {!loading && !error && (records.length ? (
         <>
@@ -91,16 +92,23 @@ export function ProyectosPage() {
           {filteredRecords.map((record) => {
             const Icon = TYPE_ICONS[record.type] || FolderKanban;
             return (
-              <li key={record.id} className="surface card-pad space-y-3">
+              <li key={record.id} id={`proyecto-${record.id}`} className="surface card-pad space-y-3">
                 <div className="flex flex-wrap gap-2 items-center text-xs text-[var(--text-muted)]">
                   <Icon className="w-4 h-4 text-[var(--brand-green)]" aria-hidden="true" />
                   <span className="text-[var(--accent-gold)] uppercase tracking-wider font-semibold">{record.type}</span>
                   <span aria-hidden="true">·</span><span>{chronology(record)}</span>
                   <span aria-hidden="true">·</span><span>{record.status}</span>
                 </div>
-                <h2 className="card-title">{record.title}</h2>
+                <h2 className="card-title">
+                  <Link to={`/proyectos/${projectSlug(record)}`} className="hover:text-[var(--accent-gold)] transition-colors">
+                    {record.title}
+                  </Link>
+                </h2>
                 {record.organization && <p className="text-sm font-medium text-[var(--text-ink)]">{record.organization}</p>}
                 <p className="text-sm sm:lead">{record.detail}</p>
+                <Link to={`/proyectos/${projectSlug(record)}`} className="text-link inline-flex items-center gap-2 text-sm font-semibold">
+                  Ver proyecto <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
               </li>
             );
           })}

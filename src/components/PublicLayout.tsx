@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: '/vida-laboral', label: 'Vida laboral' },
   { to: '/vida-politica', label: 'Vida política' },
   { to: '/proyectos', label: 'Proyectos' },
+  { to: '/servicios', label: 'Servicios' },
   { to: '/historia', label: 'Biografía' },
 ];
 

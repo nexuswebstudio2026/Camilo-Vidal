@@ -193,7 +193,7 @@ export class SheetsRepositoryService {
     return { headers, rows: values.slice(1).filter((row) => row.some((cell) => cell !== '')) };
   }
 
-  private async getServiceAccountAccessToken(): Promise<string> {
+  async getServiceAccountAccessToken(): Promise<string> {
     const { serviceAccountEmail, privateKey } = this.config.googleSheets;
     if (!serviceAccountEmail || !privateKey) {
       throw new Error('Credenciales de cuenta de servicio de Google Sheets no configuradas.');
