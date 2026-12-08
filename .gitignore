@@ -15,3 +15,12 @@ data/
 .playwright-cli/
 .video-build/
 output/
+
+# Copias locales de soportes académicos.
+/cert-tecnico-1.png
+/curso-[1-9].png
+/esap-page-*.png
+/esap_preview.pdf
+/hist-acad-*.png
+/matr87-page-*.png
+/sena-capacitaciones*.png
