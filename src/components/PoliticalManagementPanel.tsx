@@ -42,7 +42,7 @@ export function PoliticalManagementPanel({
   }, [groups, activeFilter]);
 
   const filterOptions = useMemo(() => {
-    return groups.map((g) => ({ key: g.key, label: g.category }));
+    return groups.map((g) => ({ key: g.key, label: g.category, count: g.items.length }));
   }, [groups]);
 
   return (
@@ -65,21 +65,29 @@ export function PoliticalManagementPanel({
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2" aria-label="Filtro de gestiones">
             {filterOptions.map((opt) => {
-              const active = filter === opt.key;
+              const active = activeFilter === opt.key;
               return (
                 <button
                   key={opt.key}
                   type="button"
                   onClick={() => setFilter(opt.key)}
                   aria-pressed={active}
-                  title={opt.label}
-                  className={`max-w-[18rem] truncate rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+                  aria-label={`${opt.label} (${opt.count} ${opt.count === 1 ? 'gestión' : 'gestiones'})`}
+                  title={`${opt.label} (${opt.count})`}
+                  className={`inline-flex max-w-[18rem] items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
                     active
                       ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-ink)] hover:border-[var(--accent-gold)]'
                   }`}
                 >
-                  {opt.label}
+                  <span className="truncate">{opt.label}</span>
+                  <span
+                    className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono-tabular text-[11px] ${
+                      active ? 'bg-white/20 text-white' : 'bg-[var(--bg-soft)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {opt.count}
+                  </span>
                 </button>
               );
             })}
