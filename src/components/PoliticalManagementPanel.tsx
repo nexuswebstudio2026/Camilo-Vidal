@@ -130,6 +130,20 @@ export function PoliticalManagementPanel({
                           </div>
                         )}
                         <p className="text-sm sm:lead">{item.detail}</p>
+                        <div className="relative z-20 flex items-center gap-3 pt-2">
+                          <img
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(`https://camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/${item.id}`)}`}
+                            alt={`QR gestión ${item.id}`}
+                            width={160}
+                            height={160}
+                            loading="lazy"
+                            className="rounded border border-[var(--border-hairline)] bg-white p-1"
+                          />
+                          <div className="min-w-0 text-[11px] text-[var(--text-muted)]">
+                            <p className="font-semibold text-[var(--text-ink)]">Código QR</p>
+                            <p className="break-all">camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/{item.id}</p>
+                          </div>
+                        </div>
                         <Link
                           to={`${DETAIL_PATH}/${item.id}`}
                           className="relative z-20 inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[var(--accent-gold)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"

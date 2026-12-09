@@ -69,6 +69,33 @@ export function PoliticalManagementDetailPage() {
 
           {postPermalink && <FacebookPostEmbed permalink={postPermalink} title={management.title} />}
 
+          <section aria-labelledby="qr-title" className="surface card-pad space-y-3">
+            <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">Código QR</p>
+            <h2 id="qr-title" className="font-editorial text-xl font-semibold text-[var(--text-ink)]">Comparte esta gestión</h2>
+            <p className="text-sm text-[var(--text-muted)]">Escanea el código para abrir esta gestión.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(`https://camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/${management.id}`)}`}
+                alt={`Código QR de la gestión ${management.title}`}
+                width={280}
+                height={280}
+                loading="lazy"
+                className="rounded-lg border border-[var(--border-hairline)] bg-white p-2"
+              />
+              <div className="space-y-2 text-sm">
+                <p className="font-semibold text-[var(--text-ink)]">URL de la gestión</p>
+                <a
+                  href={`https://camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/${management.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link break-all"
+                >
+                  {`https://camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/${management.id}`}
+                </a>
+              </div>
+            </div>
+          </section>
+
           {showParts && <section aria-labelledby="partes-title" className="space-y-4">
             <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">
               Partes y documentación
