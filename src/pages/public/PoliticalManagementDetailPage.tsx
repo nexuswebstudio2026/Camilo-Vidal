@@ -83,8 +83,7 @@ export function PoliticalManagementDetailPage() {
               <p role="alert" className="py-5 text-sm text-[var(--status-error)]">{partsError}</p>
             ) : parts.length === 0 ? (
               <p className="surface card-pad text-sm text-[var(--text-muted)]">
-                Esta gestión aún no tiene partes publicadas. Cuando se registren en la hoja
-                {' '}“Partes de gestiones” aparecerán aquí con su documentación.
+                Esta gestión aún no tiene partes registradas.
               </p>
             ) : (
               <ol className="space-y-5">

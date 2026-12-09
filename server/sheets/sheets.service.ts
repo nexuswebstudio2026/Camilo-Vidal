@@ -1223,7 +1223,7 @@ export class SheetsRepositoryService {
 
     const token = await this.getServiceAccountAccessToken();
     const escapedSheetName = politicalManagementsSheetName.replace(/'/g, "''");
-    const range = encodeURIComponent(`'${escapedSheetName}'!A1:K1000`);
+    const range = encodeURIComponent(`'${escapedSheetName}'!A1:M1000`);
     const response = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}`,
       { headers: { Authorization: `Bearer ${token}` } },
@@ -1240,7 +1240,10 @@ export class SheetsRepositoryService {
       throw new Error(`La hoja ${politicalManagementsSheetName} requiere las columnas: ${POLITICAL_MANAGEMENT_HEADERS.join(', ')}.`);
     }
 
-    const read = (row: string[], name: string) => String(row[index(name)] ?? '').trim();
+    const read = (row: string[], name: string) => {
+      const i = index(name);
+      return i >= 0 ? String(row[i] ?? '').trim() : '';
+    };
     const records = rows.slice(1).flatMap((row): PoliticalManagementRecord[] => {
       const id = read(row, 'id');
       const title = read(row, 'title');
@@ -1258,6 +1261,7 @@ export class SheetsRepositoryService {
         detail: read(row, 'detail'),
         image_url: /^(https?:\/\/|\/uploads\/)/i.test(rawImageUrl) ? rawImageUrl : '',
         source_url: /^https?:\/\//i.test(rawSourceUrl) ? rawSourceUrl : '',
+        partes: read(row, 'partes') || undefined,
         visibility: read(row, 'visibility').toLowerCase() === 'privada' ? 'privada' : 'publica',
         sort_order: Number.isFinite(sortOrder) ? sortOrder : 100,
       }];

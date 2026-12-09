@@ -13,7 +13,7 @@ import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import { ServiceCatalog } from './server/sheets/service-catalog.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
-import { filterVisibleManagementParts } from './shared/parts.js';
+// (management parts now derived from political managements "partes" column)
 import {
   validatePoliticalRecordInput,
   validateSiteSettingsInput,
@@ -218,13 +218,41 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   app.get('/api/public/management-parts', async (req, res) => {
     const managementId = typeof req.query.management_id === 'string' ? req.query.management_id.trim() : '';
     try {
-      const [managements, parts] = await Promise.all([
-        sheetsService.getPoliticalManagementRecords(true),
-        sheetsService.getManagementParts(true),
-      ]);
-      const visibleManagements = withoutEdilPoliticalManagementRecords(managements);
-      const records = filterVisibleManagementParts(parts, visibleManagements)
-        .filter((part) => !managementId || part.management_id === managementId);
+      const managements = withoutEdilPoliticalManagementRecords(await sheetsService.getPoliticalManagementRecords(true));
+      const parsePart = (value?: string) => {
+        const raw = String(value || '').trim();
+        const m = raw.match(/^(\d+)\s*-\s*(\d+)$/);
+        return m ? { group: m[1], part: Number(m[2]), raw } : null;
+      };
+      const target = managements.find((item) => item.id === managementId);
+      const targetPart = parsePart(target?.partes);
+      const group = targetPart?.group || null;
+      const targetCategory = (target?.category || '').trim().toLowerCase();
+      const records = (group
+        ? managements.filter((item) => parsePart(item.partes)?.group === group)
+        : managementId && targetCategory
+          ? managements.filter((item) => (item.category || '').trim().toLowerCase() === targetCategory)
+          : managementId
+            ? []
+            : managements)
+        .sort((a, b) => {
+          const pa = parsePart(a.partes)?.part;
+          const pb = parsePart(b.partes)?.part;
+          if (pa != null && pb != null) return pa - pb;
+          return a.sort_order - b.sort_order;
+        })
+        .map((item, idx) => {
+          const p = parsePart(item.partes);
+          return {
+            id: item.id,
+            management_id: group || targetCategory || item.id,
+            title: item.title,
+            detail: item.detail,
+            documentation_urls: item.source_url ? [item.source_url] : [],
+            visibility: item.visibility,
+            sort_order: p?.part || idx + 1,
+          };
+        });
       res.json({ records });
     } catch (error) {
       res.status(503).json({

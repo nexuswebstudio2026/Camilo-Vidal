@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { PoliticalManagementRecord } from '../../shared/types';
 import { FacebookPostPreview } from './FacebookPostPreview';
@@ -9,7 +10,7 @@ export function PoliticalManagementPanel({
   records,
   loading,
   error,
-  emptyMessage = 'Este registro aún no tiene gestiones vinculadas en la hoja “Gestiones Vida Política”.',
+  emptyMessage = 'Este registro aún no tiene gestiones vinculadas en la hoja "Gestiones Vida Política".',
 }: {
   title: string;
   records: PoliticalManagementRecord[];
@@ -17,6 +18,33 @@ export function PoliticalManagementPanel({
   error: string;
   emptyMessage?: string;
 }) {
+  const [filter, setFilter] = useState<string>('');
+
+  const groups = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; category: string; items: PoliticalManagementRecord[] }>();
+    for (const item of records) {
+      const category = item.category?.trim() || 'Sin categoría';
+      const key = category.toLowerCase();
+      if (!map.has(key)) map.set(key, { key, label: category, category, items: [] });
+      map.get(key)!.items.push(item);
+    }
+    return Array.from(map.values()).map((g) => {
+      const items = [...g.items].sort((a, b) => a.sort_order - b.sort_order);
+      return { ...g, items };
+    });
+  }, [records]);
+
+  const activeFilter = filter || groups[0]?.key || '';
+
+  const visibleGroups = useMemo(() => {
+    if (!activeFilter) return groups;
+    return groups.filter((g) => g.key === activeFilter);
+  }, [groups, activeFilter]);
+
+  const filterOptions = useMemo(() => {
+    return groups.map((g) => ({ key: g.key, label: g.category }));
+  }, [groups]);
+
   return (
     <section id="gestiones-vida-politica" aria-labelledby="gestiones-title" className="space-y-4">
       <div className="space-y-1">
@@ -34,45 +62,88 @@ export function PoliticalManagementPanel({
       ) : records.length === 0 ? (
         <p className="py-5 text-sm text-[var(--text-muted)]">{emptyMessage}</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {records.map((item) => (
-            <li key={item.id} className="surface relative overflow-hidden">
-              <Link
-                to={`${DETAIL_PATH}/${item.id}`}
-                aria-label={`Ver partes y documentación de ${item.title}`}
-                className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
-              />
-              {item.image_url && (
-                <img
-                  src={item.image_url}
-                  alt={item.title}
-                  loading="lazy"
-                  className="h-44 w-full object-cover"
-                />
-              )}
-              <div className="space-y-2 p-5">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)]">
-                  {item.category && <span className="text-[var(--accent-gold)]">{item.category}</span>}
-                  {item.category && (item.chronology || item.status) && <span aria-hidden="true">·</span>}
-                  {(item.chronology || item.status) && <span>{item.chronology || item.status}</span>}
-                </div>
-                <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
-                {item.source_url && (
-                  <div className="relative z-20">
-                    <FacebookPostPreview url={item.source_url} fallbackText={item.detail} />
-                  </div>
-                )}
-                <p className="text-sm sm:lead">{item.detail}</p>
-                <Link
-                  to={`${DETAIL_PATH}/${item.id}`}
-                  className="relative z-20 inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[var(--accent-gold)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+        <div className="space-y-5">
+          <div className="flex flex-wrap gap-2" aria-label="Filtro de gestiones">
+            {filterOptions.map((opt) => {
+              const active = filter === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setFilter(opt.key)}
+                  aria-pressed={active}
+                  title={opt.label}
+                  className={`max-w-[18rem] truncate rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+                    active
+                      ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-ink)] hover:border-[var(--accent-gold)]'
+                  }`}
                 >
-                  Ver partes y documentación <span aria-hidden="true">→</span>
-                </Link>
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-8">
+            {visibleGroups.map((group) => (
+              <div key={group.key} className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">
+                    {group.category}
+                  </p>
+                  {group.items.length > 1 && (
+                    <span className="rounded-full border border-[var(--border-hairline)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+                      {group.items.length} partes
+                    </span>
+                  )}
+                </div>
+                <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                  {group.items.map((item, idx) => (
+                    <li key={item.id} className="surface relative overflow-hidden">
+                      <Link
+                        to={`${DETAIL_PATH}/${item.id}`}
+                        aria-label={`Ver gestión ${item.title}`}
+                        className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+                      />
+                      {item.image_url && (
+                        <img
+                          src={item.image_url}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-44 w-full object-cover"
+                        />
+                      )}
+                      <div className="space-y-2 p-5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)]">
+                          {group.items.length > 1 && (
+                            <span className="rounded bg-[var(--bg-soft)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[var(--accent-gold)]">Parte {idx + 1}</span>
+                          )}
+                          {item.category && <span className="text-[var(--accent-gold)]">{item.category}</span>}
+                          {(item.category || group.items.length > 1) && (item.chronology || item.status) && <span aria-hidden="true">·</span>}
+                          {(item.chronology || item.status) && <span>{item.chronology || item.status}</span>}
+                        </div>
+                        <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">{item.title}</h3>
+                        {item.source_url && (
+                          <div className="relative z-20">
+                            <FacebookPostPreview url={item.source_url} fallbackText={item.detail} />
+                          </div>
+                        )}
+                        <p className="text-sm sm:lead">{item.detail}</p>
+                        <Link
+                          to={`${DETAIL_PATH}/${item.id}`}
+                          className="relative z-20 inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[var(--accent-gold)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+                        >
+                          Ver gestión <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </div>
+        </div>
       )}
     </section>
   );

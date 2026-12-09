@@ -47,6 +47,7 @@ export interface PoliticalManagementRecord {
   community_role?: string;
   problem?: string;
   result?: string;
+  partes?: string;
   visibility: RecordVisibility;
   sort_order: number;
 }
