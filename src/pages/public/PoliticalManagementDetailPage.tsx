@@ -1,15 +1,23 @@
 import { Link, useParams } from 'react-router-dom';
+import { FacebookPostEmbed, getFacebookPostPermalink } from '../../components/FacebookPostEmbed';
 import { FacebookPostPreview } from '../../components/FacebookPostPreview';
 import { useManagementParts } from '../../hooks/useManagementParts';
 import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
 
 const BACK_PATH = '/vida-politica/presidente-jac';
+const PARK_INTEGRATION_POSTS = new Set([
+  'https://www.facebook.com/camilovidalof/posts/pfbid02WXKE8cBNQxoJ2Qgkow3W6sdoQSJwvCfa4nDBSSTqF73JQCZ2C3RtEBTpuMj3f5kvl',
+  'https://www.facebook.com/camilovidalof/posts/2849903011815979',
+]);
 
 export function PoliticalManagementDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
   const { records, loading, error } = usePoliticalManagements();
   const management = records.find((item) => item.id === id);
-  const { records: parts, loading: partsLoading, error: partsError } = useManagementParts(management ? id : '');
+  const postPermalink = management?.source_url ? getFacebookPostPermalink(management.source_url) : null;
+  const isParkIntegration = postPermalink !== null && PARK_INTEGRATION_POSTS.has(postPermalink);
+  const showParts = Boolean(management);
+  const { records: parts, loading: partsLoading, error: partsError } = useManagementParts(showParts ? id : '');
 
   return (
     <div className="page-container section-pad space-y-12">
@@ -53,13 +61,15 @@ export function PoliticalManagementDetailPage() {
               {management.category && (management.chronology || management.status) && <span aria-hidden="true">·</span>}
               {(management.chronology || management.status) && <span>{management.chronology || management.status}</span>}
             </div>
-            {management.source_url && (
+            {management.source_url && !postPermalink && (
               <FacebookPostPreview url={management.source_url} fallbackText={management.detail} />
             )}
             {management.detail && <p className="lead whitespace-pre-line">{management.detail}</p>}
           </header>
 
-          <section aria-labelledby="partes-title" className="space-y-4">
+          {postPermalink && <FacebookPostEmbed permalink={postPermalink} title={management.title} />}
+
+          {showParts && <section aria-labelledby="partes-title" className="space-y-4">
             <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">
               Partes y documentación
             </p>
@@ -109,7 +119,7 @@ export function PoliticalManagementDetailPage() {
                 ))}
               </ol>
             )}
-          </section>
+          </section>}
         </>
       )}
     </div>
