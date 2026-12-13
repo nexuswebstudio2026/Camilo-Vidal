@@ -1,11 +1,12 @@
 import { ArrowLeft, Building2, Code2, ExternalLink, FolderKanban, GraduationCap, Landmark } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { ProjectRecord } from '../../../shared/types';
 import { matchesProjectSlug, projectSlug, sortProjectRecords } from '../../../shared/projects';
 import { withoutEdilProjectRecords } from '../../../shared/visible-content';
 import { PublicPortrait } from '../../components/PublicPortrait';
 import { usePublicData } from '../../context/PublicDataContext';
+import { SITE_NAME, SITE_URL, useSeo, type SeoConfig } from '../../lib/seo';
 
 const TYPE_ICONS: Record<string, typeof FolderKanban> = {
   'Junta de Acción Comunal': Building2,
@@ -19,6 +20,17 @@ const TYPE_ICONS: Record<string, typeof FolderKanban> = {
 function chronology(record: ProjectRecord) {
   return [record.chronology_start, record.chronology_end].filter(Boolean).join(' – ') || 'Fecha no especificada';
 }
+
+function summarize(text: string, limit = 158): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= limit) return clean;
+  const cut = clean.slice(0, limit);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+/** Proyectos que no deben posicionarse en buscadores. */
+const NOINDEX_PROJECT_TITLES = new Set(['gana pro']);
 
 export function ProjectDetailPage() {
   const { slug = '' } = useParams();
@@ -44,6 +56,30 @@ export function ProjectDetailPage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [slug]);
+
+  const seoConfig = useMemo<SeoConfig>(() => {
+    const path = `/proyectos/${slug}`;
+    if (!record) {
+      return {
+        path,
+        title: `Esta página no existe | Proyectos de ${SITE_NAME}`,
+        description: 'No existe un proyecto público con esta URL. Consulta los proyectos publicados por Andrés Camilo Vidal Canchón.',
+        image: `${SITE_URL}/seo/proyectos.jpg`,
+        noindex: true,
+      };
+    }
+    const hidden = record.id === '1' || NOINDEX_PROJECT_TITLES.has(record.title.trim().toLowerCase());
+    return {
+      path: `/proyectos/${projectSlug(record)}`,
+      title: `${record.title} | Proyectos de ${SITE_NAME}`,
+      description: summarize(record.detail || `Proyecto ${record.title} registrado por ${SITE_NAME}.`),
+      image: `${SITE_URL}/seo/proyectos.jpg`,
+      noindex: hidden,
+      type: 'article',
+    };
+  }, [record, slug]);
+
+  useSeo(seoConfig);
 
   if (loading) return <div className="page-container section-pad"><p className="surface-soft card-pad text-sm text-[var(--text-muted)]">Cargando proyecto...</p></div>;
   if (error) return <div className="page-container section-pad"><p role="alert" className="p-6 rounded-xl border border-[var(--status-error)] text-sm text-[var(--status-error)]">{error}</p></div>;

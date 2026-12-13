@@ -7,6 +7,7 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PublicDataProvider } from './context/PublicDataContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { SeoManager } from './lib/seo';
 import { DashboardPage } from './pages/admin/DashboardPage';
 import { HistoriaPage } from './pages/public/HistoriaPage';
 import { HomePage } from './pages/public/HomePage';
@@ -187,6 +188,7 @@ export default function App() {
         <AuthProvider>
           <PublicDataProvider>
             <ProfileFavicon />
+            <SeoManager />
             <AppRoutes />
             <ChristmasAnimation />
             <ThemeToggle />

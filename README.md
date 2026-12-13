@@ -63,7 +63,7 @@ Configura estas variables en `.env` (local, ignorado por Git) o en **Settings �
 
 ## Indexación (SEO)
 
-`public/robots.txt` permite el rastreo de las páginas públicas y bloquea `/api/`, `/dashboard`, `/panel` e `/iniciar-sesion`; referencia `public/sitemap.xml`, que lista las rutas públicas canónicas y las 17 fichas de gestión publicadas en `/vida-politica/presidente-jac/gestiones/:id` (se excluye la fila edil no publicada). La verificación de la propiedad y la medición de tráfico se gestionan en Google Search Console y Google Analytics, fuera de este repositorio.
+`public/robots.txt` permite el rastreo de las páginas públicas y bloquea `/api/`, `/dashboard` y `/panel`. Referencia `public/sitemap.xml`, que enumera Inicio, Vida académica, Vida laboral, Vida política, Proyectos, Servicios, Biografía (`/historia`) e Ingresar (`/iniciar-sesion`). Los títulos, descripciones, URL canónica, datos para redes sociales (`og:*`, `twitter:*`) y datos estructurados (`Person`) de esas ocho páginas se aplican en el navegador desde `src/lib/seo.ts`; las fichas de proyecto toman su título y descripción del propio registro. Las páginas no listadas y los proyectos marcados como privados de indexación se publican con `noindex`. La verificación de la propiedad y la medición de tráfico se gestionan en Google Search Console y Google Analytics, fuera de este repositorio.
 
 ## Instalación y ejecución local
 

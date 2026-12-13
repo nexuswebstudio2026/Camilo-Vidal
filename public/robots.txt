@@ -3,6 +3,5 @@ Allow: /
 Disallow: /api/
 Disallow: /dashboard
 Disallow: /panel
-Disallow: /iniciar-sesion
 
 Sitemap: https://camilovidal.vercel.app/sitemap.xml
