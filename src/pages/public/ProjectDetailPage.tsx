@@ -5,6 +5,7 @@ import type { ProjectRecord } from '../../../shared/types';
 import { matchesProjectSlug, projectSlug, sortProjectRecords } from '../../../shared/projects';
 import { withoutEdilProjectRecords } from '../../../shared/visible-content';
 import { PublicPortrait } from '../../components/PublicPortrait';
+import { ShareButtons } from '../../components/ShareButtons';
 import { usePublicData } from '../../context/PublicDataContext';
 import { SITE_NAME, SITE_URL, useSeo, type SeoConfig } from '../../lib/seo';
 
@@ -131,9 +132,12 @@ export function ProjectDetailPage() {
         )}
       </section>
 
-      <aside className="surface-soft card-pad space-y-2 max-w-3xl">
-        <p className="field-label">URL del proyecto</p>
-        <p className="font-mono-tabular text-sm text-[var(--text-muted)]">/proyectos/{projectSlug(record)}</p>
+      <aside className="surface-soft card-pad space-y-3 max-w-3xl">
+        <div className="space-y-2">
+          <p className="field-label">URL del proyecto</p>
+          <p className="font-mono-tabular text-sm text-[var(--text-muted)]">/proyectos/{projectSlug(record)}</p>
+        </div>
+        <ShareButtons title={record.title} url={`${SITE_URL}/proyectos/${projectSlug(record)}`} />
       </aside>
     </article>
   );

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#fff6f4" />
+    <title>Esta página no existe | Camilo Vidal</title>
+    <meta
+      name="description"
+      content="La página solicitada no existe en el sitio de Andrés Camilo Vidal Canchón."
+    />
+    <link rel="icon" type="image/png" href="/profile-photo.png" />
+    <style>
+      :root {
+        --bg-canvas: #fff6f4;
+        --text-ink: #1f0d0b;
+        --text-muted: #6b4a45;
+        --accent: #d21f18;
+        --bg-elevated: #ffffff;
+        --hairline: rgba(31, 13, 11, 0.14);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-canvas: #140b09;
+          --text-ink: #fff6f4;
+          --text-muted: #c8aea8;
+          --accent: #ff4a35;
+          --bg-elevated: #1f1210;
+          --hairline: rgba(255, 246, 244, 0.16);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem 1.25rem;
+        background: var(--bg-canvas);
+        color: var(--text-ink);
+        font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      main { width: 100%; max-width: 34rem; }
+      .eyebrow {
+        margin: 0 0 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 1.75rem;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+      }
+      nav { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.7rem 1.1rem;
+        border-radius: 0.6rem;
+        border: 1px solid var(--hairline);
+        background: var(--bg-elevated);
+        color: var(--text-ink);
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Error 404</p>
+      <h1>Esta página no existe</h1>
+      <p>
+        El enlace puede estar mal escrito o la página se movió. Vuelve al inicio o continúa desde
+        una de estas secciones del sitio de Andrés Camilo Vidal Canchón.
+      </p>
+      <nav aria-label="Opciones de navegación">
+        <a class="primary" href="/">Ir al inicio</a>
+        <a href="/proyectos">Proyectos</a>
+        <a href="/vida-politica">Vida política</a>
+        <a href="/servicios">Servicios</a>
+      </nav>
+    </main>
+  </body>
+</html>

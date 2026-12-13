@@ -86,6 +86,113 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path === '/' ? '/' : path}`;
 }
 
+/** Nombre visible de cada sección para las migas de pan. */
+const SECTION_NAMES: Record<string, string> = {
+  'vida-academica': 'Vida académica',
+  'vida-laboral': 'Vida laboral',
+  'vida-politica': 'Vida política',
+  proyectos: 'Proyectos',
+  servicios: 'Servicios',
+  historia: 'Biografía',
+  'iniciar-sesion': 'Ingresar',
+  nexuswebstudio: 'Nexus Web Studio',
+};
+
+const SUBSECTION_NAMES: Record<string, string> = {
+  'vida-politica/presidente-jac': 'Gestiones del Presidente JAC',
+  'vida-politica/secretario-jac': 'Gestiones del Secretario JAC',
+};
+
+/**
+ * Migas de pan de la ruta actual. Se derivan de la URL para no duplicar
+ * datos: Inicio > sección > (subsección) > página.
+ */
+export function breadcrumbSchema(path: string, pageName: string): Record<string, unknown> | null {
+  const segments = path.split('/').filter(Boolean);
+  if (segments.length === 0) return null;
+
+  const items: Array<{ name: string; item: string }> = [{ name: 'Inicio', item: `${SITE_URL}/` }];
+  const first = segments[0];
+  if (SECTION_NAMES[first]) {
+    items.push({ name: SECTION_NAMES[first], item: `${SITE_URL}/${first}` });
+  }
+  if (segments.length >= 2) {
+    const subsection = `${segments[0]}/${segments[1]}`;
+    if (SUBSECTION_NAMES[subsection]) {
+      items.push({ name: SUBSECTION_NAMES[subsection], item: `${SITE_URL}/${subsection}` });
+    }
+  }
+
+  const currentUrl = absoluteUrl(path);
+  if (items[items.length - 1]?.item !== currentUrl) {
+    items.push({ name: pageName, item: currentUrl });
+  }
+  if (items.length < 2) return null;
+
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${currentUrl}#breadcrumb`,
+    itemListElement: items.map((entry, position) => ({
+      '@type': 'ListItem',
+      position: position + 1,
+      name: entry.name,
+      item: entry.item,
+    })),
+  };
+}
+
+function schemaTypeFor(config: SeoConfig): string {
+  if (config.type === 'profile') return 'ProfilePage';
+  if (config.type === 'article') return 'Article';
+  if (['/proyectos', '/vida-academica', '/vida-laboral', '/vida-politica'].includes(config.path)) {
+    return 'CollectionPage';
+  }
+  return 'WebPage';
+}
+
+/**
+ * Datos estructurados de la página. Se enlazan con el WebSite y el Person
+ * declarados de forma estática en index.html mediante @id.
+ */
+function pageSchema(config: SeoConfig, url: string): Record<string, unknown> {
+  const type = schemaTypeFor(config);
+  const pageId = `${url}#${type === 'Article' ? 'article' : 'webpage'}`;
+  const page: Record<string, unknown> = {
+    '@type': type,
+    '@id': pageId,
+    url,
+    name: config.title,
+    description: config.description,
+    inLanguage: 'es-CO',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': `${SITE_URL}/#person` },
+    primaryImageOfPage: { '@type': 'ImageObject', url: config.image || SITE_IMAGE },
+  };
+  if (type === 'Article') {
+    page.headline = config.title.split(' | ')[0];
+    page.author = { '@id': `${SITE_URL}/#person` };
+    page.publisher = { '@id': `${SITE_URL}/#person` };
+  }
+
+  const graph: Record<string, unknown>[] = [page];
+  const breadcrumb = breadcrumbSchema(config.path, config.title.split(' | ')[0]);
+  if (breadcrumb) graph.push(breadcrumb);
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+function upsertStructuredData(schema: Record<string, unknown> | null): void {
+  const existing = document.getElementById('seo-structured-data');
+  if (!schema || Object.keys(schema).length === 0) {
+    existing?.remove();
+    return;
+  }
+  const script = (existing as HTMLScriptElement | null) ?? document.createElement('script');
+  script.id = 'seo-structured-data';
+  script.type = 'application/ld+json';
+  script.textContent = JSON.stringify(schema);
+  if (!existing) document.head.appendChild(script);
+}
+
 export function seoForPath(pathname: string): SeoConfig | null {
   const path = pathname.replace(/\/+$/, '') || '/';
   const entry = ROUTES[path];
@@ -136,6 +243,8 @@ export function applySeo(config: SeoConfig): void {
   upsertMeta('name', 'twitter:title', config.title);
   upsertMeta('name', 'twitter:description', config.description);
   upsertMeta('name', 'twitter:image', image);
+
+  upsertStructuredData(config.noindex ? null : pageSchema(config, url));
 }
 
 /** Aplica los metadatos de una página concreta (por ejemplo, una ficha de proyecto). */
@@ -155,7 +264,9 @@ export function SeoManager() {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    // Las fichas de proyecto y de gestión aplican sus propios metadatos.
     if (pathname.startsWith('/proyectos/')) return;
+    if (pathname.startsWith('/vida-politica/presidente-jac/gestiones/')) return;
     const config = seoForPath(pathname);
     applySeo(
       config ?? {

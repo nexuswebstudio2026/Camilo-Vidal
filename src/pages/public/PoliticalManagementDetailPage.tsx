@@ -1,10 +1,21 @@
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FacebookPostEmbed, getFacebookPostPermalink } from '../../components/FacebookPostEmbed';
 import { FacebookPostPreview } from '../../components/FacebookPostPreview';
+import { ShareButtons } from '../../components/ShareButtons';
 import { useManagementParts } from '../../hooks/useManagementParts';
 import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
+import { SITE_NAME, SITE_URL, useSeo, type SeoConfig } from '../../lib/seo';
 
 const BACK_PATH = '/vida-politica/presidente-jac';
+
+function summarize(text: string, limit = 158): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= limit) return clean;
+  const cut = clean.slice(0, limit);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(cut.slice(0, lastSpace > 80 ? lastSpace : limit)).trim()}…`;
+}
 const PARK_INTEGRATION_POSTS = new Set([
   'https://www.facebook.com/camilovidalof/posts/pfbid02WXKE8cBNQxoJ2Qgkow3W6sdoQSJwvCfa4nDBSSTqF73JQCZ2C3RtEBTpuMj3f5kvl',
   'https://www.facebook.com/camilovidalof/posts/2849903011815979',
@@ -18,6 +29,33 @@ export function PoliticalManagementDetailPage() {
   const isParkIntegration = postPermalink !== null && PARK_INTEGRATION_POSTS.has(postPermalink);
   const showParts = Boolean(management);
   const { records: parts, loading: partsLoading, error: partsError } = useManagementParts(showParts ? id : '');
+  const managementUrl = `${SITE_URL}${BACK_PATH}/gestiones/${id}`;
+
+  const seoConfig = useMemo<SeoConfig | null>(() => {
+    const path = `${BACK_PATH}/gestiones/${id}`;
+    if (!management) {
+      if (loading) return null;
+      return {
+        path,
+        title: `Gestión no encontrada | Gestiones del Presidente JAC`,
+        description: 'Esta gestión no está publicada o fue retirada del sitio de Andrés Camilo Vidal Canchón.',
+        image: `${SITE_URL}/seo/vida-politica.jpg`,
+        noindex: true,
+      };
+    }
+    const description =
+      summarize(management.detail || '') ||
+      `Gestión "${management.title}" registrada por ${SITE_NAME} en la Junta de Acción Comunal de Rosa Blanca, Girardot.`;
+    return {
+      path,
+      title: `${management.title} | Gestiones del Presidente JAC`,
+      description,
+      image: `${SITE_URL}/seo/vida-politica.jpg`,
+      type: 'article',
+    };
+  }, [management, loading, id]);
+
+  useSeo(seoConfig);
 
   return (
     <div className="page-container section-pad space-y-12">
@@ -72,10 +110,10 @@ export function PoliticalManagementDetailPage() {
           <section aria-labelledby="qr-title" className="surface card-pad space-y-3">
             <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">Código QR</p>
             <h2 id="qr-title" className="font-editorial text-xl font-semibold text-[var(--text-ink)]">Comparte esta gestión</h2>
-            <p className="text-sm text-[var(--text-muted)]">Escanea el código para abrir esta gestión.</p>
+            <p className="text-sm text-[var(--text-muted)]">Escanea el código o usa los botones para enviar el enlace.</p>
             <div className="flex flex-wrap items-center gap-4">
               <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(`https://camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/${management.id}`)}`}
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(managementUrl)}`}
                 alt={`Código QR de la gestión ${management.title}`}
                 width={280}
                 height={280}
@@ -85,15 +123,16 @@ export function PoliticalManagementDetailPage() {
               <div className="space-y-2 text-sm">
                 <p className="font-semibold text-[var(--text-ink)]">URL de la gestión</p>
                 <a
-                  href={`https://camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/${management.id}`}
+                  href={managementUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-link break-all"
                 >
-                  {`https://camilovidal.vercel.app/vida-politica/presidente-jac/gestiones/${management.id}`}
+                  {managementUrl}
                 </a>
               </div>
             </div>
+            <ShareButtons title={management.title} url={managementUrl} />
           </section>
 
           {showParts && <section aria-labelledby="partes-title" className="space-y-4">
