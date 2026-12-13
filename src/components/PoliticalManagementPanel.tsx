@@ -1,9 +1,14 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { PoliticalManagementRecord } from '../../shared/types';
 import { FacebookPostPreview } from './FacebookPostPreview';
 
 const DETAIL_PATH = '/vida-politica/presidente-jac/gestiones';
+
+function extractYear(chronology: string): string {
+  const match = (chronology || '').match(/(19|20)\d{2}/);
+  return match ? match[0] : 'Sin año';
+}
 
 export function PoliticalManagementPanel({
   title,
@@ -18,11 +23,29 @@ export function PoliticalManagementPanel({
   error: string;
   emptyMessage?: string;
 }) {
-  const [filter, setFilter] = useState<string>('');
+  const [filterYear, setFilterYear] = useState<string>('');
+  const [filterCategory, setFilterCategory] = useState<string>('');
+
+  const years = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of records) set.add(extractYear(r.chronology));
+    return Array.from(set).sort((a, b) => {
+      if (a === 'Sin año') return 1;
+      if (b === 'Sin año') return -1;
+      return Number(b) - Number(a);
+    });
+  }, [records]);
+
+  const activeYear = filterYear && years.includes(filterYear) ? filterYear : years[0] || '';
+
+  const recordsInYear = useMemo(() => {
+    if (!activeYear) return records;
+    return records.filter((r) => extractYear(r.chronology) === activeYear);
+  }, [records, activeYear]);
 
   const groups = useMemo(() => {
     const map = new Map<string, { key: string; label: string; category: string; items: PoliticalManagementRecord[] }>();
-    for (const item of records) {
+    for (const item of recordsInYear) {
       const category = item.category?.trim() || 'Sin categoría';
       const key = category.toLowerCase();
       if (!map.has(key)) map.set(key, { key, label: category, category, items: [] });
@@ -32,18 +55,33 @@ export function PoliticalManagementPanel({
       const items = [...g.items].sort((a, b) => a.sort_order - b.sort_order);
       return { ...g, items };
     });
-  }, [records]);
+  }, [recordsInYear]);
 
-  const activeFilter = filter || groups[0]?.key || '';
+  const activeCategory = filterCategory && groups.some((g) => g.key === filterCategory)
+    ? filterCategory
+    : groups[0]?.key || '';
 
   const visibleGroups = useMemo(() => {
-    if (!activeFilter) return groups;
-    return groups.filter((g) => g.key === activeFilter);
-  }, [groups, activeFilter]);
+    if (!activeCategory) return groups;
+    return groups.filter((g) => g.key === activeCategory);
+  }, [groups, activeCategory]);
 
-  const filterOptions = useMemo(() => {
+  const yearOptions = useMemo(() => {
+    return years.map((y) => ({
+      key: y,
+      label: y,
+      count: records.filter((r) => extractYear(r.chronology) === y).length,
+    }));
+  }, [years, records]);
+
+  const categoryOptions = useMemo(() => {
     return groups.map((g) => ({ key: g.key, label: g.category, count: g.items.length }));
   }, [groups]);
+
+  const onYearChange = (year: string) => {
+    setFilterYear(year);
+    setFilterCategory('');
+  };
 
   return (
     <section id="gestiones-vida-politica" aria-labelledby="gestiones-title" className="space-y-4">
@@ -63,34 +101,72 @@ export function PoliticalManagementPanel({
         <p className="py-5 text-sm text-[var(--text-muted)]">{emptyMessage}</p>
       ) : (
         <div className="space-y-5">
-          <div className="flex flex-wrap gap-2" aria-label="Filtro de gestiones">
-            {filterOptions.map((opt) => {
-              const active = activeFilter === opt.key;
-              return (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setFilter(opt.key)}
-                  aria-pressed={active}
-                  aria-label={`${opt.label} (${opt.count} ${opt.count === 1 ? 'gestión' : 'gestiones'})`}
-                  title={`${opt.label} (${opt.count})`}
-                  className={`inline-flex max-w-[18rem] items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
-                    active
-                      ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-ink)] hover:border-[var(--accent-gold)]'
-                  }`}
-                >
-                  <span className="truncate">{opt.label}</span>
-                  <span
-                    className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono-tabular text-[11px] ${
-                      active ? 'bg-white/20 text-white' : 'bg-[var(--bg-soft)] text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {opt.count}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <p className="font-mono-tabular text-[11px] uppercase tracking-widest text-[var(--text-muted)]">Año</p>
+              <div className="flex flex-wrap gap-2" aria-label="Filtro por año">
+                {yearOptions.map((opt) => {
+                  const active = activeYear === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => onYearChange(opt.key)}
+                      aria-pressed={active}
+                      aria-label={`${opt.label} (${opt.count} ${opt.count === 1 ? 'gestión' : 'gestiones'})`}
+                      title={`${opt.label} (${opt.count})`}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+                        active
+                          ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-ink)] hover:border-[var(--accent-gold)]'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      <span
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono-tabular text-[11px] ${
+                          active ? 'bg-white/20 text-white' : 'bg-[var(--bg-soft)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {opt.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="font-mono-tabular text-[11px] uppercase tracking-widest text-[var(--text-muted)]">Categoría</p>
+              <div className="flex flex-wrap gap-2" aria-label="Filtro por categoría">
+                {categoryOptions.map((opt) => {
+                  const active = activeCategory === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setFilterCategory(opt.key)}
+                      aria-pressed={active}
+                      aria-label={`${opt.label} (${opt.count} ${opt.count === 1 ? 'gestión' : 'gestiones'})`}
+                      title={`${opt.label} (${opt.count})`}
+                      className={`inline-flex max-w-[18rem] items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+                        active
+                          ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-ink)] hover:border-[var(--accent-gold)]'
+                      }`}
+                    >
+                      <span className="truncate">{opt.label}</span>
+                      <span
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono-tabular text-[11px] ${
+                          active ? 'bg-white/20 text-white' : 'bg-[var(--bg-soft)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {opt.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           <div className="space-y-8">
