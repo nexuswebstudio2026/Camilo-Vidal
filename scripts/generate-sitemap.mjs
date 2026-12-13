@@ -9,12 +9,15 @@ import { fileURLToPath } from 'node:url';
 // archivos fuente (dato real y estable, no la fecha del build). Se guarda en
 // scripts/sitemap-lastmod.json para que el valor sobreviva a un clon limpio
 // (Vercel descarga el repositorio y todos los mtime pasan a ser la hora del
-// clon). Si git no está disponible o un archivo todavía no tiene commits, se
+// clon). El archivo versionado manda: solo se recalcula con `npm run sitemap:sync`
+// o `node scripts/generate-sitemap.mjs --sync`, para que un clon superficial en
+// el build no reescriba las fechas. Si una página no tiene fecha guardada, se
 // usa el mtime del archivo y, en último caso, la fecha del build.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://camilovidal.vercel.app').replace(/\/+$/, '');
 const buildDate = new Date().toISOString().slice(0, 10);
 const datesFile = path.join(root, 'scripts', 'sitemap-lastmod.json');
+const shouldSync = process.argv.includes('--sync') || process.env.SITEMAP_SYNC === '1';
 
 const pages = [
   { path: '/', files: ['src/pages/public/HomePage.tsx'] },
@@ -96,6 +99,7 @@ try {
 
 const dates = { ...stored };
 for (const page of pages) {
+  if (!shouldSync && dates[page.path]) continue;
   const fromGit = commitDate(page.files);
   if (fromGit) dates[page.path] = fromGit;
 }

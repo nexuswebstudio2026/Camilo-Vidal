@@ -9,6 +9,7 @@
     "build": "node scripts/generate-sitemap.mjs && vite build",
     "preview": "vite preview",
     "sitemap": "node scripts/generate-sitemap.mjs",
+    "sitemap:sync": "node scripts/generate-sitemap.mjs --sync",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx --test server/**/*.test.ts shared/**/*.test.ts src/**/*.test.ts"
