@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 
 export const SITE_URL = 'https://camilovidal.vercel.app';
 export const SITE_NAME = 'Andrés Camilo Vidal Canchón';
+export const SITE_BRAND = 'Camilo Vidal';
 export const SITE_IMAGE = `${SITE_URL}/seo/inicio.jpg`;
 
 export interface SeoConfig {
@@ -24,9 +25,9 @@ type SeoEntry = Omit<SeoConfig, 'path'>;
  */
 const ROUTES: Record<string, SeoEntry> = {
   '/': {
-    title: 'Andrés Camilo Vidal Canchón | Desarrollo web y trayectoria comunitaria',
+    title: 'Camilo Vidal | Desarrollo web y trabajo comunitario',
     description:
-      'Sitio oficial de Andrés Camilo Vidal Canchón. Desarrollo web con Nexus Web Studio, trayectoria comunitaria en Juntas de Acción Comunal y proyectos en Girardot, Cundinamarca.',
+      'Camilo Vidal (Andrés Camilo Vidal Canchón): desarrollo web con Nexus Web Studio y trabajo comunitario en Girardot, Cundinamarca. Proyectos, gestiones y servicios.',
     image: `${SITE_URL}/seo/inicio.jpg`,
     type: 'website',
   },
@@ -111,39 +112,6 @@ function upsertCanonical(href: string): void {
   element.setAttribute('href', href);
 }
 
-function upsertStructuredData(schema: Record<string, unknown> | null): void {
-  const existing = document.getElementById('seo-structured-data');
-  if (!schema) {
-    existing?.remove();
-    return;
-  }
-  const script = (existing as HTMLScriptElement | null) ?? document.createElement('script');
-  script.id = 'seo-structured-data';
-  script.type = 'application/ld+json';
-  script.textContent = JSON.stringify(schema);
-  if (!existing) document.head.appendChild(script);
-}
-
-function personSchema(description: string): Record<string, unknown> {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: SITE_NAME,
-    alternateName: 'Camilo Vidal',
-    url: `${SITE_URL}/`,
-    image: `${SITE_URL}/profile-photo.png`,
-    description,
-    jobTitle: 'Desarrollador web y líder comunitario',
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Girardot',
-      addressRegion: 'Cundinamarca',
-      addressCountry: 'CO',
-    },
-    knowsAbout: ['Desarrollo web', 'Administración pública', 'Trabajo comunitario'],
-  };
-}
-
 export function applySeo(config: SeoConfig): void {
   const url = absoluteUrl(config.path);
   const image = config.image || SITE_IMAGE;
@@ -155,7 +123,7 @@ export function applySeo(config: SeoConfig): void {
   upsertMeta('name', 'author', SITE_NAME);
   upsertCanonical(url);
 
-  upsertMeta('property', 'og:site_name', SITE_NAME);
+  upsertMeta('property', 'og:site_name', SITE_BRAND);
   upsertMeta('property', 'og:locale', 'es_CO');
   upsertMeta('property', 'og:type', config.type || 'website');
   upsertMeta('property', 'og:title', config.title);
@@ -168,8 +136,6 @@ export function applySeo(config: SeoConfig): void {
   upsertMeta('name', 'twitter:title', config.title);
   upsertMeta('name', 'twitter:description', config.description);
   upsertMeta('name', 'twitter:image', image);
-
-  upsertStructuredData(config.path === '/' ? personSchema(config.description) : null);
 }
 
 /** Aplica los metadatos de una página concreta (por ejemplo, una ficha de proyecto). */

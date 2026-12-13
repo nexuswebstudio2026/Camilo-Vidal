@@ -80,7 +80,7 @@ export function HomePage() {
               Andrés Camilo Vidal Canchón
             </h1>
             <p className="lead mt-6">
-              Desarrollo sitios y herramientas digitales con Nexus Web Studio. Fui secretario y presidente
+              Soy Camilo Vidal. Desarrollo sitios y herramientas digitales con Nexus Web Studio. Fui secretario y presidente
               de la Junta de Acción Comunal de Rosa Blanca, en Girardot. Aquí puedes conocer mis proyectos,
               consultar mis gestiones y solicitar acompañamiento.
             </p>
