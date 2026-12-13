@@ -7,7 +7,7 @@ import { withoutEdilProjectRecords } from '../../../shared/visible-content';
 import { PublicPortrait } from '../../components/PublicPortrait';
 import { ShareButtons } from '../../components/ShareButtons';
 import { usePublicData } from '../../context/PublicDataContext';
-import { SITE_NAME, SITE_URL, useSeo, type SeoConfig } from '../../lib/seo';
+import { isExcludedProjectPath, SITE_NAME, SITE_URL, unindexedSeo, useSeo, type SeoConfig } from '../../lib/seo';
 
 const TYPE_ICONS: Record<string, typeof FolderKanban> = {
   'Junta de Acción Comunal': Building2,
@@ -29,9 +29,6 @@ function summarize(text: string, limit = 158): string {
   const lastSpace = cut.lastIndexOf(' ');
   return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim()}…`;
 }
-
-/** Proyectos que no deben posicionarse en buscadores. */
-const NOINDEX_PROJECT_TITLES = new Set(['gana pro']);
 
 export function ProjectDetailPage() {
   const { slug = '' } = useParams();
@@ -60,6 +57,9 @@ export function ProjectDetailPage() {
 
   const seoConfig = useMemo<SeoConfig>(() => {
     const path = `/proyectos/${slug}`;
+    if (isExcludedProjectPath(path) || (record && isExcludedProjectPath(`/proyectos/${projectSlug(record)}`))) {
+      return unindexedSeo(path);
+    }
     if (!record) {
       return {
         path,
@@ -69,13 +69,11 @@ export function ProjectDetailPage() {
         noindex: true,
       };
     }
-    const hidden = record.id === '1' || NOINDEX_PROJECT_TITLES.has(record.title.trim().toLowerCase());
     return {
       path: `/proyectos/${projectSlug(record)}`,
       title: `${record.title} | Proyectos de ${SITE_NAME}`,
       description: summarize(record.detail || `Proyecto ${record.title} registrado por ${SITE_NAME}.`),
       image: `${SITE_URL}/seo/proyectos.jpg`,
-      noindex: hidden,
       type: 'article',
     };
   }, [record, slug]);

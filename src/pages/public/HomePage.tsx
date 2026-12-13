@@ -2,9 +2,9 @@ import { ArrowRight, BookOpen, BriefcaseBusiness, Building2, Code2, GraduationCa
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { PoliticalManagementRecord, ProjectRecord } from '../../../shared/types';
-import { projectSlug } from '../../../shared/projects';
-import { SocialLinksBar } from '../../components/SocialLinksBar';
-import { usePublicData } from '../../context/PublicDataContext';
+import { projectSlug } from '../../../shared/projects.ts';
+import { SocialLinksBar } from '../../components/SocialLinksBar.tsx';
+import { usePublicData } from '../../context/PublicDataContext.tsx';
 
 const PROJECT_IDS = ['2', '1'];
 const PRESIDENCY_PATH = '/vida-politica/presidente-jac';

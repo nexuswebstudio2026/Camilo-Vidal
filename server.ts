@@ -11,6 +11,7 @@ import { loadServerConfig } from './server/config/env.js';
 import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-preview.service.js';
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import { ServiceCatalog } from './server/sheets/service-catalog.js';
+import { isExcludedProjectPath, seoForPath, seoHtmlFile } from './src/lib/seo-config.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
 // (management parts now derived from political managements "partes" column)
@@ -768,6 +769,10 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   // Vite/static serving is for the local server. Vercel serves the built SPA
   // separately and invokes this Express app through its /api function.
   if (includeFrontend) {
+    app.use((req, res, next) => {
+      if (isExcludedProjectPath(req.path)) res.setHeader('X-Robots-Tag', 'noindex');
+      next();
+    });
     if (!config.isProd) {
       const { createServer: createViteServer } = await import('vite');
       const vite = await createViteServer({
@@ -778,8 +783,8 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     } else {
       const distDir = path.resolve(process.cwd(), 'dist');
       app.use(express.static(distDir));
-      app.get('*', (_req, res) => {
-        const indexFile = path.join(distDir, 'index.html');
+      app.get('*', (req, res) => {
+        const indexFile = path.join(distDir, seoHtmlFile(seoForPath(req.path)));
         if (fs.existsSync(indexFile)) {
           res.sendFile(indexFile);
         } else {

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { AuthSessionState, SiteSettings } from '../../shared/types';
-import { SocialLinksBar } from './SocialLinksBar';
+import { SocialLinksBar } from './SocialLinksBar.tsx';
 
 interface SiteFooterProps {
   session: AuthSessionState;

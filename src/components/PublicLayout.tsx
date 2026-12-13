@@ -1,9 +1,9 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { usePublicData } from '../context/PublicDataContext';
-import { SiteFooter } from './SiteFooter';
+import { useAuth } from '../context/AuthContext.tsx';
+import { usePublicData } from '../context/PublicDataContext.tsx';
+import { SiteFooter } from './SiteFooter.tsx';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Inicio' },

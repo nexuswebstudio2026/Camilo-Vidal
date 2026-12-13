@@ -3,12 +3,13 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {defineConfig} from 'vite';
+import { seoHtmlPlugin } from './scripts/seo-html.ts';
 
 const configDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), seoHtmlPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(configDirectory, '.'),

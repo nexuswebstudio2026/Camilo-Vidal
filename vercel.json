@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/proyectos/:excluded(ganapro|1)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ],
   "rewrites": [
     {
       "source": "/sitemap-gestiones.xml",
@@ -11,59 +17,63 @@
     },
     {
       "source": "/dashboard",
-      "destination": "/index.html"
+      "destination": "/_pages/noindex.html"
     },
     {
       "source": "/dashboard/:path*",
-      "destination": "/index.html"
+      "destination": "/_pages/noindex.html"
     },
     {
       "source": "/vida-academica",
-      "destination": "/index.html"
+      "destination": "/_pages/vida-academica.html"
     },
     {
       "source": "/vida-personal",
-      "destination": "/index.html"
+      "destination": "/_pages/vida-academica.html"
     },
     {
       "source": "/vida-laboral",
-      "destination": "/index.html"
+      "destination": "/_pages/vida-laboral.html"
     },
     {
       "source": "/vida-politica",
-      "destination": "/index.html"
+      "destination": "/_pages/vida-politica.html"
     },
     {
       "source": "/vida-politica/:path*",
-      "destination": "/index.html"
+      "destination": "/_pages/default.html"
     },
     {
       "source": "/servicios",
-      "destination": "/index.html"
+      "destination": "/_pages/servicios.html"
     },
     {
       "source": "/proyectos",
-      "destination": "/index.html"
+      "destination": "/_pages/proyectos.html"
+    },
+    {
+      "source": "/proyectos/:excluded(ganapro|1)",
+      "destination": "/_pages/noindex.html"
     },
     {
       "source": "/proyectos/:path*",
-      "destination": "/index.html"
+      "destination": "/_pages/default.html"
     },
     {
       "source": "/historia",
-      "destination": "/index.html"
+      "destination": "/_pages/historia.html"
     },
     {
       "source": "/iniciar-sesion",
-      "destination": "/index.html"
+      "destination": "/_pages/iniciar-sesion.html"
     },
     {
       "source": "/panel",
-      "destination": "/index.html"
+      "destination": "/_pages/noindex.html"
     },
     {
       "source": "/nexuswebstudio",
-      "destination": "/index.html"
+      "destination": "/_pages/default.html"
     }
   ]
 }
