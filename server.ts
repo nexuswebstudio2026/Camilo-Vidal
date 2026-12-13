@@ -19,6 +19,17 @@ import {
   validateSiteSettingsInput,
 } from './server/validation/records.js';
 
+const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://camilovidal.vercel.app').replace(/\/+$/, '');
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 const academicRecordTypes: AcademicRecordType[] = [
   'Primaria', 'Bachillerato', 'Pregrado', 'Posgrado', 'Curso', 'Seminario', 'Diplomado', 'Área de conocimiento', 'Otro',
 ];
@@ -212,6 +223,37 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.status(503).json({
         error: error instanceof Error ? error.message : 'No fue posible cargar las gestiones de vida política desde Google Sheets.',
       });
+    }
+  });
+
+  // Sitemap de las fichas de gestión. Se genera en vivo desde Google Sheets
+  // para que incluya las gestiones nuevas sin necesidad de un despliegue.
+  app.get('/sitemap-gestiones.xml', async (_req, res) => {
+    try {
+      const records = withoutEdilPoliticalManagementRecords(await sheetsService.getPoliticalManagementRecords(true));
+      const ids = records
+        .map((record) => String(record.id || '').trim())
+        .filter((id) => id.length > 0);
+      const urls = Array.from(new Set(ids))
+        .map((id) => [
+          '  <url>',
+          `    <loc>${escapeXml(`${PUBLIC_SITE_URL}/vida-politica/presidente-jac/gestiones/${encodeURIComponent(id)}`)}</loc>`,
+          '  </url>',
+        ].join('\n'))
+        .join('\n');
+      res
+        .set('Content-Type', 'application/xml; charset=utf-8')
+        .set('Cache-Control', 'public, max-age=3600, s-maxage=86400')
+        .send([
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<!-- Generado en vivo desde la hoja "Gestiones Vida Política". -->',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          urls,
+          '</urlset>',
+          '',
+        ].join('\n'));
+    } catch {
+      res.status(503).type('text/plain').send('No fue posible generar el sitemap de gestiones.');
     }
   });
 

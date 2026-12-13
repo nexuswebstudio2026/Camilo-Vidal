@@ -57,7 +57,12 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
   }
 
   parsedUrl.searchParams.delete('__path');
-  const targetUrl = `/api/${normalizedPath}${parsedUrl.search}`;
+  // Los sitemaps viven en la raíz del dominio, no bajo /api/. Vercel los
+  // reescribe aquí para poder generarlos en vivo desde Express.
+  const isRootSitemap = /^sitemap(?:-[\w-]+)?\.xml$/.test(normalizedPath);
+  const targetUrl = isRootSitemap
+    ? `/${normalizedPath}${parsedUrl.search}`
+    : `/api/${normalizedPath}${parsedUrl.search}`;
   req.url = targetUrl;
   (req as { originalUrl?: string }).originalUrl = targetUrl;
 

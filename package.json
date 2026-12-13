@@ -4,10 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server-local.ts",
+    "dev": "node scripts/generate-sitemap.mjs && tsx server-local.ts",
     "start": "tsx server-local.ts",
-    "build": "vite build",
+    "build": "node scripts/generate-sitemap.mjs && vite build",
     "preview": "vite preview",
+    "sitemap": "node scripts/generate-sitemap.mjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx --test server/**/*.test.ts shared/**/*.test.ts src/**/*.test.ts"

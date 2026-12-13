@@ -5,3 +5,4 @@ Disallow: /dashboard
 Disallow: /panel
 
 Sitemap: https://camilovidal.vercel.app/sitemap.xml
+Sitemap: https://camilovidal.vercel.app/sitemap-gestiones.xml

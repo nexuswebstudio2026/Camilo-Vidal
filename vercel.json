@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/sitemap-gestiones.xml",
+      "destination": "/api/app?__path=/sitemap-gestiones.xml"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/app?__path=/:path*"
     },

@@ -63,7 +63,12 @@ Configura estas variables en `.env` (local, ignorado por Git) o en **Settings �
 
 ## Indexación (SEO)
 
-`public/robots.txt` permite el rastreo de las páginas públicas y bloquea `/api/`, `/dashboard` y `/panel`. Referencia `public/sitemap.xml`, que enumera Inicio, Vida académica, Vida laboral, Vida política, Proyectos, Servicios, Biografía (`/historia`) e Ingresar (`/iniciar-sesion`). Los títulos, descripciones, URL canónica, datos para redes sociales (`og:*`, `twitter:*`) y datos estructurados (`Person`) de esas ocho páginas se aplican en el navegador desde `src/lib/seo.ts`; las fichas de proyecto toman su título y descripción del propio registro. Las páginas no listadas y los proyectos marcados como privados de indexación se publican con `noindex`. La verificación de la propiedad y la medición de tráfico se gestionan en Google Search Console y Google Analytics, fuera de este repositorio.
+`public/robots.txt` permite el rastreo de las páginas públicas y bloquea `/api/`, `/dashboard` y `/panel`. Declara dos sitemaps:
+
+- `https://camilovidal.vercel.app/sitemap.xml`: Inicio, Vida académica, Vida laboral, Vida política, Proyectos, Servicios, Biografía (`/historia`) e Ingresar (`/iniciar-sesion`). Se **genera automáticamente** en cada build con `scripts/generate-sitemap.mjs` (`npm run build` y `npm run dev` lo ejecutan antes de arrancar, y `npm run sitemap` lo ejecuta solo). El `lastmod` de cada URL sale de la fecha de modificación real de su componente; no se edita a mano.
+- `https://camilovidal.vercel.app/sitemap-gestiones.xml`: fichas de gestión (`/vida-politica/presidente-jac/gestiones/{id}`). Se genera **en vivo** desde la hoja "Gestiones Vida Política", así que las gestiones nuevas aparecen sin desplegar. `api/app.ts` reconoce las rutas `sitemap*.xml` y las mapea a la raíz del dominio (no bajo `/api/`).
+
+Los títulos, descripciones, URL canónica, datos para redes sociales (`og:*`, `twitter:*`) y datos estructurados (`Person`) de las ocho páginas se aplican en el navegador desde `src/lib/seo.ts`; las fichas de proyecto toman su título y descripción del propio registro. Las páginas no listadas y los proyectos marcados como privados de indexación se publican con `noindex`. La propiedad `https://camilovidal.vercel.app/` está verificada en Google Search Console con la etiqueta `google-site-verification` de `index.html`; ahí se envían y revisan ambos sitemaps. La medición de tráfico se gestiona con Google Analytics, fuera de este repositorio.
 
 ## Instalación y ejecución local
 
