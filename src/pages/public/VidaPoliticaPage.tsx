@@ -1,17 +1,10 @@
 import { Link } from 'react-router-dom';
 import { formatRecordChronology, formatStageYears, POLITICAL_STAGE_ROUTES } from '../../../shared/records';
-import { PoliticalManagementPanel } from '../../components/PoliticalManagementPanel';
 import { PublicPortrait } from '../../components/PublicPortrait';
-import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
 import { usePublicData } from '../../context/PublicDataContext';
 
 export function VidaPoliticaPage() {
   const { records, settings, loading, error } = usePublicData();
-  const {
-    records: managements,
-    loading: managementsLoading,
-    error: managementsError,
-  } = usePoliticalManagements();
 
   const stages = records.flatMap((record) => {
     const path = POLITICAL_STAGE_ROUTES[record.section];
@@ -34,12 +27,9 @@ export function VidaPoliticaPage() {
       </header>
 
       <section aria-labelledby="etapas-vida-politica" className="surface card-pad space-y-5">
-        <div className="space-y-1">
-          <h2 id="etapas-vida-politica" className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
-            Etapas de vida política
-          </h2>
-          <a href="#gestiones-vida-politica" className="text-link inline-flex text-sm font-semibold">Consultar gestiones por ciudad</a>
-        </div>
+        <h2 id="etapas-vida-politica" className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
+          Etapas de vida política
+        </h2>
 
         {loading ? (
           <p role="status" className="text-sm text-[var(--text-muted)]">Cargando etapas…</p>
@@ -67,14 +57,6 @@ export function VidaPoliticaPage() {
           </ol>
         )}
       </section>
-
-      <PoliticalManagementPanel
-        title="Todas las gestiones"
-        records={managements}
-        loading={managementsLoading}
-        error={managementsError}
-        emptyMessage="Aún no hay gestiones públicas disponibles."
-      />
     </div>
   );
 }
