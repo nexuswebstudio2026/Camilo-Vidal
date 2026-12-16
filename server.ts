@@ -14,7 +14,7 @@ import { ServiceCatalog } from './server/sheets/service-catalog.js';
 import { isExcludedProjectPath, seoForPath, seoHtmlFile } from './src/lib/seo-config.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementScope, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { politicalManagementPath } from './shared/records.js';
-import { visibleManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
+import { visibleManagementRecords, visiblePoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
 // (management parts now derived from political managements "partes" column)
 import {
   validatePoliticalRecordInput,
@@ -403,7 +403,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const records = await sheetsService.getAllRecords(forceSync);
       const sheetsStatus = sheetsService.getSheetsStatus();
       const settings = await sheetsService.getPublicSettings();
-      res.json({ records: withoutEdilPoliticalRecords(records), sheetsStatus, settings });
+      res.json({ records: visiblePoliticalRecords(records), sheetsStatus, settings });
     } catch {
       res.status(500).json({ error: 'No fue posible consultar los registros administrativos.' });
     }

@@ -73,3 +73,10 @@ test('filterPublicRecords excludes private records and sorts by sort_order', () 
   assert.equal(filtered[0].id, '1');
   assert.equal(filtered[1].id, '2');
 });
+
+test('the title determines the stage when the description mentions other roles', () => {
+  const row = ['3', 'Candidato político', '2026', '2027', 'Fue secretario y presidente de la Junta.', 'Aspiración futura', 'publica', '30'];
+  const candidate = rowArrayToRecord(row, [...SHEET_HEADERS]);
+  assert.equal(candidate?.section, 'aspiracion_edil');
+  assert.deepEqual(filterPublicRecords(candidate ? [candidate] : []).map(({ id }) => id), ['3']);
+});

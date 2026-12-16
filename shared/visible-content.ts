@@ -1,16 +1,17 @@
 import type { PoliticalManagementRecord, PoliticalRecord, ProjectRecord } from './types';
 
 const EDIL_REFERENCE = /candidat|aspiraci|edil|proyecci[oó]n condicional/i;
-const EDIL_SECTIONS = new Set(['aspiracion_edil', 'proyeccion_edil', 'proyecto_edil']);
+const EDIL_SECTIONS = new Set(['proyeccion_edil', 'proyecto_edil']);
 
 /** Detecta texto vinculado a la aspiración futura como edil. */
 export function mentionsEdil(...parts: string[]): boolean {
   return EDIL_REFERENCE.test(parts.join(' '));
 }
 
-/** Los registros políticos de la web excluyen toda etapa edil; Sheets conserva el original. */
+/** La trayectoria admite la candidatura y excluye las etapas condicionales. */
 export function isVisiblePoliticalRecord(record: PoliticalRecord): boolean {
-  if (EDIL_SECTIONS.has(record.section)) return false;
+  if (EDIL_SECTIONS.has(record.section) || /condicional/i.test(record.status)) return false;
+  if (record.section === 'aspiracion_edil') return true;
   return !mentionsEdil(record.title, record.detail, record.status);
 }
 
@@ -20,7 +21,7 @@ export function isVisibleProjectRecord(record: ProjectRecord): boolean {
   return !mentionsEdil(record.type, record.title, record.organization, record.detail);
 }
 
-export function withoutEdilPoliticalRecords(records: PoliticalRecord[]): PoliticalRecord[] {
+export function visiblePoliticalRecords(records: PoliticalRecord[]): PoliticalRecord[] {
   return records.filter(isVisiblePoliticalRecord);
 }
 

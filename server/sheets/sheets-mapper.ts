@@ -1,5 +1,5 @@
 import type { PoliticalRecord, RecordSection, RecordVisibility } from '../../shared/types';
-import { withoutEdilPoliticalRecords } from '../../shared/visible-content.js';
+import { visiblePoliticalRecords } from '../../shared/visible-content.js';
 import { inferSectionFromText } from '../validation/records.js';
 
 export const SHEET_HEADERS = [
@@ -32,7 +32,8 @@ export function rowArrayToRecord(row: string[], headers: string[]): PoliticalRec
   const title = get('title');
   if (!id || !title) return null;
 
-  const section: RecordSection = inferSectionFromText(`${title} ${get('detail')}`);
+  const titleSection = inferSectionFromText(title);
+  const section: RecordSection = titleSection === 'actividad_jac' ? inferSectionFromText(get('detail')) : titleSection;
 
   const rawVis = get('visibility').toLowerCase();
   const visibility: RecordVisibility = rawVis === 'privada' ? 'privada' : 'publica';
@@ -65,7 +66,7 @@ export function recordToRowArray(record: PoliticalRecord): string[] {
 }
 
 export function filterPublicRecords(records: PoliticalRecord[]): PoliticalRecord[] {
-  return withoutEdilPoliticalRecords(records)
+  return visiblePoliticalRecords(records)
     .filter((r) => r.visibility === 'publica')
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order);

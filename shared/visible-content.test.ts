@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { PoliticalRecord, ProjectRecord } from './types';
-import { withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './visible-content';
+import { visiblePoliticalRecords, withoutEdilProjectRecords } from './visible-content';
 
 function political(overrides: Partial<PoliticalRecord> = {}): PoliticalRecord {
   return {
@@ -34,15 +34,16 @@ function project(overrides: Partial<ProjectRecord> = {}): ProjectRecord {
   };
 }
 
-test('la web conserva la trayectoria JAC y oculta toda etapa edil', () => {
+test('la web muestra la trayectoria JAC y la candidatura pública sin publicar etapas condicionales', () => {
   const records = [
     political(),
-    political({ id: '2', section: 'aspiracion_edil', title: 'Aspiración a edil' }),
+    political({ id: '2', section: 'aspiracion_edil', title: 'Candidato político', status: 'Aspiración futura' }),
     political({ id: '3', title: 'Presidente JAC', detail: 'Proyecta su candidatura a edil.' }),
     political({ id: '4', status: 'Aspiración futura' }),
     political({ id: '5', section: 'proyeccion_edil', title: 'Gestión condicional' }),
+    political({ id: '6', section: 'aspiracion_edil', title: 'Candidato político', status: 'Etapa condicional' }),
   ];
-  assert.deepEqual(withoutEdilPoliticalRecords(records).map((r) => r.id), ['1']);
+  assert.deepEqual(visiblePoliticalRecords(records).map((r) => r.id), ['1', '2']);
 });
 
 test('la web oculta proyectos de campaña a edil y mantiene los demás', () => {

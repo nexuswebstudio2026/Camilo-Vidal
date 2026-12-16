@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { PoliticalRecord } from '../../../shared/types';
-import { formatRecordChronology } from '../../../shared/records';
+import { formatRecordChronology, formatStageYears } from '../../../shared/records';
 import { PoliticalManagementPanel } from '../../components/PoliticalManagementPanel';
 import { PublicPortrait } from '../../components/PublicPortrait';
 import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
@@ -10,7 +10,6 @@ export type PoliticalStage = 'presidente-jac' | 'secretario-jac';
 
 const STAGES: Record<PoliticalStage, {
   section: 'presidente_jac' | 'secretario_jac';
-  eyebrow: string;
   title: string;
   lead: string;
   other: PoliticalStage;
@@ -18,7 +17,6 @@ const STAGES: Record<PoliticalStage, {
 }> = {
   'presidente-jac': {
     section: 'presidente_jac',
-    eyebrow: 'Vida política · Etapa 02 · 2022 – 13 de marzo de 2026',
     title: 'Presidente de la Junta de Acción Comunal',
     lead: 'Cronología documentada de la presidencia de la Junta de Acción Comunal del barrio Rosablanca y gestiones realizadas durante esta etapa.',
     other: 'secretario-jac',
@@ -26,7 +24,6 @@ const STAGES: Record<PoliticalStage, {
   },
   'secretario-jac': {
     section: 'secretario_jac',
-    eyebrow: 'Vida política · Etapa 01 · 2017 – 2022',
     title: 'Secretario de la Junta de Acción Comunal',
     lead: 'Cronología documentada del periodo como secretario de la Junta de Acción Comunal del barrio Rosablanca y gestiones vinculadas a esta etapa.',
     other: 'presidente-jac',
@@ -63,6 +60,7 @@ export function PoliticalStagePage({ stage }: { stage: PoliticalStage }) {
     .filter((r) => r.visibility === 'publica' && r.section === config.section)
     .sort((a, b) => a.sort_order - b.sort_order);
   const stageIds = new Set(orderedRecords.map((record) => record.id));
+  const [primaryRecord] = orderedRecords;
   const linkedManagements = managements
     .filter((item) => stageIds.has(item.political_record_id))
     .sort((a, b) => a.sort_order - b.sort_order);
@@ -78,7 +76,7 @@ export function PoliticalStagePage({ stage }: { stage: PoliticalStage }) {
                 {config.otherLabel} →
               </Link>
             </nav>
-            <p className="eyebrow">{config.eyebrow}</p>
+            <p className="eyebrow">Vida política{primaryRecord && ` · ${formatStageYears(primaryRecord)}`}</p>
             <h1 className="display-title">{config.title}</h1>
             <p className="lead">{config.lead}</p>
           </div>
