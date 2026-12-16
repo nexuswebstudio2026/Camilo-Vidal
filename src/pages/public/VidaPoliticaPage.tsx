@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { PoliticalRecord } from '../../../shared/types';
-import { formatRecordChronology } from '../../../shared/records';
+import { CANDIDATE_STAGE_PATH, formatRecordChronology } from '../../../shared/records';
 import { PoliticalManagementPanel } from '../../components/PoliticalManagementPanel';
 import { PublicPortrait } from '../../components/PublicPortrait';
 import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
@@ -92,7 +92,7 @@ export function VidaPoliticaPage() {
           </h2>
           <a href="#gestiones-vida-politica" className="text-link inline-flex text-sm font-semibold">Consultar gestiones por ciudad</a>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="surface-soft card-pad flex flex-col items-start space-y-4">
             <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-gold)]">
               Etapa 02 · 2022 – 2026
@@ -120,6 +120,12 @@ export function VidaPoliticaPage() {
             <Link to="/vida-politica/secretario-jac" className="btn btn-secondary">
               Ver etapa Secretario →
             </Link>
+          </div>
+          <div className="surface-soft card-pad flex flex-col items-start space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-gold)]">Etapa 03 · Pasto</p>
+            <h3 className="font-editorial text-xl font-semibold text-[var(--text-ink)]">Candidato político</h3>
+            <p className="text-sm text-[var(--text-muted)]">Gestiones de participación ciudadana, incluido el caso Gualcaloma.</p>
+            <Link to={CANDIDATE_STAGE_PATH} className="btn btn-secondary">Ver gestiones como candidato →</Link>
           </div>
         </div>
       </section>
@@ -213,7 +219,7 @@ export function VidaPoliticaPage() {
         <PoliticalManagementPanel
           key={selectedRecord?.id ?? 'all'}
           title={selectedRecord?.title ?? 'Gestiones comunitarias'}
-          records={selectedRecord ? managements.filter((item) => item.political_record_id === selectedRecord.id) : managements}
+          records={selectedRecord ? managements.filter((item) => item.scope === 'communal' && item.political_record_id === selectedRecord.id) : managements}
           loading={managementsLoading}
           error={managementsError}
           emptyMessage={selectedRecord ? undefined : 'Aún no hay gestiones públicas disponibles.'}

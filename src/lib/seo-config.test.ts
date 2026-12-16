@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { CANDIDATE_STAGE_PATH } from '../../shared/records';
 import { getSeoDocument, seoForPath, seoHtmlFile, SITE_URL, staticSeoPaths } from './seo-config';
 
 test('el sitemap principal coincide con las páginas que tienen metadatos propios', () => {
@@ -9,11 +10,13 @@ test('el sitemap principal coincide con las páginas que tienen metadatos propio
   const pages = staticSeoPaths.map(seoForPath).filter((config) => config && !config.noindex);
   const documents = pages.map(getSeoDocument);
 
-  assert.equal(documents.length, 8);
+  assert.equal(documents.length, 9);
   assert.deepEqual(urls, documents.map(({ canonical }) => canonical));
+  assert.ok(urls.includes(`${SITE_URL}${CANDIDATE_STAGE_PATH}`));
   assert.equal(new Set(documents.map(({ title }) => title)).size, documents.length);
-  const images = documents.map(({ meta }) => meta.find(({ key }) => key === 'og:image')?.content);
-  assert.equal(new Set(images).size, documents.length);
+  const images = documents.filter(({ canonical }) => canonical !== `${SITE_URL}${CANDIDATE_STAGE_PATH}`)
+    .map(({ meta }) => meta.find(({ key }) => key === 'og:image')?.content);
+  assert.equal(new Set(images).size, images.length);
   for (const image of images) {
     assert.ok(image?.startsWith(`${SITE_URL}/seo/`));
   }

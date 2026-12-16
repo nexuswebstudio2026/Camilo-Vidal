@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
+import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
 import { resolveChristmasWindow } from '../../shared/christmas.js';
@@ -155,12 +155,12 @@ export class SheetsRepositoryService {
     return Boolean(spreadsheetId && serviceAccountEmail && privateKey);
   }
 
-  async listSpreadsheetTabs(): Promise<string[]> {
+  async listSpreadsheetTabs(accessToken?: string): Promise<string[]> {
     if (!this.isSheetsConfigured()) {
       throw new Error('Google Sheets no está configurado en este servidor.');
     }
     const { spreadsheetId } = this.config.googleSheets;
-    const token = await this.getServiceAccountAccessToken();
+    const token = accessToken ?? await this.getServiceAccountAccessToken();
     const response = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId!)}?fields=sheets.properties.title`,
       { headers: { Authorization: `Bearer ${token}` } }
@@ -1215,45 +1215,64 @@ export class SheetsRepositoryService {
       .sort((a, b) => a.sort_order - b.sort_order);
   }
 
-  async getPoliticalManagementRecords(publicOnly = true): Promise<PoliticalManagementRecord[]> {
-    const { spreadsheetId, politicalManagementsSheetName } = this.config.googleSheets;
+  async getPoliticalManagementRecords(publicOnly = true, scope: ManagementScope | 'all' = 'all'): Promise<PoliticalManagementRecord[]> {
+    const { spreadsheetId, communalManagementsSheetName, politicalManagementsSheetName } = this.config.googleSheets;
     if (!this.isSheetsConfigured() || !spreadsheetId) {
       throw new Error('Google Sheets no está configurado en este servidor.');
     }
 
     const token = await this.getServiceAccountAccessToken();
-    const escapedSheetName = politicalManagementsSheetName.replace(/'/g, "''");
-    const range = encodeURIComponent(`'${escapedSheetName}'`);
+    const tabs = await this.listSpreadsheetTabs(token);
+    const sources: Array<{ title: string; scope?: ManagementScope }> = tabs.includes(communalManagementsSheetName)
+      ? [
+          { title: communalManagementsSheetName, scope: 'communal' as const },
+          { title: politicalManagementsSheetName, scope: 'political' as const },
+        ].filter((source) => scope === 'all' || scope === source.scope)
+      // Before the split, the political tab contained both lists.
+      : [{ title: politicalManagementsSheetName }];
+    const ranges = new URLSearchParams();
+    for (const { title } of sources) {
+      if (!tabs.includes(title)) throw new Error(`No se encontró la hoja ${title}.`);
+      ranges.append('ranges', `'${title.replace(/'/g, "''")}'`);
+    }
     const response = await fetch(
-      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}`,
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values:batchGet?${ranges}`,
       { headers: { Authorization: `Bearer ${token}` } },
     );
     if (!response.ok) {
       throw new Error(`No se pudieron leer las gestiones de vida política (HTTP ${response.status}).`);
     }
 
-    const body = (await response.json()) as { values?: string[][] };
-    const rows = body.values || [];
-    const headers = (rows[0] || []).map((value) => value.trim().toLowerCase());
+    const body = (await response.json()) as { valueRanges?: Array<{ values?: string[][] }> };
+    const records = sources.flatMap((source, index) => this.parsePoliticalManagements(body.valueRanges?.[index]?.values ?? [], source));
+    return records
+      .filter((record) => (scope === 'all' || record.scope === scope) && (!publicOnly || record.visibility === 'publica'))
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }
+
+  private parsePoliticalManagements(rows: string[][], source: { title: string; scope?: ManagementScope }): PoliticalManagementRecord[] {
+    const headers = (rows[0] || []).map((value) => String(value).trim().toLowerCase());
     const index = (name: string) => headers.indexOf(name);
     if (POLITICAL_MANAGEMENT_HEADERS.some((header) => index(header) < 0)) {
-      throw new Error(`La hoja ${politicalManagementsSheetName} requiere las columnas: ${POLITICAL_MANAGEMENT_HEADERS.join(', ')}.`);
+      throw new Error(`La hoja ${source.title} requiere las columnas: ${POLITICAL_MANAGEMENT_HEADERS.join(', ')}.`);
     }
 
     const read = (row: string[], name: string) => {
       const i = index(name);
       return i >= 0 ? String(row[i] ?? '').trim() : '';
     };
-    const records = rows.slice(1).flatMap((row): PoliticalManagementRecord[] => {
+    return rows.slice(1).flatMap((row): PoliticalManagementRecord[] => {
       const id = read(row, 'id');
       const title = read(row, 'title');
       if (!id || !title) return [];
       const rawImageUrl = read(row, 'image_url');
       const rawSourceUrl = read(row, 'source_url');
       const sortOrder = Number(read(row, 'sort_order'));
+      const politicalRecordId = read(row, 'political_record_id');
       return [{
         id,
-        political_record_id: read(row, 'political_record_id'),
+        scope: source.scope ?? (politicalRecordId ? 'communal' : 'political'),
+        political_record_id: politicalRecordId,
         title,
         category: read(row, 'category'),
         chronology: read(row, 'chronology'),
@@ -1268,9 +1287,6 @@ export class SheetsRepositoryService {
       }];
     });
 
-    return records
-      .filter((record) => !publicOnly || record.visibility === 'publica')
-      .sort((a, b) => a.sort_order - b.sort_order);
   }
 
   async getManagementParts(publicOnly = true): Promise<ManagementPart[]> {

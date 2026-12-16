@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { CANDIDATE_STAGE_PATH, JAC_MANAGEMENT_PATH, LEGACY_POLITICAL_MANAGEMENT_PATH, POLITICAL_MANAGEMENT_PATH } from '../shared/records';
 import { ChristmasAnimation } from './components/ChristmasAnimation';
 import { PublicLayout } from './components/PublicLayout';
 import { ProfileFavicon } from './components/ProfileFavicon';
@@ -9,12 +10,12 @@ import { PublicDataProvider } from './context/PublicDataContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SeoManager } from './lib/seo';
 import { DashboardPage } from './pages/admin/DashboardPage';
+import { CandidateStagePage } from './pages/public/CandidateStagePage';
 import { HistoriaPage } from './pages/public/HistoriaPage';
 import { HomePage } from './pages/public/HomePage';
 import { LoginPage } from './pages/public/LoginPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { PoliticalManagementDetailPage } from './pages/public/PoliticalManagementDetailPage';
-import { JAC_MANAGEMENT_PATH, POLITICAL_MANAGEMENT_PATH } from '../shared/records';
 import { PresidenteJacPage } from './pages/public/PresidenteJacPage';
 import { ProyectosPage } from './pages/public/ProyectosPage';
 import { ProjectDetailPage } from './pages/public/ProjectDetailPage';
@@ -114,11 +115,19 @@ function AppRoutes() {
           </PublicLayout>
         }
       />
-      {[JAC_MANAGEMENT_PATH, POLITICAL_MANAGEMENT_PATH].map((base) => (
+      <Route
+        path={CANDIDATE_STAGE_PATH}
+        element={<PublicLayout><CandidateStagePage /></PublicLayout>}
+      />
+      <Route
+        path={`${JAC_MANAGEMENT_PATH}/:id`}
+        element={<PublicLayout><PoliticalManagementDetailPage scope="communal" /></PublicLayout>}
+      />
+      {[LEGACY_POLITICAL_MANAGEMENT_PATH, POLITICAL_MANAGEMENT_PATH].map((base) => (
         <Route
           key={base}
           path={`${base}/:id`}
-          element={<PublicLayout><PoliticalManagementDetailPage /></PublicLayout>}
+          element={<PublicLayout><PoliticalManagementDetailPage scope="political" /></PublicLayout>}
         />
       ))}
       <Route

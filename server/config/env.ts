@@ -26,6 +26,7 @@ export interface ServerConfig {
     usersSheetName: string;
     projectsSheetName: string;
     communityManagementsSheetName: string;
+    communalManagementsSheetName: string;
     politicalManagementsSheetName: string;
     managementPartsSheetName: string;
     serviceAccountEmail: string | null;
@@ -128,6 +129,7 @@ export function loadServerConfig(): ServerConfig {
       usersSheetName: process.env.GOOGLE_SHEETS_USERS_SHEET_NAME?.trim() || 'Usuarios',
       projectsSheetName: process.env.GOOGLE_SHEETS_PROJECTS_SHEET_NAME?.trim() || 'Proyectos',
       communityManagementsSheetName: process.env.GOOGLE_SHEETS_COMMUNITY_MANAGEMENTS_SHEET_NAME?.trim() || 'Gestiones realizadas',
+      communalManagementsSheetName: process.env.GOOGLE_SHEETS_COMMUNAL_MANAGEMENTS_SHEET_NAME?.trim() || 'Gestiones Vida Comunal',
       politicalManagementsSheetName: process.env.GOOGLE_SHEETS_POLITICAL_MANAGEMENTS_SHEET_NAME?.trim() || 'Gestiones Vida Política',
       managementPartsSheetName: process.env.GOOGLE_SHEETS_MANAGEMENT_PARTS_SHEET_NAME?.trim() || 'Partes de gestiones',
       serviceAccountEmail,

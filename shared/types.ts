@@ -35,6 +35,7 @@ export interface CommunityManagementRecord {
 
 export interface PoliticalManagementRecord {
   id: string;
+  scope?: ManagementScope;
   political_record_id: string;
   title: string;
   category: string;
@@ -52,6 +53,8 @@ export interface PoliticalManagementRecord {
   visibility: RecordVisibility;
   sort_order: number;
 }
+
+export type ManagementScope = 'communal' | 'political';
 
 export interface ManagementPart {
   id: string;

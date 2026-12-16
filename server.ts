@@ -12,9 +12,9 @@ import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import { ServiceCatalog } from './server/sheets/service-catalog.js';
 import { isExcludedProjectPath, seoForPath, seoHtmlFile } from './src/lib/seo-config.js';
-import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
+import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementScope, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { politicalManagementPath } from './shared/records.js';
-import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
+import { visibleManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
 // (management parts now derived from political managements "partes" column)
 import {
   validatePoliticalRecordInput,
@@ -217,10 +217,12 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
-  app.get('/api/public/political-managements', async (_req, res) => {
+  app.get('/api/public/political-managements', async (req, res) => {
+    const { scope } = req.query;
+    const selection = scope === 'political' || scope === 'communal' ? scope : 'all';
     try {
-      const records = await sheetsService.getPoliticalManagementRecords(true);
-      res.json({ records: withoutEdilPoliticalManagementRecords(records) });
+      const records = await sheetsService.getPoliticalManagementRecords(true, selection);
+      res.json({ records: visibleManagementRecords(records) });
     } catch (error) {
       res.status(503).json({
         error: error instanceof Error ? error.message : 'No fue posible cargar las gestiones de vida política desde Google Sheets.',
@@ -232,7 +234,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   // para que incluya las gestiones nuevas sin necesidad de un despliegue.
   app.get('/sitemap-gestiones.xml', async (_req, res) => {
     try {
-      const records = withoutEdilPoliticalManagementRecords(await sheetsService.getPoliticalManagementRecords(true));
+      const records = visibleManagementRecords(await sheetsService.getPoliticalManagementRecords(true));
       const paths = records.map(politicalManagementPath);
       const urls = Array.from(new Set(paths))
         .map((pathname) => [
@@ -246,7 +248,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         .set('Cache-Control', 'public, max-age=3600, s-maxage=86400')
         .send([
           '<?xml version="1.0" encoding="UTF-8"?>',
-          '<!-- Generado en vivo desde la hoja "Gestiones Vida Política". -->',
+          '<!-- Generado desde las pestañas de gestiones comunales y políticas. -->',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
           urls,
           '</urlset>',
@@ -259,8 +261,9 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   app.get('/api/public/management-parts', async (req, res) => {
     const managementId = typeof req.query.management_id === 'string' ? req.query.management_id.trim() : '';
+    const scope: ManagementScope = req.query.scope === 'political' ? 'political' : 'communal';
     try {
-      const managements = withoutEdilPoliticalManagementRecords(await sheetsService.getPoliticalManagementRecords(true));
+      const managements = visibleManagementRecords(await sheetsService.getPoliticalManagementRecords(true, scope));
       const parsePart = (value?: string) => {
         const raw = String(value || '').trim();
         const m = raw.match(/^(\d+)\s*-\s*(\d+)$/);
@@ -272,7 +275,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const targetCategory = (target?.category || '').trim().toLowerCase();
       const records = (group
         ? managements.filter((item) => parsePart(item.partes)?.group === group)
-        : managementId && targetCategory
+        : managementId && targetCategory && scope === 'communal'
           ? managements.filter((item) => (item.category || '').trim().toLowerCase() === targetCategory)
           : managementId
             ? []

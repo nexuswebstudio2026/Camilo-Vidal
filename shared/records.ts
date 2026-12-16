@@ -1,10 +1,13 @@
 import type { PoliticalManagementRecord, PoliticalRecord } from './types';
 
-export const POLITICAL_MANAGEMENT_PATH = '/vida-politica/gestiones';
+export const CANDIDATE_STAGE_PATH = '/vida-politica/candidato-politico';
+export const POLITICAL_MANAGEMENT_PATH = `${CANDIDATE_STAGE_PATH}/gestiones`;
+export const LEGACY_POLITICAL_MANAGEMENT_PATH = '/vida-politica/gestiones';
 export const JAC_MANAGEMENT_PATH = '/vida-politica/presidente-jac/gestiones';
 
-export function politicalManagementPath(record: Pick<PoliticalManagementRecord, 'id' | 'political_record_id'>): string {
-  const base = record.political_record_id ? JAC_MANAGEMENT_PATH : POLITICAL_MANAGEMENT_PATH;
+export function politicalManagementPath(record: Pick<PoliticalManagementRecord, 'id' | 'scope' | 'political_record_id'>): string {
+  const scope = record.scope ?? (record.political_record_id ? 'communal' : 'political');
+  const base = scope === 'communal' ? JAC_MANAGEMENT_PATH : POLITICAL_MANAGEMENT_PATH;
   return `${base}/${encodeURIComponent(record.id)}`;
 }
 

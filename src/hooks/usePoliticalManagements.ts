@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { PoliticalManagementRecord } from '../../shared/types';
+import type { ManagementScope, PoliticalManagementRecord } from '../../shared/types';
 
-export function usePoliticalManagements() {
+export function usePoliticalManagements(scope?: ManagementScope) {
   const [records, setRecords] = useState<PoliticalManagementRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -11,8 +11,10 @@ export function usePoliticalManagements() {
     const load = async () => {
       setLoading(true);
       setError('');
+      setRecords([]);
       try {
-        const response = await fetch('/api/public/political-managements', {
+        const query = scope ? `?scope=${scope}` : '';
+        const response = await fetch(`/api/public/political-managements${query}`, {
           headers: { Accept: 'application/json' },
         });
         if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
@@ -31,7 +33,7 @@ export function usePoliticalManagements() {
     };
     void load();
     return () => { active = false; };
-  }, []);
+  }, [scope]);
 
   return { records, loading, error };
 }

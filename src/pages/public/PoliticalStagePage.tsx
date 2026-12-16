@@ -57,7 +57,7 @@ export function PoliticalStagePage({ stage }: { stage: PoliticalStage }) {
     records: managements,
     loading: managementsLoading,
     error: managementsError,
-  } = usePoliticalManagements();
+  } = usePoliticalManagements('communal');
 
   const orderedRecords = [...records]
     .filter((r) => r.visibility === 'publica' && r.section === config.section)
@@ -126,7 +126,7 @@ export function PoliticalStagePage({ stage }: { stage: PoliticalStage }) {
             records={linkedManagements}
             loading={managementsLoading}
             error={managementsError}
-            emptyMessage="Esta etapa aún no tiene gestiones vinculadas en la hoja “Gestiones Vida Política”."
+            emptyMessage="Esta etapa aún no tiene gestiones vinculadas en la hoja “Gestiones Vida Comunal”."
           />
         </>
       )}

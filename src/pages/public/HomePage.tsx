@@ -63,7 +63,7 @@ function HighlightStatus({ state, emptyMessage, errorMessage }: {
 export function HomePage() {
   const { settings, loading, error } = usePublicData();
   const projects = usePublishedHighlights<ProjectRecord>('/api/public/project-records');
-  const managements = usePublishedHighlights<PoliticalManagementRecord>('/api/public/political-managements');
+  const managements = usePublishedHighlights<PoliticalManagementRecord>('/api/public/political-managements?scope=communal');
   const featuredProjects = PROJECT_IDS.flatMap((id) => projects.records.filter((record) => record.id === id));
   const featuredManagements = MANAGEMENT_HIGHLIGHTS.flatMap((highlight) => {
     const records = highlight.ids.flatMap((id) => managements.records.filter((record) => record.id === id));

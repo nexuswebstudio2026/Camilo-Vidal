@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { politicalManagementPath, POLITICAL_MANAGEMENT_PATH } from '../../../shared/records';
+import { CANDIDATE_STAGE_PATH, politicalManagementPath } from '../../../shared/records';
+import type { ManagementScope } from '../../../shared/types';
 import { FacebookPostEmbed, getFacebookPostPermalink } from '../../components/FacebookPostEmbed';
 import { FacebookPostPreview } from '../../components/FacebookPostPreview';
 import { ShareButtons } from '../../components/ShareButtons';
@@ -20,18 +21,17 @@ const PARK_INTEGRATION_POSTS = new Set([
   'https://www.facebook.com/camilovidalof/posts/2849903011815979',
 ]);
 
-export function PoliticalManagementDetailPage() {
+export function PoliticalManagementDetailPage({ scope }: { scope: ManagementScope }) {
   const { id = '' } = useParams<{ id: string }>();
   const { pathname } = useLocation();
-  const { records, loading, error } = usePoliticalManagements();
-  const management = records.find((item) => item.id === id);
-  const general = management ? !management.political_record_id : pathname.startsWith(`${POLITICAL_MANAGEMENT_PATH}/`);
-  const backPath = general ? '/vida-politica#gestiones-vida-politica' : '/vida-politica/presidente-jac';
-  const pageLabel = general ? 'Gestiones comunitarias' : 'Gestiones del Presidente JAC';
+  const { records, loading, error } = usePoliticalManagements(scope);
+  const management = records.find((item) => item.id === id && item.scope === scope);
+  const backPath = scope === 'political' ? CANDIDATE_STAGE_PATH : '/vida-politica/presidente-jac';
+  const pageLabel = scope === 'political' ? 'Candidato político' : 'Gestiones del Presidente JAC';
   const postPermalink = management?.source_url ? getFacebookPostPermalink(management.source_url) : null;
   const isParkIntegration = postPermalink !== null && PARK_INTEGRATION_POSTS.has(postPermalink);
   const showParts = Boolean(management);
-  const { records: parts, loading: partsLoading, error: partsError } = useManagementParts(showParts ? id : '');
+  const { records: parts, loading: partsLoading, error: partsError } = useManagementParts(showParts ? id : '', scope);
   const canonicalPath = management ? politicalManagementPath(management) : pathname;
   const managementUrl = `${SITE_URL}${canonicalPath}`;
 
@@ -139,7 +139,7 @@ export function PoliticalManagementDetailPage() {
             <ShareButtons title={management.title} url={managementUrl} />
           </section>
 
-          {showParts && <section aria-labelledby="partes-title" className="space-y-4">
+          {(scope === 'communal' || parts.length > 0 || partsError) && <section aria-labelledby="partes-title" className="space-y-4">
             <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">
               Partes y documentación
             </p>

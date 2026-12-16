@@ -24,6 +24,7 @@ const pages = [
   { path: '/vida-academica', files: ['src/pages/public/VidaAcademicaPage.tsx'] },
   { path: '/vida-laboral', files: ['src/pages/public/VidaLaboralPage.tsx'] },
   { path: '/vida-politica', files: ['src/pages/public/VidaPoliticaPage.tsx', 'src/components/PoliticalManagementPanel.tsx'] },
+  { path: '/vida-politica/candidato-politico', files: ['src/pages/public/CandidateStagePage.tsx'] },
   { path: '/proyectos', files: ['src/pages/public/ProyectosPage.tsx'] },
   { path: '/servicios', files: ['src/pages/public/ServiciosPage.tsx'] },
   { path: '/historia', files: ['src/pages/public/HistoriaPage.tsx'] },

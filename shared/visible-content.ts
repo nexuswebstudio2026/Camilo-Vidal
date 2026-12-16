@@ -28,7 +28,7 @@ export function withoutEdilProjectRecords(records: ProjectRecord[]): ProjectReco
   return records.filter(isVisibleProjectRecord);
 }
 
-/** Las gestiones públicas de vida política excluyen las referencias a la etapa edil. */
-export function withoutEdilPoliticalManagementRecords(records: PoliticalManagementRecord[]): PoliticalManagementRecord[] {
-  return records.filter((record) => !mentionsEdil(record.title, record.category, record.status, record.detail));
+/** La sección de candidatura tiene su propio archivo de gestiones públicas. */
+export function visibleManagementRecords(records: PoliticalManagementRecord[]): PoliticalManagementRecord[] {
+  return records.filter((record) => record.scope === 'political' || !mentionsEdil(record.title, record.category, record.status, record.detail));
 }

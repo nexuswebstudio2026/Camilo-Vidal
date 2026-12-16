@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { ManagementPart } from '../../shared/types';
+import type { ManagementPart, ManagementScope } from '../../shared/types';
 
-export function useManagementParts(managementId: string) {
+export function useManagementParts(managementId: string, scope: ManagementScope = 'communal') {
   const [records, setRecords] = useState<ManagementPart[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -20,7 +20,7 @@ export function useManagementParts(managementId: string) {
       setError('');
       try {
         const response = await fetch(
-          `/api/public/management-parts?management_id=${encodeURIComponent(managementId)}`,
+          `/api/public/management-parts?management_id=${encodeURIComponent(managementId)}&scope=${scope}`,
           { headers: { Accept: 'application/json' } },
         );
         if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
@@ -40,7 +40,7 @@ export function useManagementParts(managementId: string) {
 
     void load();
     return () => { active = false; };
-  }, [managementId]);
+  }, [managementId, scope]);
 
   return { records, loading, error };
 }

@@ -59,7 +59,7 @@ export function SeoManager() {
     // Las fichas de proyecto y de gestión aplican sus propios metadatos.
     const path = normalizeSeoPath(pathname);
     if (path.startsWith('/proyectos/')) return;
-    if (/^\/vida-politica\/(?:presidente-jac\/)?gestiones\//.test(path)) return;
+    if (/^\/vida-politica\/(?:(?:presidente-jac|candidato-politico)\/)?gestiones\//.test(path)) return;
     const config = seoForPath(path);
     applySeo(
       config ?? {

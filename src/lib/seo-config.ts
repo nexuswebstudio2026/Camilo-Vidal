@@ -49,6 +49,12 @@ const ROUTES: Record<string, SeoEntry> = {
     image: `${SITE_URL}/seo/vida-politica.jpg`,
     type: 'article',
   },
+  '/vida-politica/candidato-politico': {
+    title: 'Candidato político | Andrés Camilo Vidal Canchón',
+    description: 'Gestiones y acciones de participación ciudadana documentadas por Andrés Camilo Vidal Canchón en Pasto, incluido el caso Gualcaloma.',
+    image: `${SITE_URL}/seo/vida-politica.jpg`,
+    type: 'website',
+  },
   '/proyectos': {
     title: 'Proyectos | Andrés Camilo Vidal Canchón',
     description:
@@ -98,6 +104,7 @@ const SECTION_NAMES: Record<string, string> = {
 const SUBSECTION_NAMES: Record<string, string> = {
   'vida-politica/presidente-jac': 'Gestiones del Presidente JAC',
   'vida-politica/secretario-jac': 'Gestiones del Secretario JAC',
+  'vida-politica/candidato-politico': 'Candidato político',
 };
 
 /**

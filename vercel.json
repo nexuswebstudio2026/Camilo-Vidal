@@ -40,6 +40,10 @@
       "destination": "/_pages/vida-politica.html"
     },
     {
+      "source": "/vida-politica/candidato-politico",
+      "destination": "/_pages/vida-politica/candidato-politico.html"
+    },
+    {
       "source": "/vida-politica/:path*",
       "destination": "/_pages/default.html"
     },

@@ -19,7 +19,7 @@ export function PoliticalManagementPanel({
   records,
   loading,
   error,
-  emptyMessage = 'Este registro aún no tiene gestiones vinculadas en la hoja "Gestiones Vida Política".',
+  emptyMessage = 'Este registro aún no tiene gestiones vinculadas.',
 }: {
   title: string;
   records: PoliticalManagementRecord[];
@@ -223,7 +223,7 @@ export function PoliticalManagementPanel({
                     const detailPath = politicalManagementPath(item);
                     const detailUrl = `${SITE_URL}${detailPath}`;
                     return (
-                      <li key={item.id} className="surface relative overflow-hidden">
+                      <li key={detailPath} className="surface relative overflow-hidden">
                         <Link
                           to={detailPath}
                           aria-label={`Ver gestión ${item.title}`}
