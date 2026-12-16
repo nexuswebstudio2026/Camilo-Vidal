@@ -19,12 +19,14 @@ export function PoliticalManagementPanel({
   records,
   loading,
   error,
+  showAllByDefault = false,
   emptyMessage = 'Este registro aún no tiene gestiones vinculadas.',
 }: {
   title: string;
   records: PoliticalManagementRecord[];
   loading: boolean;
   error: string;
+  showAllByDefault?: boolean;
   emptyMessage?: string;
 }) {
   const [filterCity, setFilterCity] = useState('');
@@ -55,7 +57,8 @@ export function PoliticalManagementPanel({
     });
   }, [recordsInCity]);
 
-  const activeYear = filterYear && years.includes(filterYear) ? filterYear : years[0] || '';
+  const defaultYear = showAllByDefault ? '' : years[0] ?? '';
+  const activeYear = years.includes(filterYear) ? filterYear : defaultYear;
 
   const recordsInYear = useMemo(() => {
     if (!activeYear) return recordsInCity;
@@ -76,9 +79,10 @@ export function PoliticalManagementPanel({
     });
   }, [recordsInYear]);
 
-  const activeCategory = filterCategory && groups.some((g) => g.key === filterCategory)
+  const defaultCategory = showAllByDefault ? '' : groups[0]?.key ?? '';
+  const activeCategory = groups.some((g) => g.key === filterCategory)
     ? filterCategory
-    : groups[0]?.key || '';
+    : defaultCategory;
 
   const visibleGroups = useMemo(() => {
     if (!activeCategory) return groups;
@@ -86,16 +90,22 @@ export function PoliticalManagementPanel({
   }, [groups, activeCategory]);
 
   const yearOptions = useMemo(() => {
-    return years.map((y) => ({
+    const options = years.map((y) => ({
       key: y,
       label: y,
       count: recordsInCity.filter((r) => extractYear(r.chronology) === y).length,
     }));
-  }, [years, recordsInCity]);
+    return showAllByDefault
+      ? [{ key: '', label: 'Todos los años', count: recordsInCity.length }, ...options]
+      : options;
+  }, [years, recordsInCity, showAllByDefault]);
 
   const categoryOptions = useMemo(() => {
-    return groups.map((g) => ({ key: g.key, label: g.category, count: g.items.length }));
-  }, [groups]);
+    const options = groups.map((g) => ({ key: g.key, label: g.category, count: g.items.length }));
+    return showAllByDefault
+      ? [{ key: '', label: 'Todas las categorías', count: recordsInYear.length }, ...options]
+      : options;
+  }, [groups, recordsInYear.length, showAllByDefault]);
 
   const onYearChange = (year: string) => {
     setFilterYear(year);

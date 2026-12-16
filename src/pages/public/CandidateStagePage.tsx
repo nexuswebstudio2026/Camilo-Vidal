@@ -27,6 +27,7 @@ export function CandidateStagePage() {
         records={records}
         loading={loading}
         error={error}
+        showAllByDefault
         emptyMessage="Aún no hay gestiones públicas registradas en esta sección."
       />
     </div>
