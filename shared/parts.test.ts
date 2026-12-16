@@ -33,6 +33,13 @@ test('parseDocumentationUrls elimina duplicados', () => {
   assert.deepEqual(parseDocumentationUrls(raw), ['https://example.com/a']);
 });
 
+test('parseDocumentationUrls conserva carpetas y archivos de Drive y descarta enlaces inválidos o con credenciales', () => {
+  const folder = 'https://drive.google.com/drive/folders/example-folder?usp=sharing';
+  const file = 'https://drive.google.com/file/d/example-file/view';
+  const raw = [folder, 'https://', file, 'https://user:pass@example.com/file'].join('\n');
+  assert.deepEqual(parseDocumentationUrls(raw), [folder, file]);
+});
+
 const management = (id: string): PoliticalManagementRecord => ({
   id,
   political_record_id: '2',

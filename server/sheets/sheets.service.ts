@@ -1281,6 +1281,7 @@ export class SheetsRepositoryService {
         city: read(row, 'ciudad'),
         image_url: /^(https?:\/\/|\/uploads\/)/i.test(rawImageUrl) ? rawImageUrl : '',
         source_url: /^https?:\/\//i.test(rawSourceUrl) ? rawSourceUrl : '',
+        documentation_urls: parseDocumentationUrls(read(row, 'documentación') || read(row, 'documentacion')),
         partes: read(row, 'partes') || undefined,
         visibility: read(row, 'visibility').toLowerCase() === 'privada' ? 'privada' : 'publica',
         sort_order: Number.isFinite(sortOrder) ? sortOrder : 100,

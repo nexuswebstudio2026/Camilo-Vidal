@@ -4,6 +4,7 @@ import { CANDIDATE_STAGE_PATH, politicalManagementPath } from '../../../shared/r
 import type { ManagementScope } from '../../../shared/types';
 import { FacebookPostEmbed, getFacebookPostPermalink } from '../../components/FacebookPostEmbed';
 import { FacebookPostPreview } from '../../components/FacebookPostPreview';
+import { ManagementDocumentation } from '../../components/ManagementDocumentation';
 import { ShareButtons } from '../../components/ShareButtons';
 import { useManagementParts } from '../../hooks/useManagementParts';
 import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
@@ -110,6 +111,8 @@ export function PoliticalManagementDetailPage({ scope }: { scope: ManagementScop
           </header>
 
           {postPermalink && <FacebookPostEmbed permalink={postPermalink} title={management.title} />}
+
+          <ManagementDocumentation urls={management.documentation_urls} />
 
           <section aria-labelledby="qr-title" className="surface card-pad space-y-3">
             <p className="font-mono-tabular text-xs uppercase tracking-widest text-[var(--text-muted)]">Código QR</p>

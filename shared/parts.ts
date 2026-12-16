@@ -24,7 +24,15 @@ export function parseDocumentationUrls(raw: string): string[] {
 
   const urls = candidates
     .map((value) => value.trim().replace(/^["'[\]]+|["'[\]]+$/g, '').trim())
-    .filter((value) => URL_PATTERN.test(value));
+    .filter((value) => {
+      if (!URL_PATTERN.test(value)) return false;
+      try {
+        const url = new URL(value);
+        return !url.username && !url.password;
+      } catch {
+        return false;
+      }
+    });
 
   return [...new Set(urls)];
 }

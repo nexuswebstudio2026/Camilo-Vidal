@@ -44,6 +44,7 @@ export interface PoliticalManagementRecord {
   detail: string;
   image_url: string;
   source_url: string;
+  documentation_urls?: string[];
   city?: string;
   location?: string;
   community_role?: string;

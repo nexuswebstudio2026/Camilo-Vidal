@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { politicalManagementPath } from '../../shared/records';
 import type { PoliticalManagementRecord } from '../../shared/types';
 import { FacebookPostPreview } from './FacebookPostPreview';
+import { ManagementDocumentation } from './ManagementDocumentation';
 import { SITE_URL } from '../lib/seo';
 
 function extractYear(chronology: string): string {
@@ -263,6 +264,7 @@ export function PoliticalManagementPanel({
                               <FacebookPostPreview url={item.source_url} fallbackText={item.detail} />
                             </div>
                           )}
+                          <ManagementDocumentation urls={item.documentation_urls} heading="h4" />
                           <p className="text-sm sm:lead">{item.detail}</p>
                           <div className="relative z-20 flex items-center gap-3 pt-2">
                             <img
