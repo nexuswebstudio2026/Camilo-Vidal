@@ -1223,7 +1223,7 @@ export class SheetsRepositoryService {
 
     const token = await this.getServiceAccountAccessToken();
     const escapedSheetName = politicalManagementsSheetName.replace(/'/g, "''");
-    const range = encodeURIComponent(`'${escapedSheetName}'!A1:M1000`);
+    const range = encodeURIComponent(`'${escapedSheetName}'`);
     const response = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}`,
       { headers: { Authorization: `Bearer ${token}` } },
@@ -1259,6 +1259,7 @@ export class SheetsRepositoryService {
         chronology: read(row, 'chronology'),
         status: read(row, 'status'),
         detail: read(row, 'detail'),
+        city: read(row, 'ciudad'),
         image_url: /^(https?:\/\/|\/uploads\/)/i.test(rawImageUrl) ? rawImageUrl : '',
         source_url: /^https?:\/\//i.test(rawSourceUrl) ? rawSourceUrl : '',
         partes: read(row, 'partes') || undefined,

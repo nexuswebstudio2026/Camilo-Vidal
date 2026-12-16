@@ -13,6 +13,7 @@ import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import { ServiceCatalog } from './server/sheets/service-catalog.js';
 import { isExcludedProjectPath, seoForPath, seoHtmlFile } from './src/lib/seo-config.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
+import { politicalManagementPath } from './shared/records.js';
 import { withoutEdilPoliticalManagementRecords, withoutEdilPoliticalRecords, withoutEdilProjectRecords } from './shared/visible-content.js';
 // (management parts now derived from political managements "partes" column)
 import {
@@ -232,13 +233,11 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   app.get('/sitemap-gestiones.xml', async (_req, res) => {
     try {
       const records = withoutEdilPoliticalManagementRecords(await sheetsService.getPoliticalManagementRecords(true));
-      const ids = records
-        .map((record) => String(record.id || '').trim())
-        .filter((id) => id.length > 0);
-      const urls = Array.from(new Set(ids))
-        .map((id) => [
+      const paths = records.map(politicalManagementPath);
+      const urls = Array.from(new Set(paths))
+        .map((pathname) => [
           '  <url>',
-          `    <loc>${escapeXml(`${PUBLIC_SITE_URL}/vida-politica/presidente-jac/gestiones/${encodeURIComponent(id)}`)}</loc>`,
+          `    <loc>${escapeXml(`${PUBLIC_SITE_URL}${pathname}`)}</loc>`,
           '  </url>',
         ].join('\n'))
         .join('\n');

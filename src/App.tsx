@@ -14,6 +14,7 @@ import { HomePage } from './pages/public/HomePage';
 import { LoginPage } from './pages/public/LoginPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { PoliticalManagementDetailPage } from './pages/public/PoliticalManagementDetailPage';
+import { JAC_MANAGEMENT_PATH, POLITICAL_MANAGEMENT_PATH } from '../shared/records';
 import { PresidenteJacPage } from './pages/public/PresidenteJacPage';
 import { ProyectosPage } from './pages/public/ProyectosPage';
 import { ProjectDetailPage } from './pages/public/ProjectDetailPage';
@@ -113,14 +114,13 @@ function AppRoutes() {
           </PublicLayout>
         }
       />
-      <Route
-        path="/vida-politica/presidente-jac/gestiones/:id"
-        element={
-          <PublicLayout>
-            <PoliticalManagementDetailPage />
-          </PublicLayout>
-        }
-      />
+      {[JAC_MANAGEMENT_PATH, POLITICAL_MANAGEMENT_PATH].map((base) => (
+        <Route
+          key={base}
+          path={`${base}/:id`}
+          element={<PublicLayout><PoliticalManagementDetailPage /></PublicLayout>}
+        />
+      ))}
       <Route
         path="/vida-politica/secretario-jac"
         element={

@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { politicalManagementPath, POLITICAL_MANAGEMENT_PATH } from '../../../shared/records';
 import { FacebookPostEmbed, getFacebookPostPermalink } from '../../components/FacebookPostEmbed';
 import { FacebookPostPreview } from '../../components/FacebookPostPreview';
 import { ShareButtons } from '../../components/ShareButtons';
 import { useManagementParts } from '../../hooks/useManagementParts';
 import { usePoliticalManagements } from '../../hooks/usePoliticalManagements';
 import { SITE_NAME, SITE_URL, useSeo, type SeoConfig } from '../../lib/seo';
-
-const BACK_PATH = '/vida-politica/presidente-jac';
 
 function summarize(text: string, limit = 158): string {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -23,21 +22,25 @@ const PARK_INTEGRATION_POSTS = new Set([
 
 export function PoliticalManagementDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
+  const { pathname } = useLocation();
   const { records, loading, error } = usePoliticalManagements();
   const management = records.find((item) => item.id === id);
+  const general = management ? !management.political_record_id : pathname.startsWith(`${POLITICAL_MANAGEMENT_PATH}/`);
+  const backPath = general ? '/vida-politica#gestiones-vida-politica' : '/vida-politica/presidente-jac';
+  const pageLabel = general ? 'Gestiones comunitarias' : 'Gestiones del Presidente JAC';
   const postPermalink = management?.source_url ? getFacebookPostPermalink(management.source_url) : null;
   const isParkIntegration = postPermalink !== null && PARK_INTEGRATION_POSTS.has(postPermalink);
   const showParts = Boolean(management);
   const { records: parts, loading: partsLoading, error: partsError } = useManagementParts(showParts ? id : '');
-  const managementUrl = `${SITE_URL}${BACK_PATH}/gestiones/${id}`;
+  const canonicalPath = management ? politicalManagementPath(management) : pathname;
+  const managementUrl = `${SITE_URL}${canonicalPath}`;
 
   const seoConfig = useMemo<SeoConfig | null>(() => {
-    const path = `${BACK_PATH}/gestiones/${id}`;
     if (!management) {
       if (loading) return null;
       return {
-        path,
-        title: `Gestión no encontrada | Gestiones del Presidente JAC`,
+        path: canonicalPath,
+        title: `Gestión no encontrada | ${pageLabel}`,
         description: 'Esta gestión no está publicada o fue retirada del sitio de Andrés Camilo Vidal Canchón.',
         image: `${SITE_URL}/seo/vida-politica.jpg`,
         noindex: true,
@@ -45,22 +48,22 @@ export function PoliticalManagementDetailPage() {
     }
     const description =
       summarize(management.detail || '') ||
-      `Gestión "${management.title}" registrada por ${SITE_NAME} en la Junta de Acción Comunal de Rosa Blanca, Girardot.`;
+      `Gestión "${management.title}" registrada por ${SITE_NAME}${management.city ? ` en ${management.city}` : ''}.`;
     return {
-      path,
-      title: `${management.title} | Gestiones del Presidente JAC`,
+      path: canonicalPath,
+      title: `${management.title} | ${pageLabel}`,
       description,
       image: `${SITE_URL}/seo/vida-politica.jpg`,
       type: 'article',
     };
-  }, [management, loading, id]);
+  }, [management, loading, canonicalPath, pageLabel]);
 
   useSeo(seoConfig);
 
   return (
     <div className="page-container section-pad space-y-12">
       <nav aria-label="Ruta de navegación" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-        <Link to={BACK_PATH} className="text-link inline-flex">← Gestiones del Presidente JAC</Link>
+        <Link to={backPath} className="text-link inline-flex">← {pageLabel}</Link>
         <Link to="/vida-politica" className="text-link inline-flex">Vida política</Link>
       </nav>
 
@@ -85,7 +88,7 @@ export function PoliticalManagementDetailPage() {
           <p className="text-sm text-[var(--text-muted)]">
             Esta gestión no está publicada o fue retirada. Vuelve al listado para ver las gestiones disponibles.
           </p>
-          <Link to={BACK_PATH} className="text-link inline-flex">← Volver a las gestiones</Link>
+          <Link to={backPath} className="text-link inline-flex">← Volver a las gestiones</Link>
         </section>
       )}
 
@@ -98,6 +101,7 @@ export function PoliticalManagementDetailPage() {
               {management.category && <span className="text-[var(--accent-gold)]">{management.category}</span>}
               {management.category && (management.chronology || management.status) && <span aria-hidden="true">·</span>}
               {(management.chronology || management.status) && <span>{management.chronology || management.status}</span>}
+              {management.city && <span>{management.city}</span>}
             </div>
             {management.source_url && !postPermalink && (
               <FacebookPostPreview url={management.source_url} fallbackText={management.detail} />

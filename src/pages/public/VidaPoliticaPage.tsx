@@ -90,6 +90,7 @@ export function VidaPoliticaPage() {
           <h2 id="etapas-vida-politica" className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
             Accede al detalle de cada etapa
           </h2>
+          <a href="#gestiones-vida-politica" className="text-link inline-flex text-sm font-semibold">Consultar gestiones por ciudad</a>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="surface-soft card-pad flex flex-col items-start space-y-4">
@@ -200,17 +201,24 @@ export function VidaPoliticaPage() {
               )}
             </section>
           </div>
-
-          {selectedRecord && (
-            <PoliticalManagementPanel
-              title={selectedRecord.title}
-              records={managements.filter((item) => item.political_record_id === selectedRecord.id)}
-              loading={managementsLoading}
-              error={managementsError}
-            />
-          )}
         </>
       )}
+
+      <div className="space-y-4">
+        {selectedRecord && (
+          <button type="button" className="btn btn-secondary" onClick={() => setSelectedRecordId(null)}>
+            Ver todas las gestiones
+          </button>
+        )}
+        <PoliticalManagementPanel
+          key={selectedRecord?.id ?? 'all'}
+          title={selectedRecord?.title ?? 'Gestiones comunitarias'}
+          records={selectedRecord ? managements.filter((item) => item.political_record_id === selectedRecord.id) : managements}
+          loading={managementsLoading}
+          error={managementsError}
+          emptyMessage={selectedRecord ? undefined : 'Aún no hay gestiones públicas disponibles.'}
+        />
+      </div>
     </div>
   );
 }
