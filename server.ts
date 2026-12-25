@@ -6,6 +6,7 @@ import path from 'node:path';
 import { AuditorService } from './server/ai/auditor.service.js';
 import { AiAgentsService } from './server/ai/agents.service.js';
 import { AutomationsService } from './server/ai/automations.service.js';
+import { JuntaDirectivaService } from './server/ai/junta.service.js';
 import { AuthService, type AuthenticatedRequest } from './server/auth/auth.service.js';
 import { loadServerConfig } from './server/config/env.js';
 import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-preview.service.js';
@@ -125,6 +126,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   const auditorService = new AuditorService(config);
   const aiAgentsService = new AiAgentsService(config);
   const automationsService = new AutomationsService(config, sheetsService, auditorService);
+  const juntaService = new JuntaDirectivaService(config);
 
   const envAdmin = authService.getEnvAdminForSheetSync();
   if (envAdmin && sheetsService.isSheetsConfigured()) {
@@ -710,6 +712,26 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     const result = aiAgentsService.applyCodeProposal(req.params.id, proposalId);
     if (!result.ok) { res.status(400).json({ error: result.error || 'No se pudo aplicar la propuesta.' }); return; }
     res.json({ ok: true, files: result.files || [] });
+  });
+
+  // Junta Directiva routes
+  adminRouter.get('/junta/members', (_req, res) => {
+    res.json({
+      members: juntaService.listMembers(),
+      provider: juntaService.getProviderStatus(),
+    });
+  });
+
+  adminRouter.post('/junta/chat', async (req, res) => {
+    try {
+      const role = String(req.body?.role || '').trim();
+      const message = String(req.body?.message || '');
+      const history = Array.isArray(req.body?.history) ? req.body.history : [];
+      const result = await juntaService.chat(role, message, history);
+      res.json(result);
+    } catch (error) {
+      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo obtener respuesta de la Junta Directiva.' });
+    }
   });
 
   // Automations routes

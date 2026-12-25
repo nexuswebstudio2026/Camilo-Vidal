@@ -1,0 +1,133 @@
+{
+  "project": "Camilo Vidal",
+  "members": [
+    {
+      "title": "CEO - Dirección ejecutiva",
+      "role": "ceo",
+      "threadId": "01a2a14a-98ef-7960-a8be-94fff0b3d453",
+      "hostId": "local",
+      "voting": true,
+      "profile": ".codex/agents/cv_jd_ceo.toml"
+    },
+    {
+      "title": "Presidente - Junta Directiva",
+      "role": "presidente",
+      "threadId": "01a2a14a-8e0f-7823-a374-47ca763c5dea",
+      "hostId": "local",
+      "voting": true,
+      "profile": ".codex/agents/cv_jd_presidente.toml"
+    },
+    {
+      "title": "Tesorero - Finanzas",
+      "role": "tesorero",
+      "threadId": "01a2a14a-9f98-7d70-beaf-0d0f7118ef23",
+      "hostId": "local",
+      "voting": true,
+      "profile": ".codex/agents/cv_jd_tesorero.toml"
+    },
+    {
+      "title": "Secretario - Actas",
+      "role": "secretario",
+      "threadId": "01a2a14a-a6cc-7c80-b022-d6648008a78a",
+      "hostId": "local",
+      "voting": true,
+      "profile": ".codex/agents/cv_jd_secretario.toml"
+    },
+    {
+      "title": "Equipo Contable y Financiero",
+      "role": "contabilidad_finanzas",
+      "voting": true,
+      "profile": ".codex/agents/cv_fin_contadora.toml",
+      "representative": "Contadora - Líder financiera",
+      "threadId": "01a2a15f-8b5c-7c43-8911-ea40afea5066",
+      "hostId": "local",
+      "leaderThreadId": "01a2a131-27d9-7cc2-8abb-ffc9758b8530"
+    },
+    {
+      "title": "Gerente de Campaña",
+      "role": "gerencia_campana",
+      "voting": true,
+      "profile": ".codex/agents/cv_camp_gerencia.toml",
+      "threadId": "01a2a15f-9dd3-7950-9131-c23dfffccc40",
+      "hostId": "local",
+      "leaderThreadId": "01a2a139-b38c-76d1-92de-8b055fc08a4e"
+    },
+    {
+      "title": "Líder de Inversión",
+      "role": "inversion",
+      "voting": true,
+      "profile": ".codex/agents/cv_inv_lider.toml",
+      "threadId": "01a2a15f-b134-79b2-9f8f-ef08cc3da137",
+      "hostId": "local",
+      "leaderThreadId": "01a2a15f-0c5b-7ae3-8802-d76f4e0027da"
+    },
+    {
+      "title": "Líder Comunal",
+      "role": "comunal",
+      "voting": true,
+      "profile": ".codex/agents/cv_comunal_lider.toml",
+      "threadId": "01a2a15f-b723-7c10-bb2b-04b37625af73",
+      "hostId": "local",
+      "leaderThreadId": "01a2a15f-11c5-7471-a23c-9ee9ccec2e24"
+    },
+    {
+      "title": "Líder Jurídico",
+      "role": "juridico",
+      "voting": true,
+      "profile": ".codex/agents/cv_jur_lider.toml",
+      "threadId": "01a2a15f-93c3-7fd3-ba71-491b0a25d2ed",
+      "hostId": "local",
+      "leaderThreadId": "01a2a135-8891-7791-b890-11c13b525426"
+    },
+    {
+      "title": "Líder de Desarrollo Web",
+      "role": "desarrollo_web",
+      "voting": true,
+      "profile": ".codex/agents/cv_desarrollo_lider.toml",
+      "threadId": "01a2a15f-7ea4-7ef3-8055-ae47ca4985f8",
+      "hostId": "local",
+      "leaderThreadId": "01a2a10a-76a3-7bd0-8c46-e50ae701090a"
+    },
+    {
+      "title": "Líder de Comunicaciones",
+      "role": "comunicaciones",
+      "voting": true,
+      "profile": ".codex/agents/cv_com_coordinacion.toml",
+      "threadId": "01a2a15f-8546-73c0-b6a3-897066b1aa16",
+      "hostId": "local",
+      "leaderThreadId": "01a2a11b-3d3e-78b1-80fc-9b7cd3a2ce39"
+    },
+    {
+      "title": "Líder de Tradiciones y Lecturas",
+      "role": "tradiciones",
+      "voting": true,
+      "profile": ".codex/agents/cv_trad_coordinacion.toml",
+      "threadId": "01a2a15f-a9f2-7470-aa13-78286c25a980",
+      "hostId": "local",
+      "leaderThreadId": "01a2a141-a1a6-7b72-a12b-4ee2b4111db1"
+    },
+    {
+      "title": "Asistente Personal",
+      "role": "asistente_personal",
+      "voting": true,
+      "threadId": "01a2a103-ea46-7372-91ac-8ff9618ec692",
+      "hostId": "local",
+      "profile": ".codex/agents/cv_jd_asistente_personal.toml"
+    }
+  ],
+  "financeContact": {
+    "title": "Contadora - Líder financiera",
+    "threadId": "01a2a131-27d9-7cc2-8abb-ffc9758b8530",
+    "hostId": "local"
+  },
+  "approval": {
+    "votesRequired": 7,
+    "possibleVotes": 13
+  },
+  "userRepresentation": {
+    "principal": "Usuario",
+    "representativeRole": "asistente_personal",
+    "votes": 1,
+    "scope": "Voz y voto delegado por el usuario. El usuario conserva la autoridad final."
+  }
+}

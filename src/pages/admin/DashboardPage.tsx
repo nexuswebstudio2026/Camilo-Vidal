@@ -1,4 +1,4 @@
-import { BookOpen, BriefcaseBusiness, Camera, Database, FolderKanban, Globe, Landmark, LayoutDashboard, LogOut } from 'lucide-react';
+import { BookOpen, BriefcaseBusiness, Camera, Database, FolderKanban, Globe, Landmark, LayoutDashboard, LogOut, Settings } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
@@ -11,9 +11,10 @@ import { AdminAcademicCrudTab } from './AdminAcademicCrudTab';
 import { AdminEmploymentCrudTab } from './AdminEmploymentCrudTab';
 import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
 import { AdminPublicSiteTab } from './AdminPublicSiteTab';
+import { AdminAdministrationTab } from './AdminAdministrationTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
-type AdminModule = 'inicio' | 'vida_politica' | 'vida_academica' | 'vida_laboral' | 'proyectos' | 'base_datos' | 'sitio_publico';
+type AdminModule = 'inicio' | 'administracion' | 'vida_politica' | 'vida_academica' | 'vida_laboral' | 'proyectos' | 'base_datos' | 'sitio_publico';
 
 export function DashboardPage() {
   const { session, loading: authLoading, logout, authFetch } = useAuth();
@@ -136,6 +137,7 @@ export function DashboardPage() {
 
   const navItems: { id: AdminModule; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'inicio', label: 'Inicio / Panel', icon: LayoutDashboard },
+    { id: 'administracion', label: 'Administración', icon: Settings },
     { id: 'vida_politica', label: 'Vida política', icon: Landmark },
     { id: 'vida_academica', label: 'Vida académica', icon: BookOpen },
     { id: 'vida_laboral', label: 'Vida laboral', icon: BriefcaseBusiness },
@@ -298,6 +300,7 @@ export function DashboardPage() {
                   onSettingsSaved={handleSettingsSaved}
                 />
               )}
+              {activeModule === 'administracion' && <AdminAdministrationTab />}
               {activeModule === 'vida_politica' && (
                 <AdminPoliticalCrudTab records={records} onRefreshAll={handleRefreshAll} />
               )}
