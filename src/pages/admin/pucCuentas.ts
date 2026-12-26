@@ -178,7 +178,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "120560",
-    "nombre": "ENSE├æANZA",
+    "nombre": "ENSEâ”œÃ¦ANZA",
     "nivel": "subcuenta"
   },
   {
@@ -258,7 +258,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "121060",
-    "nombre": "ENSE├æANZA",
+    "nombre": "ENSEâ”œÃ¦ANZA",
     "nivel": "subcuenta"
   },
   {
@@ -498,7 +498,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "124010",
-    "nombre": "COMPA├æIAS DE FINANCIAMIENTO COMERCIAL",
+    "nombre": "COMPAâ”œÃ¦IAS DE FINANCIAMIENTO COMERCIAL",
     "nivel": "subcuenta"
   },
   {
@@ -753,7 +753,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "131010",
-    "nombre": "COMPA├æIAS VINCULADAS",
+    "nombre": "COMPAâ”œÃ¦IAS VINCULADAS",
     "nivel": "subcuenta"
   },
   {
@@ -1038,7 +1038,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "136005",
-    "nombre": "A COMPA├æIAS ASEGURADORAS",
+    "nombre": "A COMPAâ”œÃ¦IAS ASEGURADORAS",
     "nivel": "subcuenta"
   },
   {
@@ -1558,7 +1558,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1528",
-    "nombre": "Equipo de computación y comunicación",
+    "nombre": "Equipo de computaciÃ³n y comunicaciÃ³n",
     "nivel": "cuenta"
   },
   {
@@ -1573,7 +1573,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1532",
-    "nombre": "Equipo médico-científico",
+    "nombre": "Equipo mÃ©dico-cientÃ­fico",
     "nivel": "cuenta"
   },
   {
@@ -1598,17 +1598,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1544",
-    "nombre": "Flota y equipo fluvial y/o marítimo",
+    "nombre": "Flota y equipo fluvial y/o marÃ­timo",
     "nivel": "cuenta"
   },
   {
     "codigo": "1548",
-    "nombre": "Flota y equipo aéreo",
+    "nombre": "Flota y equipo aÃ©reo",
     "nivel": "cuenta"
   },
   {
     "codigo": "1552",
-    "nombre": "Flota y equipo férreo",
+    "nombre": "Flota y equipo fÃ©rreo",
     "nivel": "cuenta"
   },
   {
@@ -1628,7 +1628,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1592",
-    "nombre": "Depreciación acumulada",
+    "nombre": "DepreciaciÃ³n acumulada",
     "nivel": "cuenta"
   },
   {
@@ -1648,7 +1648,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "159220",
-    "nombre": "Equipo de computación y comunicación",
+    "nombre": "Equipo de computaciÃ³n y comunicaciÃ³n",
     "nivel": "subcuenta"
   },
   {
@@ -1663,7 +1663,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1605",
-    "nombre": "Crédito mercantil",
+    "nombre": "CrÃ©dito mercantil",
     "nivel": "cuenta"
   },
   {
@@ -1768,7 +1768,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2120",
-    "nombre": "Compañías de financiamiento comercial",
+    "nombre": "CompaÃ±Ã­as de financiamiento comercial",
     "nivel": "cuenta"
   },
   {
@@ -1818,7 +1818,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2225",
-    "nombre": "Compañías vinculadas",
+    "nombre": "CompaÃ±Ã­as vinculadas",
     "nivel": "cuenta"
   },
   {
@@ -1838,7 +1838,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2315",
-    "nombre": "A compañías vinculadas",
+    "nombre": "A compaÃ±Ã­as vinculadas",
     "nivel": "cuenta"
   },
   {
@@ -1868,7 +1868,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "233515",
-    "nombre": "Libros, suscripciones, periódicos y revistas",
+    "nombre": "Libros, suscripciones, periÃ³dicos y revistas",
     "nivel": "subcuenta"
   },
   {
@@ -1883,7 +1883,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "233530",
-    "nombre": "Servicios técnicos",
+    "nombre": "Servicios tÃ©cnicos",
     "nivel": "subcuenta"
   },
   {
@@ -1903,7 +1903,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "233550",
-    "nombre": "Servicios públicos",
+    "nombre": "Servicios pÃºblicos",
     "nivel": "subcuenta"
   },
   {
@@ -1918,7 +1918,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "233565",
-    "nombre": "Gastos de representación y relaciones públicas",
+    "nombre": "Gastos de representaciÃ³n y relaciones pÃºblicas",
     "nivel": "subcuenta"
   },
   {
@@ -1928,12 +1928,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "233575",
-    "nombre": "Misceláneos",
+    "nombre": "MiscelÃ¡neos",
     "nivel": "subcuenta"
   },
   {
     "codigo": "233580",
-    "nombre": "Ajustes por inflación",
+    "nombre": "Ajustes por inflaciÃ³n",
     "nivel": "subcuenta"
   },
   {
@@ -1953,7 +1953,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2350",
-    "nombre": "Regalías por pagar",
+    "nombre": "RegalÃ­as por pagar",
     "nivel": "cuenta"
   },
   {
@@ -1968,7 +1968,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2365",
-    "nombre": "Retención en la fuente",
+    "nombre": "RetenciÃ³n en la fuente",
     "nivel": "cuenta"
   },
   {
@@ -2038,7 +2038,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2370",
-    "nombre": "Retenciones y aportes de nómina",
+    "nombre": "Retenciones y aportes de nÃ³mina",
     "nivel": "cuenta"
   },
   {
@@ -2053,7 +2053,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "237010",
-    "nombre": "Aportes a ICBF, SENA y cajas de compensación",
+    "nombre": "Aportes a ICBF, SENA y cajas de compensaciÃ³n",
     "nivel": "subcuenta"
   },
   {
@@ -2088,7 +2088,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "238030",
-    "nombre": "Fondos de cesantías y/o pensiones",
+    "nombre": "Fondos de cesantÃ­as y/o pensiones",
     "nivel": "subcuenta"
   },
   {
@@ -2098,7 +2098,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "24",
-    "nombre": "Impuestos, gravámenes y tasas",
+    "nombre": "Impuestos, gravÃ¡menes y tasas",
     "nivel": "grupo"
   },
   {
@@ -2128,17 +2128,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2416",
-    "nombre": "A la propiedad raíz",
+    "nombre": "A la propiedad raÃ­z",
     "nivel": "cuenta"
   },
   {
     "codigo": "2420",
-    "nombre": "Derechos sobre instrumentos públicos",
+    "nombre": "Derechos sobre instrumentos pÃºblicos",
     "nivel": "cuenta"
   },
   {
     "codigo": "2424",
-    "nombre": "De vehículos",
+    "nombre": "De vehÃ­culos",
     "nivel": "cuenta"
   },
   {
@@ -2148,7 +2148,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2440",
-    "nombre": "De regalías e impuestos no clasificados",
+    "nombre": "De regalÃ­as e impuestos no clasificados",
     "nivel": "cuenta"
   },
   {
@@ -2183,12 +2183,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2510",
-    "nombre": "Cesantías consolidadas",
+    "nombre": "CesantÃ­as consolidadas",
     "nivel": "cuenta"
   },
   {
     "codigo": "2515",
-    "nombre": "Intereses sobre cesantías",
+    "nombre": "Intereses sobre cesantÃ­as",
     "nivel": "cuenta"
   },
   {
@@ -2283,7 +2283,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2825",
-    "nombre": "Retención de garantía",
+    "nombre": "RetenciÃ³n de garantÃ­a",
     "nivel": "cuenta"
   },
   {
@@ -2293,7 +2293,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2905",
-    "nombre": "Bonos en circulación",
+    "nombre": "Bonos en circulaciÃ³n",
     "nivel": "cuenta"
   },
   {
@@ -2313,7 +2313,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2925",
-    "nombre": "Títulos pensionales",
+    "nombre": "TÃ­tulos pensionales",
     "nivel": "cuenta"
   },
   {
@@ -2358,7 +2358,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "32",
-    "nombre": "Superávit de capital",
+    "nombre": "SuperÃ¡vit de capital",
     "nivel": "grupo"
   },
   {
@@ -2383,12 +2383,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "34",
-    "nombre": "Revalorización del patrimonio",
+    "nombre": "RevalorizaciÃ³n del patrimonio",
     "nivel": "grupo"
   },
   {
     "codigo": "35",
-    "nombre": "Dividendos o participaciones decretados en acciones, cuotas o partes de interés social",
+    "nombre": "Dividendos o participaciones decretados en acciones, cuotas o partes de interÃ©s social",
     "nivel": "grupo"
   },
   {
@@ -2398,7 +2398,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3510",
-    "nombre": "Participaciones decretadas en cuotas o partes de interés social",
+    "nombre": "Participaciones decretadas en cuotas o partes de interÃ©s social",
     "nivel": "cuenta"
   },
   {
@@ -2413,7 +2413,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3610",
-    "nombre": "Pérdida del ejercicio",
+    "nombre": "PÃ©rdida del ejercicio",
     "nivel": "cuenta"
   },
   {
@@ -2428,12 +2428,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3710",
-    "nombre": "Pérdidas acumuladas",
+    "nombre": "PÃ©rdidas acumuladas",
     "nivel": "cuenta"
   },
   {
     "codigo": "38",
-    "nombre": "Superávit por valorizaciones",
+    "nombre": "SuperÃ¡vit por valorizaciones",
     "nivel": "grupo"
   },
   {
@@ -2448,7 +2448,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "4105",
-    "nombre": "Agricultura, ganadería, caza y silvicultura",
+    "nombre": "Agricultura, ganaderÃ­a, caza y silvicultura",
     "nivel": "cuenta"
   },
   {
@@ -2473,7 +2473,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "4160",
-    "nombre": "Enseñanza",
+    "nombre": "EnseÃ±anza",
     "nivel": "cuenta"
   },
   {
@@ -2608,12 +2608,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "510530",
-    "nombre": "Cesantías",
+    "nombre": "CesantÃ­as",
     "nivel": "subcuenta"
   },
   {
     "codigo": "510533",
-    "nombre": "Intereses sobre cesantías",
+    "nombre": "Intereses sobre cesantÃ­as",
     "nivel": "subcuenta"
   },
   {
@@ -2643,12 +2643,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "510551",
-    "nombre": "Dotación y suministro a trabajadores",
+    "nombre": "DotaciÃ³n y suministro a trabajadores",
     "nivel": "subcuenta"
   },
   {
     "codigo": "510563",
-    "nombre": "Capacitación al personal",
+    "nombre": "CapacitaciÃ³n al personal",
     "nivel": "subcuenta"
   },
   {
@@ -2663,12 +2663,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "510570",
-    "nombre": "Aportes a fondos de pensiones y/o cesantías",
+    "nombre": "Aportes a fondos de pensiones y/o cesantÃ­as",
     "nivel": "subcuenta"
   },
   {
     "codigo": "510572",
-    "nombre": "Aportes a cajas de compensación familiar",
+    "nombre": "Aportes a cajas de compensaciÃ³n familiar",
     "nivel": "subcuenta"
   },
   {
@@ -2718,12 +2718,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "513515",
-    "nombre": "Asistencia técnica",
+    "nombre": "Asistencia tÃ©cnica",
     "nivel": "subcuenta"
   },
   {
     "codigo": "513520",
-    "nombre": "Procesamiento electrónico de datos",
+    "nombre": "Procesamiento electrÃ³nico de datos",
     "nivel": "subcuenta"
   },
   {
@@ -2733,12 +2733,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "513530",
-    "nombre": "Energía eléctrica",
+    "nombre": "EnergÃ­a elÃ©ctrica",
     "nivel": "subcuenta"
   },
   {
     "codigo": "513535",
-    "nombre": "Teléfono",
+    "nombre": "TelÃ©fono",
     "nivel": "subcuenta"
   },
   {
@@ -2748,7 +2748,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "513545",
-    "nombre": "Fax y télex",
+    "nombre": "Fax y tÃ©lex",
     "nivel": "subcuenta"
   },
   {
@@ -2773,7 +2773,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5150",
-    "nombre": "Adecuaciones e instalación",
+    "nombre": "Adecuaciones e instalaciÃ³n",
     "nivel": "cuenta"
   },
   {
@@ -2793,27 +2793,27 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "519510",
-    "nombre": "Libros, suscripciones, periódicos y revistas",
+    "nombre": "Libros, suscripciones, periÃ³dicos y revistas",
     "nivel": "subcuenta"
   },
   {
     "codigo": "519515",
-    "nombre": "Música ambiental",
+    "nombre": "MÃºsica ambiental",
     "nivel": "subcuenta"
   },
   {
     "codigo": "519520",
-    "nombre": "Gastos de representación y relaciones públicas",
+    "nombre": "Gastos de representaciÃ³n y relaciones pÃºblicas",
     "nivel": "subcuenta"
   },
   {
     "codigo": "519525",
-    "nombre": "Elementos de aseo y cafetería",
+    "nombre": "Elementos de aseo y cafeterÃ­a",
     "nivel": "subcuenta"
   },
   {
     "codigo": "519530",
-    "nombre": "Útiles, papelería y fotocopias",
+    "nombre": "Ãštiles, papelerÃ­a y fotocopias",
     "nivel": "subcuenta"
   },
   {
@@ -2873,7 +2873,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5250",
-    "nombre": "Adecuaciones e instalación",
+    "nombre": "Adecuaciones e instalaciÃ³n",
     "nivel": "cuenta"
   },
   {
@@ -2913,7 +2913,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5310",
-    "nombre": "Pérdida en venta y retiro de bienes",
+    "nombre": "PÃ©rdida en venta y retiro de bienes",
     "nivel": "cuenta"
   },
   {
@@ -2983,7 +2983,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "6205",
-    "nombre": "De mercancías",
+    "nombre": "De mercancÃ­as",
     "nivel": "cuenta"
   },
   {
@@ -2998,7 +2998,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "7",
-    "nombre": "COSTOS DE PRODUCCIÓN O DE OPERACIÓN",
+    "nombre": "COSTOS DE PRODUCCIÃ“N O DE OPERACIÃ“N",
     "nivel": "clase"
   },
   {
@@ -3025,6 +3025,36 @@ export const PUC_CUENTAS: PucAccount[] = [
     "codigo": "8",
     "nombre": "CUENTAS DE ORDEN DEUDORAS",
     "nivel": "clase"
+  },
+  {
+    "codigo": "81",
+    "nombre": "Derechos contingentes",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "82",
+    "nombre": "Deudoras fiscales",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "83",
+    "nombre": "Deudoras de control",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "84",
+    "nombre": "Derechos contingentes por contra (CR)",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "85",
+    "nombre": "Deudoras fiscales por contra (CR)",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "86",
+    "nombre": "Deudoras de control por contra (CR)",
+    "nivel": "grupo"
   },
   {
     "codigo": "9",
@@ -3062,3 +3092,4 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "grupo"
   }
 ];
+
