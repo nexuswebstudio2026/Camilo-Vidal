@@ -1728,7 +1728,7 @@ export class SheetsRepositoryService {
   }
 
   private getLibroDiarioHeaders(): string[] {
-    return ['ID', 'Fecha', 'Comprobante', 'Descripción', 'Código PUC', 'Cuenta contable', 'Detalle', 'Débito (COP)', 'Crédito (COP)', 'Tercero', 'Soporte (URL)', 'Observaciones', 'Estado'];
+    return ['ID', 'Fecha', 'Comprobante', 'Descripción', 'Tipo', 'Código PUC', 'Cuenta contable', 'Detalle', 'Débito (COP)', 'Crédito (COP)', 'Tercero', 'Soporte (URL)', 'Observaciones'];
   }
 
   private libroDiarioToRow(record: TreasuryLedgerRecord): string[] {
@@ -1737,6 +1737,7 @@ export class SheetsRepositoryService {
       record.fecha,
       record.comprobante,
       record.descripcion,
+      record.tipo || '',
       record.codigo_puc,
       record.cuenta_contable,
       record.detalle,
@@ -1745,7 +1746,6 @@ export class SheetsRepositoryService {
       record.tercero,
       record.soporte_url,
       record.observaciones,
-      record.estado,
     ];
   }
 
@@ -1817,6 +1817,7 @@ export class SheetsRepositoryService {
         fecha,
         comprobante: read(row, 'comprobante', 'nro_comprobante', 'numero_comprobante'),
         descripcion,
+        tipo: read(row, 'tipo'),
         codigo_puc: read(row, 'codigo_puc', 'codigo puc', 'código puc', 'puc'),
         cuenta_contable: read(row, 'cuenta_contable', 'cuenta contable', 'cuenta'),
         detalle: read(row, 'detalle'),

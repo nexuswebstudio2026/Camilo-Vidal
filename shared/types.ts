@@ -192,6 +192,7 @@ export interface TreasuryLedgerRecord {
   fecha: string;
   comprobante: string;
   descripcion: string;
+  tipo?: string;
   codigo_puc: string;
   cuenta_contable: string;
   detalle: string;

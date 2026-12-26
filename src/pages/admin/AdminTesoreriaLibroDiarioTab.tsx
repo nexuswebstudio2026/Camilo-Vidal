@@ -7,6 +7,7 @@ const EMPTY = {
   fecha: '',
   comprobante: '',
   descripcion: '',
+  tipo: '',
   codigo_puc: '',
   cuenta_contable: '',
   detalle: '',
@@ -124,6 +125,9 @@ export function AdminTesoreriaLibroDiarioTab() {
           <label className={`${LABEL} md:col-span-2`}>Descripción / concepto *
             <textarea className={INPUT} required rows={2} placeholder="Describe el movimiento" value={form.descripcion} onChange={(e) => onChange('descripcion', e.target.value)} />
           </label>
+          <label className={LABEL}>Tipo
+            <input className={INPUT} placeholder="Ingreso / Gasto / Traslado..." value={form.tipo} onChange={(e) => onChange('tipo', e.target.value)} />
+          </label>
           <label className={LABEL}>Código PUC
             <input className={INPUT} type="text" placeholder="Ej: 1105, 4135, 2205" value={form.codigo_puc} onChange={(e) => onChange('codigo_puc', e.target.value)} />
           </label>
@@ -172,7 +176,7 @@ export function AdminTesoreriaLibroDiarioTab() {
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
         <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
           <h3 className="text-sm font-semibold text-[var(--text-ink)]">Libro Diario — movimientos registrados</h3>
-          <p className="text-xs text-[var(--text-muted)] mt-1">Encabezado: Fecha, Comprobante, Descripción, Código PUC, Cuenta contable, Débito, Crédito.</p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Encabezado: Fecha, Comprobante, Descripción, Tipo, Código PUC, Cuenta contable, Débito, Crédito.</p>
         </div>
         {loading ? (
           <p className="p-4 text-sm text-[var(--text-muted)]">Cargando libro diario...</p>
@@ -184,6 +188,7 @@ export function AdminTesoreriaLibroDiarioTab() {
                   <th className="text-left px-4 py-3 font-medium">Fecha</th>
                   <th className="text-left px-4 py-3 font-medium">Comprobante</th>
                   <th className="text-left px-4 py-3 font-medium">Descripción</th>
+                  <th className="text-left px-4 py-3 font-medium">Tipo</th>
                   <th className="text-left px-4 py-3 font-medium">Código PUC</th>
                   <th className="text-left px-4 py-3 font-medium">Cuenta contable</th>
                   <th className="text-right px-4 py-3 font-medium">Débito</th>
@@ -193,7 +198,7 @@ export function AdminTesoreriaLibroDiarioTab() {
               <tbody>
                 {records.length === 0 ? (
                   <tr>
-                    <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={7}>No hay movimientos registrados todavía.</td>
+                    <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={8}>No hay movimientos registrados todavía.</td>
                   </tr>
                 ) : (
                   records.map((r) => (
@@ -204,6 +209,7 @@ export function AdminTesoreriaLibroDiarioTab() {
                         <div>{r.descripcion || '—'}</div>
                         <div className="text-xs text-[var(--text-muted)] mt-0.5">{[r.tercero, r.detalle].filter(Boolean).join(' · ')}</div>
                       </td>
+                      <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{r.tipo || '—'}</td>
                       <td className="px-4 py-3 text-[var(--text-ink)] whitespace-nowrap">{r.codigo_puc || '—'}</td>
                       <td className="px-4 py-3 text-[var(--text-muted)] min-w-[180px]">{r.cuenta_contable || '—'}</td>
                       <td className="px-4 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.debito)}</td>
