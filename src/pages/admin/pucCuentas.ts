@@ -1512,6 +1512,31 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "cuenta"
   },
   {
+    "codigo": "1499",
+    "nombre": "Provisiones*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "149905",
+    "nombre": "Para obsolescencia",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "149910",
+    "nombre": "Para diferencia de inventario físico",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "149915",
+    "nombre": "Para pérdidas de inventarios",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "149920",
+    "nombre": "Lifo",
+    "nivel": "subcuenta"
+  },
+  {
     "codigo": "15",
     "nombre": "Propiedades, planta y equipo",
     "nivel": "grupo"
