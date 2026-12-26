@@ -29,6 +29,8 @@ export interface ServerConfig {
     communalManagementsSheetName: string;
     politicalManagementsSheetName: string;
     managementPartsSheetName: string;
+    tesoreriaSpreadsheetId: string | null;
+    ingresosSheetName: string;
     serviceAccountEmail: string | null;
     privateKey: string | null;
   };
@@ -71,6 +73,10 @@ export function loadServerConfig(): ServerConfig {
   const rawId = process.env.GOOGLE_SHEETS_SPREADSHEET_ID?.trim() || '';
   const urlMatch = rawId.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
   const spreadsheetId = (urlMatch ? urlMatch[1] : rawId) || null;
+
+  const rawTesoreriaId = process.env.GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID?.trim() || rawId;
+  const tesoreriaUrlMatch = rawTesoreriaId.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const tesoreriaSpreadsheetId = (tesoreriaUrlMatch ? tesoreriaUrlMatch[1] : rawTesoreriaId) || null;
 
   const stripQuotes = (value: string) =>
     (value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))
@@ -132,6 +138,8 @@ export function loadServerConfig(): ServerConfig {
       communalManagementsSheetName: process.env.GOOGLE_SHEETS_COMMUNAL_MANAGEMENTS_SHEET_NAME?.trim() || 'Gestiones Vida Comunal',
       politicalManagementsSheetName: process.env.GOOGLE_SHEETS_POLITICAL_MANAGEMENTS_SHEET_NAME?.trim() || 'Gestiones Vida Política',
       managementPartsSheetName: process.env.GOOGLE_SHEETS_MANAGEMENT_PARTS_SHEET_NAME?.trim() || 'Partes de gestiones',
+      tesoreriaSpreadsheetId,
+      ingresosSheetName: process.env.GOOGLE_SHEETS_INGRESOS_SHEET_NAME?.trim() || 'Ingresos',
       serviceAccountEmail,
       privateKey: privateKey ? privateKey.replace(/\\n/g, '\n') : null,
     },

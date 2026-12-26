@@ -1,6 +1,6 @@
 ﻿import { BookOpen, BriefcaseBusiness, Camera, ChevronDown, ChevronRight, Database, FolderKanban, Landmark, LayoutDashboard, LogOut, Settings, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
 import { useAuth } from '../../context/AuthContext';
 import { usePublicData } from '../../context/PublicDataContext';
@@ -13,6 +13,7 @@ import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
 import { AdminAdministrationTab } from './AdminAdministrationTab';
 import { AdminTesoreriaTab } from './AdminTesoreriaTab';
 import { AdminTesoreriaSectionTab } from './AdminTesoreriaSectionTab';
+import { AdminTesoreriaIngresosTab } from './AdminTesoreriaIngresosTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
@@ -75,15 +76,44 @@ function findLabel(module: AdminModule): string {
   return 'Panel';
 }
 
+function resolveModuleFromPath(pathname: string): AdminModule {
+  const normalized = pathname.replace(/\/+$/, '');
+  if (normalized === '/dashboard/ingresos' || normalized === '/dashboard/tesoreria/ingresos') {
+    return 'tesoreria_ingresos';
+  }
+  return 'inicio';
+}
+
 export function DashboardPage() {
   const { session, loading: authLoading, logout, authFetch } = useAuth();
   const { refreshPublicData } = usePublicData();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
-  const [activeModule, setActiveModule] = useState<AdminModule>('inicio');
+  const [activeModule, setActiveModule] = useState<AdminModule>(() => resolveModuleFromPath(location.pathname));
+
+  useEffect(() => {
+    const fromPath = resolveModuleFromPath(location.pathname);
+    if (fromPath !== 'inicio') {
+      setActiveModule(fromPath);
+    } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
+      setActiveModule((prev) => (prev === 'tesoreria_ingresos' ? 'inicio' : prev));
+    }
+  }, [location.pathname]);
+
+  const selectModule = useCallback((next: AdminModule) => {
+    setActiveModule(next);
+    if (next === 'tesoreria_ingresos') {
+      if (location.pathname !== '/dashboard/ingresos') {
+        navigate('/dashboard/ingresos', { replace: true });
+      }
+    } else if (location.pathname !== '/dashboard') {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [location.pathname, navigate]);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ tesoreria: true, vida_camilo: true });
   const [records, setRecords] = useState<PoliticalRecord[]>([]);
   const [sheetsStatus, setSheetsStatus] = useState<SheetsStatusInfo | null>(null);
@@ -274,7 +304,7 @@ export function DashboardPage() {
                     <button
                       key={entry.id}
                       type="button"
-                      onClick={() => setActiveModule(entry.id)}
+                      onClick={() => selectModule(entry.id)}
                       aria-current={isActive ? 'page' : undefined}
                       aria-label={entry.label}
                       title={entry.label}
@@ -330,7 +360,7 @@ export function DashboardPage() {
                             <button
                               key={child.id}
                               type="button"
-                              onClick={() => setActiveModule(child.id)}
+                              onClick={() => selectModule(child.id)}
                               aria-current={isActive ? 'page' : undefined}
                               className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer text-left ${
                                 isActive
@@ -407,13 +437,7 @@ export function DashboardPage() {
                 )}
                 {activeModule === 'administracion' && <AdminAdministrationTab />}
 
-                {activeModule === 'tesoreria_ingresos' && (
-                  <AdminTesoreriaSectionTab
-                    title="Ingresos"
-                    description="Registro y seguimiento de ingresos de tesorería."
-                    items={['Entradas registradas y clasificadas.', 'Soporte y trazabilidad por movimiento.', 'Resumen por periodo y fuente.']}
-                  />
-                )}
+                {activeModule === 'tesoreria_ingresos' && <AdminTesoreriaIngresosTab />}
                 {activeModule === 'tesoreria_gastos' && (
                   <AdminTesoreriaSectionTab
                     title="Gastos"

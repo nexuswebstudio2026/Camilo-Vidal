@@ -144,6 +144,20 @@ export interface EmploymentRecord {
   sort_order: number;
 }
 
+export interface TreasuryIncomeRecord {
+  id: string;
+  fecha_ingreso: string;
+  descripcion: string;
+  equipo_categoria: string;
+  tipo_ingreso: string;
+  monto: string;
+  metodo_pago: string;
+  responsable: string;
+  soporte_url: string;
+  observaciones: string;
+  estado: string;
+}
+
 export interface SocialLinkItem {
   id: string;
   network: 'Facebook' | 'Instagram' | 'X' | 'TikTok' | 'Threads' | 'YouTube' | 'WhatsApp' | string;

@@ -762,6 +762,46 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+  adminRouter.get('/tesoreria/ingresos', async (_req, res) => {
+    try {
+      const records = await sheetsService.getTreasuryIngresos();
+      res.json({ records });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar los ingresos.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/ingresos', async (req, res) => {
+    const clean = (value: unknown, max = 500) => typeof value === 'string'
+      ? value.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max)
+      : '';
+    const body = (req.body || {}) as Record<string, unknown>;
+    const fecha = clean(body.fecha_ingreso, 40);
+    const descripcion = clean(body.descripcion, 1000);
+    const monto = clean(body.monto, 60);
+    if (!fecha) { res.status(400).json({ error: 'La fecha de ingreso es obligatoria.' }); return; }
+    if (!descripcion || descripcion.length < 3) { res.status(400).json({ error: 'La descripción es obligatoria.' }); return; }
+    if (!monto) { res.status(400).json({ error: 'El monto es obligatorio.' }); return; }
+
+    try {
+      const record = await sheetsService.createTreasuryIngreso({
+        fecha_ingreso: fecha,
+        descripcion,
+        equipo_categoria: clean(body.equipo_categoria, 160),
+        tipo_ingreso: clean(body.tipo_ingreso, 120),
+        monto,
+        metodo_pago: clean(body.metodo_pago, 120),
+        responsable: clean(body.responsable, 160),
+        soporte_url: clean(body.soporte_url, 500),
+        observaciones: clean(body.observaciones, 1500),
+        estado: clean(body.estado, 60) || 'Registrado',
+      });
+      res.status(201).json({ record });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo guardar el ingreso.' });
+    }
+  });
+
   // Automations routes
   adminRouter.get('/automations', (_req, res) => {
     res.json({

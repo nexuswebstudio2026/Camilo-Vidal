@@ -76,6 +76,10 @@
       "destination": "/_pages/noindex.html"
     },
     {
+      "source": "/ingresos",
+      "destination": "/_pages/noindex.html"
+    },
+    {
       "source": "/nexuswebstudio",
       "destination": "/_pages/default.html"
     }

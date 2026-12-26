@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../shared/types';
+import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryIncomeRecord } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
 import { resolveChristmasWindow } from '../../shared/christmas.js';
@@ -1591,6 +1591,140 @@ export class SheetsRepositoryService {
       // Non-fatal if upgrade write fails
     }
     return 'valid';
+  }
+
+  private getTesoreriaHeaders(): string[] {
+    return ['ID', 'Fecha de ingreso', 'Descripción', 'Equipo / categoría', 'Tipo de ingreso', 'Monto (COP)', 'Método de pago', 'Responsable', 'Soporte (URL)', 'Observaciones', 'Estado'];
+  }
+
+  private tesoreriaIncomeToRow(record: TreasuryIncomeRecord): string[] {
+    return [
+      record.id,
+      record.fecha_ingreso,
+      record.descripcion,
+      record.equipo_categoria,
+      record.tipo_ingreso,
+      record.monto,
+      record.metodo_pago,
+      record.responsable,
+      record.soporte_url,
+      record.observaciones,
+      record.estado,
+    ];
+  }
+
+  private normalizeHeader(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+  }
+
+  private async ensureIngresosSheet(token: string): Promise<string> {
+    const { tesoreriaSpreadsheetId, ingresosSheetName } = this.config.googleSheets;
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}`;
+    const metadataRes = await fetch(`${baseUrl}?fields=sheets.properties(sheetId,title)`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!metadataRes.ok) throw new Error(`No se pudieron consultar las hojas de tesorería (HTTP ${metadataRes.status}).`);
+    const metadata = (await metadataRes.json()) as { sheets?: Array<{ properties?: { sheetId?: number; title?: string } }> };
+    const existing = metadata.sheets?.find((sheet) => sheet.properties?.title === ingresosSheetName);
+    if (!existing) {
+      const createRes = await fetch(`${baseUrl}:batchUpdate`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requests: [{ addSheet: { properties: { title: ingresosSheetName, gridProperties: { frozenRowCount: 1 } } } }] }),
+      });
+      if (!createRes.ok) throw new Error(`No se pudo crear la hoja ${ingresosSheetName} (HTTP ${createRes.status}).`);
+    }
+    const headerRange = encodeURIComponent(`'${ingresosSheetName.replace(/'/g, "''")}'!A1:K1`);
+    const headerRes = await fetch(`${baseUrl}/values/${headerRange}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!headerRes.ok) throw new Error(`No se pudieron leer los encabezados de ${ingresosSheetName} (HTTP ${headerRes.status}).`);
+    const headerBody = (await headerRes.json()) as { values?: string[][] };
+    const current = (headerBody.values?.[0] || []).map((v) => String(v || '').trim());
+    if (current.length === 0) {
+      const initRes = await fetch(`${baseUrl}/values/${encodeURIComponent(`'${ingresosSheetName.replace(/'/g, "''")}'!A1`)}?valueInputOption=RAW`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values: [this.getTesoreriaHeaders()] }),
+      });
+      if (!initRes.ok) throw new Error(`No se pudieron crear los encabezados de ${ingresosSheetName} (HTTP ${initRes.status}).`);
+    }
+    return ingresosSheetName;
+  }
+
+  private async readIngresosRecords(): Promise<TreasuryIncomeRecord[]> {
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureIngresosSheet(token);
+    const range = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A1:K1000`);
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}/values/${range}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`No se pudieron leer los ingresos (HTTP ${response.status}).`);
+    const body = (await response.json()) as { values?: string[][] };
+    const rows = body.values || [];
+    const headers = (rows[0] || []).map((value) => this.normalizeHeader(String(value || '')));
+    const index = (...names: string[]) => {
+      for (const name of names) {
+        const i = headers.indexOf(this.normalizeHeader(name));
+        if (i >= 0) return i;
+      }
+      return -1;
+    };
+    const read = (row: string[], ...names: string[]) => {
+      const i = index(...names);
+      return i >= 0 ? String(row[i] ?? '').trim() : '';
+    };
+    return rows.slice(1).flatMap((row) => {
+      const id = read(row, 'id');
+      const fecha = read(row, 'fecha_ingreso', 'fecha de ingreso');
+      const descripcion = read(row, 'descripcion', 'descripción');
+      if (!id && !fecha && !descripcion) return [];
+      return [{
+        id: id || crypto.randomUUID(),
+        fecha_ingreso: fecha,
+        descripcion,
+        equipo_categoria: read(row, 'equipo_categoria', 'equipo / categoria', 'equipo / categoría', 'categoria'),
+        tipo_ingreso: read(row, 'tipo_ingreso', 'tipo de ingreso'),
+        monto: read(row, 'monto', 'monto_cop', 'monto (cop)'),
+        metodo_pago: read(row, 'metodo_pago', 'metodo de pago', 'método de pago'),
+        responsable: read(row, 'responsable'),
+        soporte_url: read(row, 'soporte_url', 'soporte (url)', 'soporte'),
+        observaciones: read(row, 'observaciones'),
+        estado: read(row, 'estado') || 'Registrado',
+      } satisfies TreasuryIncomeRecord];
+    });
+  }
+
+  async getTreasuryIngresos(): Promise<TreasuryIncomeRecord[]> {
+    return this.readIngresosRecords();
+  }
+
+  async createTreasuryIngreso(input: Omit<TreasuryIncomeRecord, 'id'>): Promise<TreasuryIncomeRecord> {
+    const records = await this.readIngresosRecords();
+    const nextNum = records.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+    const record: TreasuryIncomeRecord = { ...input, id: String(nextNum) };
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureIngresosSheet(token);
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId!)}`;
+    // Append row
+    const appendRange = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A:K`);
+    const appendRes = await fetch(`${baseUrl}/values/${appendRange}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: [this.tesoreriaIncomeToRow(record)] }),
+    });
+    if (!appendRes.ok) {
+      const detail = await appendRes.text().catch(() => '');
+      throw new Error(`No se pudo guardar el ingreso en Google Sheets (HTTP ${appendRes.status}). ${detail.slice(0, 180)}`);
+    }
+    return record;
   }
 
   getSheetsStatus(): SheetsStatusInfo {
