@@ -2443,7 +2443,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "41",
-    "nombre": "Ingresos operacionales",
+    "nombre": "Operacionales",
     "nivel": "grupo"
   },
   {
@@ -2488,7 +2488,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "42",
-    "nombre": "Ingresos no operacionales",
+    "nombre": "No operacionales",
     "nivel": "grupo"
   },
   {
@@ -2539,6 +2539,21 @@ export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "4295",
     "nombre": "Diversos",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "47",
+    "nombre": "Ajustes por inflaci?n",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "4705",
+    "nombre": "Correcci?n monetaria",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "4710",
+    "nombre": "Ajustes por inflaci?n",
     "nivel": "cuenta"
   },
   {
