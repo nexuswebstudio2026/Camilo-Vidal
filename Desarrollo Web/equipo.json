@@ -1,0 +1,93 @@
+{
+  "project": "Camilo Vidal",
+  "leader": {
+    "title": "Líder técnico - Desarrollo Web",
+    "threadId": "01a2a10a-76a3-7bd0-8c46-e50ae701090a",
+    "hostId": "local",
+    "profile": ".codex/agents/cv_desarrollo_lider.toml"
+  },
+  "juntaRepresentative": {
+    "title": "Líder de Desarrollo Web (representante de junta)",
+    "threadId": "01a2a15f-7ea4-7ef3-8055-ae47ca4985f8",
+    "hostId": "local",
+    "profile": ".codex/agents/cv_desarrollo_lider.toml"
+  },
+  "specialists": [
+    {
+      "title": "Líder técnico - Arquitectura",
+      "role": "arquitectura",
+      "profile": ".codex/agents/cv_arquitectura.toml",
+      "ficha": "Arquitectura.md",
+      "activation": "habitual"
+    },
+    {
+      "title": "Desarrollador - Frontend",
+      "role": "frontend",
+      "profile": ".codex/agents/cv_frontend.toml",
+      "ficha": "Frontend.md",
+      "activation": "habitual"
+    },
+    {
+      "title": "Desarrollador - Backend",
+      "role": "backend",
+      "profile": ".codex/agents/cv_backend.toml",
+      "ficha": "Backend.md",
+      "activation": "habitual"
+    },
+    {
+      "title": "Ingeniero QA - Pruebas",
+      "role": "pruebas",
+      "profile": ".codex/agents/cv_pruebas.toml",
+      "ficha": "Pruebas.md",
+      "activation": "habitual"
+    },
+    {
+      "title": "Diseñador - UX/UI",
+      "role": "ux_ui",
+      "profile": ".codex/agents/cv_ux.toml",
+      "ficha": "UX-UI.md",
+      "activation": "bajo_demanda"
+    },
+    {
+      "title": "Especialista - Datos",
+      "role": "datos",
+      "profile": ".codex/agents/cv_datos.toml",
+      "ficha": "Datos.md",
+      "activation": "bajo_demanda"
+    },
+    {
+      "title": "Especialista - Rendimiento",
+      "role": "rendimiento",
+      "profile": ".codex/agents/cv_rendimiento.toml",
+      "ficha": "Rendimiento.md",
+      "activation": "bajo_demanda"
+    },
+    {
+      "title": "Especialista - Documentación",
+      "role": "documentacion",
+      "profile": ".codex/agents/cv_documentacion.toml",
+      "ficha": "Documentación.md",
+      "activation": "bajo_demanda"
+    },
+    {
+      "title": "Observador visual - Sitio web",
+      "role": "observador_visual",
+      "profile": ".codex/agents/cv_observador_visual.toml",
+      "ficha": "Observador visual.md",
+      "activation": "bajo_demanda"
+    },
+    {
+      "title": "Especialista - Asistente de voz IA",
+      "role": "asistente_voz",
+      "profile": ".codex/agents/cv_asistente_voz.toml",
+      "ficha": "Asistente de voz IA.md",
+      "activation": "bajo_demanda"
+    }
+  ],
+  "verificationBaseline": {
+    "date": "2026-12-23",
+    "lint": "npm run lint — sin errores",
+    "test": "npm test — 15/15 pruebas superadas",
+    "build": "npm run build — compilación correcta"
+  }
+}

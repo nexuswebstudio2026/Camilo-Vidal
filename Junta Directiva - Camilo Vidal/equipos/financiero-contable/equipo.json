@@ -1,0 +1,73 @@
+{
+  "team": "Equipo Financiero, Contable y de Inversiones",
+  "leaderRole": "tesorero",
+  "leaderTitle": "Tesorera / Contadora Pública / Administradora Financiera / Economista / Gerente Contable y Financiera / Gerente de Inversión",
+  "members": [
+    {
+      "title": "Coordinador Contable",
+      "role": "coordinador_contable",
+      "responsibilities": [
+        "Registrar y clasificar operaciones contables (ingresos, gastos, activos, pasivos, patrimonio).",
+        "Mantener libro auxiliar y soportes por movimiento.",
+        "Preparar borradores de estados financieros y conciliaciones.",
+        "Detectar diferencias y reportarlas a la Tesorera."
+      ]
+    },
+    {
+      "title": "Analista de Tesorería y Flujo de Caja",
+      "role": "analista_tesoreria",
+      "responsibilities": [
+        "Proyectar flujo de caja semanal/mensual.",
+        "Controlar entradas, salidas y saldo disponible.",
+        "Preparar calendario de pagos/obligaciones y alertas de vencimiento.",
+        "Verificar disponibilidad antes de recomendar pagos (sin ejecutar pagos)."
+      ]
+    },
+    {
+      "title": "Analista de Presupuesto y Costos",
+      "role": "analista_presupuesto_costos",
+      "responsibilities": [
+        "Elaborar presupuestos por frente (comunal, web, campaña, inversión).",
+        "Comparar presupuesto vs. ejecución real y reportar desviaciones.",
+        "Estimar costos de iniciativas y escenarios (base/optimista/conservador).",
+        "Proponer ajustes de gasto y prioridades."
+      ]
+    },
+    {
+      "title": "Analista de Inversiones y Evaluación Económica",
+      "role": "analista_inversiones",
+      "responsibilities": [
+        "Evaluar oportunidades de inversión (costo, riesgo, horizonte, retorno/beneficio).",
+        "Construir análisis comparativo de alternativas y recomendaciones (aprobar/aplazar/rechazar).",
+        "Hacer seguimiento a inversiones aprobadas e indicadores de resultado.",
+        "Analizar contexto económico relevante para decisiones del proyecto."
+      ]
+    },
+    {
+      "title": "Analista Tributario y Cumplimiento",
+      "role": "analista_tributario",
+      "responsibilities": [
+        "Revisar obligaciones tributarias y calendarios (en coordinación con la Tesorera).",
+        "Verificar soportes para cumplimiento fiscal/contable.",
+        "Alertar riesgos de incumplimiento y documentos faltantes.",
+        "Coordinar con Jurídico cuando haya implicación normativa."
+      ]
+    },
+    {
+      "title": "Auxiliar Administrativo y Documental Financiero",
+      "role": "auxiliar_documental_financiero",
+      "responsibilities": [
+        "Organizar facturas, recibos, cotizaciones, contratos, extractos y comprobantes.",
+        "Controlar archivo digital/físico y trazabilidad de soportes.",
+        "Llevar checklist de documentos pendientes por proveedor/proyecto.",
+        "Preparar carpetas para revisión, auditoría o reportes."
+      ]
+    }
+  ],
+  "rules": [
+    "Todo el equipo reporta a la Tesorera.",
+    "No ejecutan pagos, transferencias, compromisos ni trámites externos sin autorización específica del usuario.",
+    "Separan datos confirmados de estimaciones.",
+    "Trabajan con datos y soportes autorizados."
+  ]
+}

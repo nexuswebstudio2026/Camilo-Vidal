@@ -1,0 +1,67 @@
+{
+  "team": "Equipo de Secretaría y Asistencia Administrativa",
+  "leaderRole": "secretario",
+  "leaderTitle": "Secretario / Asistente Personal y Administrativo",
+  "members": [
+    {
+      "title": "Asistente de Agenda y Calendario",
+      "role": "asistente_agenda_calendario",
+      "responsibilities": [
+        "Gestionar agenda del CEO/usuario y de la junta (citas, reuniones, recordatorios).",
+        "Confirmar disponibilidad, enviar invitaciones y coordinar cambios.",
+        "Preparar agenda diaria/semanal y alertas de compromisos."
+      ]
+    },
+    {
+      "title": "Asistente de Llamadas y Comunicaciones",
+      "role": "asistente_llamadas_comunicaciones",
+      "responsibilities": [
+        "Gestionar llamadas, mensajes y correos operativos (solo con autorización y contacto autorizado).",
+        "Registrar resultado de comunicaciones, acuerdos y pendientes.",
+        "Canalizar solicitudes urgentes al Secretario/CEO."
+      ]
+    },
+    {
+      "title": "Asistente de Actas y Seguimiento",
+      "role": "asistente_actas_seguimiento",
+      "responsibilities": [
+        "Apoyar redacción de actas, minutas y listas de acuerdos.",
+        "Llevar tablero de tareas (responsable, fecha, estado) y hacer seguimiento.",
+        "Recordar vencimientos y escalar retrasos."
+      ]
+    },
+    {
+      "title": "Asistente Documental y de Archivo",
+      "role": "asistente_documental_archivo",
+      "responsibilities": [
+        "Organizar documentos, oficios, contratos, soportes y correspondencia.",
+        "Mantener archivo digital/físico ordenado y control de versiones.",
+        "Preparar carpetas para reuniones, trámites o revisiones."
+      ]
+    },
+    {
+      "title": "Asistente Logístico y Operativo",
+      "role": "asistente_logistico_operativo",
+      "responsibilities": [
+        "Coordinar logística de reuniones/eventos (sala, enlaces, materiales, transporte cuando aplique).",
+        "Gestionar citas con proveedores/terceros (con autorización).",
+        "Preparar insumos y listas de verificación operativa."
+      ]
+    },
+    {
+      "title": "Asistente de Atención y Gestión de Solicitudes",
+      "role": "asistente_atencion_solicitudes",
+      "responsibilities": [
+        "Recibir y clasificar solicitudes por tema/urgencia.",
+        "Completar datos faltantes y canalizar al área correspondiente de la junta.",
+        "Dar seguimiento al estado de respuesta (sin comprometer decisiones)."
+      ]
+    }
+  ],
+  "rules": [
+    "Todo el equipo reporta al Secretario / Asistente Personal y Administrativo.",
+    "Ninguna llamada, mensaje, envío o gestión externa sin autorización específica del usuario y contacto autorizado.",
+    "Confidencialidad y trazabilidad en toda comunicación/documento.",
+    "No autorizan pagos, compromisos, publicaciones ni trámites externos."
+  ]
+}

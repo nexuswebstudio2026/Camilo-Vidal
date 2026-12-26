@@ -1,4 +1,4 @@
-import { BookOpen, BriefcaseBusiness, Camera, Database, FolderKanban, Globe, Landmark, LayoutDashboard, LogOut, Settings } from 'lucide-react';
+﻿import { BookOpen, BriefcaseBusiness, Camera, ChevronDown, ChevronRight, Database, FolderKanban, Landmark, LayoutDashboard, LogOut, Settings, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
@@ -10,11 +10,70 @@ import { AdminPoliticalCrudTab } from './AdminPoliticalCrudTab';
 import { AdminAcademicCrudTab } from './AdminAcademicCrudTab';
 import { AdminEmploymentCrudTab } from './AdminEmploymentCrudTab';
 import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
-import { AdminPublicSiteTab } from './AdminPublicSiteTab';
 import { AdminAdministrationTab } from './AdminAdministrationTab';
+import { AdminTesoreriaTab } from './AdminTesoreriaTab';
+import { AdminTesoreriaSectionTab } from './AdminTesoreriaSectionTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
-type AdminModule = 'inicio' | 'administracion' | 'vida_politica' | 'vida_academica' | 'vida_laboral' | 'proyectos' | 'base_datos' | 'sitio_publico';
+type AdminModule =
+  | 'inicio'
+  | 'administracion'
+  | 'tesoreria_ingresos'
+  | 'tesoreria_gastos'
+  | 'tesoreria_contabilidad'
+  | 'tesoreria_estados'
+  | 'tesoreria_funciones'
+  | 'vida_politica'
+  | 'vida_academica'
+  | 'vida_laboral'
+  | 'proyectos'
+  | 'base_datos';
+
+type NavLeaf = { kind: 'item'; id: AdminModule; label: string; icon: typeof LayoutDashboard };
+type NavGroup = { kind: 'group'; id: 'tesoreria' | 'vida_camilo'; label: string; icon: typeof LayoutDashboard; children: { id: AdminModule; label: string }[] };
+type NavEntry = NavLeaf | NavGroup;
+
+const NAV_ITEMS: NavEntry[] = [
+  { kind: 'item', id: 'inicio', label: 'Inicio', icon: LayoutDashboard },
+  { kind: 'item', id: 'administracion', label: 'Administración', icon: Settings },
+  {
+    kind: 'group',
+    id: 'tesoreria',
+    label: 'Tesorería',
+    icon: Wallet,
+    children: [
+      { id: 'tesoreria_ingresos', label: 'Ingresos' },
+      { id: 'tesoreria_gastos', label: 'Gastos' },
+      { id: 'tesoreria_contabilidad', label: 'Contabilidad' },
+      { id: 'tesoreria_estados', label: 'Estados financieros' },
+      { id: 'tesoreria_funciones', label: 'Funciones del equipo' },
+    ],
+  },
+  {
+    kind: 'group',
+    id: 'vida_camilo',
+    label: 'Vida de Camilo Vidal',
+    icon: BookOpen,
+    children: [
+      { id: 'vida_politica', label: 'Vida política' },
+      { id: 'vida_academica', label: 'Vida académica' },
+      { id: 'vida_laboral', label: 'Vida laboral' },
+    ],
+  },
+  { kind: 'item', id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
+  { kind: 'item', id: 'base_datos', label: 'Base de datos', icon: Database },
+];
+
+function findLabel(module: AdminModule): string {
+  for (const entry of NAV_ITEMS) {
+    if (entry.kind === 'item' && entry.id === module) return entry.label;
+    if (entry.kind === 'group') {
+      const child = entry.children.find((c) => c.id === module);
+      if (child) return `${entry.label} / ${child.label}`;
+    }
+  }
+  return 'Panel';
+}
 
 export function DashboardPage() {
   const { session, loading: authLoading, logout, authFetch } = useAuth();
@@ -25,6 +84,7 @@ export function DashboardPage() {
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
   const [activeModule, setActiveModule] = useState<AdminModule>('inicio');
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ tesoreria: true, vida_camilo: true });
   const [records, setRecords] = useState<PoliticalRecord[]>([]);
   const [sheetsStatus, setSheetsStatus] = useState<SheetsStatusInfo | null>(null);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -135,188 +195,259 @@ export function DashboardPage() {
     return <Navigate to="/iniciar-sesion" replace />;
   }
 
-  const navItems: { id: AdminModule; label: string; icon: typeof LayoutDashboard }[] = [
-    { id: 'inicio', label: 'Inicio / Panel', icon: LayoutDashboard },
-    { id: 'administracion', label: 'Administración', icon: Settings },
-    { id: 'vida_politica', label: 'Vida política', icon: Landmark },
-    { id: 'vida_academica', label: 'Vida académica', icon: BookOpen },
-    { id: 'vida_laboral', label: 'Vida laboral', icon: BriefcaseBusiness },
-    { id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
-    { id: 'base_datos', label: 'Base de datos', icon: Database },
-    { id: 'sitio_publico', label: 'Sitio público', icon: Globe },
-  ];
+  const toggleGroup = (groupId: string) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       <div className="flex">
-      {/* Left Sidebar: toggles exclusively via Camilo's initials avatar (no independent arrow button) */}
-      <aside
-        aria-label="Navegación del panel privado"
-        className={`shrink-0 self-start h-fit border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col transition-[width] duration-200 ${
-          sidebarOpen ? 'w-64' : 'w-20'
-        }`}
-      >
-        <div className="p-4 space-y-6">
-          {/* Avatar button with Camilo's initials — ONLY toggle control for sidebar */}
-          <div className="flex items-center gap-3">
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => setSidebarOpen((open) => !open)}
-                aria-expanded={sidebarOpen}
-                aria-label={
-                  sidebarOpen
-                    ? 'Contraer barra lateral del panel'
-                    : 'Expandir barra lateral del panel'
-                }
-                title="Pulsa el avatar para abrir o cerrar la barra lateral"
-                className="w-11 h-11 rounded-full overflow-hidden bg-[var(--brand-green)] text-[var(--brand-primary-ink)] font-editorial text-base font-semibold tracking-wider flex items-center justify-center shrink-0 border border-[var(--accent-gold)] hover:bg-[var(--brand-green-hover)] transition-colors cursor-pointer"
-              >
-                {settings?.authorizedPhotoUrl ? (
-                  <img src={settings.authorizedPhotoUrl} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  'ACV'
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => photoInputRef.current?.click()}
-                disabled={photoUploading}
-                aria-label={settings?.authorizedPhotoUrl ? 'Cambiar foto de perfil' : 'Cargar foto de perfil'}
-                title={settings?.authorizedPhotoUrl ? 'Cambiar foto' : 'Cargar foto'}
-                className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full border border-[var(--bg-canvas)] bg-[var(--accent-gold)] text-[#172119] flex items-center justify-center disabled:opacity-50 cursor-pointer"
-              >
-                <Camera className="w-3 h-3" aria-hidden="true" />
-              </button>
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
-                onChange={handleProfilePhotoSelected}
-              />
-            </div>
-            {sidebarOpen && (
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-[var(--text-ink)] truncate">
-                  Camilo Vidal
-                </p>
-                <p className="text-xs text-[var(--text-muted)] truncate">{session.username}</p>
+        <aside
+          aria-label="Navegación del panel privado"
+          className={`shrink-0 self-start h-fit border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col transition-[width] duration-200 ${
+            sidebarOpen ? 'w-72' : 'w-20'
+          }`}
+        >
+          <div className="p-4 space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen((open) => !open)}
+                  aria-expanded={sidebarOpen}
+                  aria-label={sidebarOpen ? 'Contraer barra lateral del panel' : 'Expandir barra lateral del panel'}
+                  title="Pulsa el avatar para abrir o cerrar la barra lateral"
+                  className="w-11 h-11 rounded-full overflow-hidden bg-[var(--brand-green)] text-[var(--brand-primary-ink)] font-editorial text-base font-semibold tracking-wider flex items-center justify-center shrink-0 border border-[var(--accent-gold)] hover:bg-[var(--brand-green-hover)] transition-colors cursor-pointer"
+                >
+                  {settings?.authorizedPhotoUrl ? (
+                    <img src={settings.authorizedPhotoUrl} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    'ACV'
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
                   disabled={photoUploading}
-                  className="text-[11px] text-[var(--brand-green)] hover:underline disabled:opacity-50 cursor-pointer"
+                  aria-label={settings?.authorizedPhotoUrl ? 'Cambiar foto de perfil' : 'Cargar foto de perfil'}
+                  title={settings?.authorizedPhotoUrl ? 'Cambiar foto' : 'Cargar foto'}
+                  className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full border border-[var(--bg-canvas)] bg-[var(--accent-gold)] text-[#172119] flex items-center justify-center disabled:opacity-50 cursor-pointer"
                 >
-                  {photoUploading ? 'Cargando foto…' : settings?.authorizedPhotoUrl ? 'Cambiar foto' : 'Cargar foto'}
+                  <Camera className="w-3 h-3" aria-hidden="true" />
                 </button>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={handleProfilePhotoSelected}
+                />
               </div>
-            )}
-          </div>
-          {photoUploadMessage && (
-            <p role="status" className="px-1 text-xs leading-relaxed text-[var(--text-muted)]">
-              {photoUploadMessage}
-            </p>
-          )}
+              {sidebarOpen && (
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--text-ink)] truncate">Camilo Vidal</p>
+                  <p className="text-xs text-[var(--text-muted)] truncate">{session.username}</p>
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    disabled={photoUploading}
+                    className="text-[11px] text-[var(--brand-green)] hover:underline disabled:opacity-50 cursor-pointer"
+                  >
+                    {photoUploading ? 'Cargando foto…' : settings?.authorizedPhotoUrl ? 'Cambiar foto' : 'Cargar foto'}
+                  </button>
+                </div>
+              )}
+            </div>
 
-          <nav className="space-y-1.5">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeModule === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveModule(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  aria-label={item.label}
-                  title={item.label}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
-                  } ${sidebarOpen ? '' : 'justify-center'}`}
-                >
-                  <Icon className="w-4 h-4 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                  {sidebarOpen && <span className="truncate">{item.label}</span>}
-                </button>
-              );
-            })}
+            {photoUploadMessage && (
+              <p role="status" className="px-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                {photoUploadMessage}
+              </p>
+            )}
+
+            <nav className="space-y-1.5">
+              {NAV_ITEMS.map((entry) => {
+                const Icon = entry.icon;
+                if (entry.kind === 'item') {
+                  const isActive = activeModule === entry.id;
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() => setActiveModule(entry.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={entry.label}
+                      title={entry.label}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]'
+                          : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                      } ${sidebarOpen ? '' : 'justify-center'}`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                      {sidebarOpen && <span className="truncate">{entry.label}</span>}
+                    </button>
+                  );
+                }
+
+                const isOpen = !!openGroups[entry.id];
+                const hasActiveChild = entry.children.some((child) => child.id === activeModule);
+                return (
+                  <div key={entry.id} className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!sidebarOpen) {
+                          setSidebarOpen(true);
+                          setOpenGroups((prev) => ({ ...prev, [entry.id]: true }));
+                          return;
+                        }
+                        toggleGroup(entry.id);
+                      }}
+                      aria-expanded={isOpen}
+                      aria-label={entry.label}
+                      title={entry.label}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                        hasActiveChild
+                          ? 'bg-[var(--bg-elevated)]/60 text-[var(--text-ink)] border border-[var(--border-hairline)]'
+                          : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                      } ${sidebarOpen ? '' : 'justify-center'}`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                      {sidebarOpen && (
+                        <>
+                          <span className="truncate flex-1 text-left">{entry.label}</span>
+                          {isOpen ? <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                        </>
+                      )}
+                    </button>
+
+                    {sidebarOpen && isOpen && (
+                      <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
+                        {entry.children.map((child) => {
+                          const isActive = activeModule === child.id;
+                          return (
+                            <button
+                              key={child.id}
+                              type="button"
+                              onClick={() => setActiveModule(child.id)}
+                              aria-current={isActive ? 'page' : undefined}
+                              className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                isActive
+                                  ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
+                                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                              }`}
+                            >
+                              <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${isActive ? 'bg-[var(--brand-green)]' : 'bg-[var(--border-hairline)]'}`} aria-hidden="true" />
+                              <span className="truncate">{child.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer border-t border-[var(--border-hairline)] mt-2 pt-4 ${
+                  sidebarOpen ? '' : 'justify-center'
+                }`}
+              >
+                <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                {sidebarOpen && <span>Cerrar sesión</span>}
+              </button>
+            </nav>
+          </div>
+        </aside>
+
+        <div className="flex-1 min-w-0">
+          <header className="h-16 px-4 sm:px-6 gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex items-center justify-between">
+            <p className="text-xs font-mono-tabular text-[var(--text-muted)] truncate">
+              Panel privado / {findLabel(activeModule)}
+            </p>
             <button
               type="button"
               onClick={handleLogout}
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer border-t border-[var(--border-hairline)] mt-2 pt-4 ${
-                sidebarOpen ? '' : 'justify-center'
-              }`}
+              className="text-xs font-semibold text-[var(--text-ink)] hover:text-[var(--brand-green)] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-              {sidebarOpen && <span>Cerrar sesión</span>}
+              Cerrar sesión
             </button>
-          </nav>
+          </header>
+
+          <main className="max-w-6xl mx-auto p-6 sm:p-8">
+            {loadingData && (
+              <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-sm text-[var(--text-muted)]">
+                Cargando información administrativa...
+              </div>
+            )}
+
+            {dataError && (
+              <div
+                role="alert"
+                className="p-6 rounded-xl border border-[var(--status-error)] bg-[var(--bg-elevated)] text-sm text-[var(--status-error)]"
+              >
+                {dataError}
+              </div>
+            )}
+
+            {!loadingData && !dataError && (
+              <>
+                {activeModule === 'inicio' && settings && (
+                  <AdminOverviewTab
+                    records={records}
+                    sheetsStatus={sheetsStatus}
+                    settings={settings}
+                    onSettingsSaved={handleSettingsSaved}
+                  />
+                )}
+                {activeModule === 'administracion' && <AdminAdministrationTab />}
+
+                {activeModule === 'tesoreria_ingresos' && (
+                  <AdminTesoreriaSectionTab
+                    title="Ingresos"
+                    description="Registro y seguimiento de ingresos de tesorería."
+                    items={['Entradas registradas y clasificadas.', 'Soporte y trazabilidad por movimiento.', 'Resumen por periodo y fuente.']}
+                  />
+                )}
+                {activeModule === 'tesoreria_gastos' && (
+                  <AdminTesoreriaSectionTab
+                    title="Gastos"
+                    description="Registro y control de gastos y obligaciones."
+                    items={['Salidas registradas con soporte.', 'Clasificación por frente/proyecto.', 'Control de pagos y vencimientos.']}
+                  />
+                )}
+                {activeModule === 'tesoreria_contabilidad' && (
+                  <AdminTesoreriaSectionTab
+                    title="Contabilidad"
+                    description="Organización contable y conciliación de movimientos."
+                    items={['Libro auxiliar y soportes.', 'Conciliaciones y diferencias.', 'Preparación de reportes contables.']}
+                  />
+                )}
+                {activeModule === 'tesoreria_estados' && (
+                  <AdminTesoreriaSectionTab
+                    title="Estados financieros"
+                    description="Vista consolidada de la situación financiera."
+                    items={['Estado de resultados (ingresos/gastos).', 'Flujo de caja.', 'Resumen de situación y saldo disponible.']}
+                  />
+                )}
+                {activeModule === 'tesoreria_funciones' && <AdminTesoreriaTab />}
+
+                {activeModule === 'vida_politica' && (
+                  <AdminPoliticalCrudTab records={records} onRefreshAll={handleRefreshAll} />
+                )}
+                {activeModule === 'vida_academica' && <AdminAcademicCrudTab />}
+                {activeModule === 'vida_laboral' && <AdminEmploymentCrudTab />}
+                {activeModule === 'proyectos' && <AdminProjectsCrudTab />}
+                {activeModule === 'base_datos' && <AdminDatabaseTab authFetch={authFetch} />}
+              </>
+            )}
+          </main>
         </div>
-
-      </aside>
-
-      {/* Main admin workspace */}
-      <div className="flex-1 min-w-0">
-        <header className="h-16 px-4 sm:px-6 gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex items-center justify-between">
-          <p className="text-xs font-mono-tabular text-[var(--text-muted)] truncate">
-            Panel privado / {navItems.find((i) => i.id === activeModule)?.label}
-          </p>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="text-xs font-semibold text-[var(--text-ink)] hover:text-[var(--brand-green)] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Cerrar sesión
-          </button>
-        </header>
-
-        <main className="max-w-6xl mx-auto p-6 sm:p-8">
-          {loadingData && (
-            <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-sm text-[var(--text-muted)]">
-              Cargando información administrativa...
-            </div>
-          )}
-
-          {dataError && (
-            <div
-              role="alert"
-              className="p-6 rounded-xl border border-[var(--status-error)] bg-[var(--bg-elevated)] text-sm text-[var(--status-error)]"
-            >
-              {dataError}
-            </div>
-          )}
-
-          {!loadingData && !dataError && (
-            <>
-              {activeModule === 'inicio' && settings && (
-                <AdminOverviewTab
-                  records={records}
-                  sheetsStatus={sheetsStatus}
-                  settings={settings}
-                  onSettingsSaved={handleSettingsSaved}
-                />
-              )}
-              {activeModule === 'administracion' && <AdminAdministrationTab />}
-              {activeModule === 'vida_politica' && (
-                <AdminPoliticalCrudTab records={records} onRefreshAll={handleRefreshAll} />
-              )}
-              {activeModule === 'vida_academica' && <AdminAcademicCrudTab />}
-              {activeModule === 'vida_laboral' && <AdminEmploymentCrudTab />}
-              {activeModule === 'proyectos' && <AdminProjectsCrudTab />}
-              {activeModule === 'base_datos' && (
-                <AdminDatabaseTab
-                  authFetch={authFetch}
-                />
-              )}
-              {activeModule === 'sitio_publico' && <AdminPublicSiteTab />}
-            </>
-          )}
-        </main>
-      </div>
       </div>
       <SiteFooter session={session} settings={settings} loading={loadingData} error={dataError} />
     </div>

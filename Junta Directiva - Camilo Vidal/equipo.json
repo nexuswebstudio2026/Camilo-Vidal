@@ -2,7 +2,7 @@
   "project": "Camilo Vidal",
   "members": [
     {
-      "title": "CEO - Dirección ejecutiva",
+      "title": "CEO / Administrador de Empresas / Economista / Contador Público",
       "role": "ceo",
       "threadId": "01a2a14a-98ef-7960-a8be-94fff0b3d453",
       "hostId": "local",
@@ -10,15 +10,7 @@
       "profile": ".codex/agents/cv_jd_ceo.toml"
     },
     {
-      "title": "Presidente - Junta Directiva",
-      "role": "presidente",
-      "threadId": "01a2a14a-8e0f-7823-a374-47ca763c5dea",
-      "hostId": "local",
-      "voting": true,
-      "profile": ".codex/agents/cv_jd_presidente.toml"
-    },
-    {
-      "title": "Tesorero - Finanzas",
+      "title": "Tesorera / Contadora Pública / Administradora Financiera / Economista / Gerente Contable y Financiera / Gerente de Inversión",
       "role": "tesorero",
       "threadId": "01a2a14a-9f98-7d70-beaf-0d0f7118ef23",
       "hostId": "local",
@@ -26,7 +18,7 @@
       "profile": ".codex/agents/cv_jd_tesorero.toml"
     },
     {
-      "title": "Secretario - Actas",
+      "title": "Secretario / Asistente Personal y Administrativo",
       "role": "secretario",
       "threadId": "01a2a14a-a6cc-7c80-b022-d6648008a78a",
       "hostId": "local",
@@ -34,17 +26,7 @@
       "profile": ".codex/agents/cv_jd_secretario.toml"
     },
     {
-      "title": "Equipo Contable y Financiero",
-      "role": "contabilidad_finanzas",
-      "voting": true,
-      "profile": ".codex/agents/cv_fin_contadora.toml",
-      "representative": "Contadora - Líder financiera",
-      "threadId": "01a2a15f-8b5c-7c43-8911-ea40afea5066",
-      "hostId": "local",
-      "leaderThreadId": "01a2a131-27d9-7cc2-8abb-ffc9758b8530"
-    },
-    {
-      "title": "Gerente de Campaña",
+      "title": "Gerente de Campaña Politica / Abogado y Administrador Público",
       "role": "gerencia_campana",
       "voting": true,
       "profile": ".codex/agents/cv_camp_gerencia.toml",
@@ -53,16 +35,7 @@
       "leaderThreadId": "01a2a139-b38c-76d1-92de-8b055fc08a4e"
     },
     {
-      "title": "Líder de Inversión",
-      "role": "inversion",
-      "voting": true,
-      "profile": ".codex/agents/cv_inv_lider.toml",
-      "threadId": "01a2a15f-b134-79b2-9f8f-ef08cc3da137",
-      "hostId": "local",
-      "leaderThreadId": "01a2a15f-0c5b-7ae3-8802-d76f4e0027da"
-    },
-    {
-      "title": "Líder Comunal",
+      "title": "Gerente Comunal / Abogado experto en Acción Comunal y ESAL",
       "role": "comunal",
       "voting": true,
       "profile": ".codex/agents/cv_comunal_lider.toml",
@@ -71,7 +44,7 @@
       "leaderThreadId": "01a2a15f-11c5-7471-a23c-9ee9ccec2e24"
     },
     {
-      "title": "Líder Jurídico",
+      "title": "Gerente Jurídico / Abogado (todas las áreas del derecho)",
       "role": "juridico",
       "voting": true,
       "profile": ".codex/agents/cv_jur_lider.toml",
@@ -80,7 +53,7 @@
       "leaderThreadId": "01a2a135-8891-7791-b890-11c13b525426"
     },
     {
-      "title": "Líder de Desarrollo Web",
+      "title": "Gerente de Desarrollo Web / Ingeniero de Sistemas y Software Full Stack",
       "role": "desarrollo_web",
       "voting": true,
       "profile": ".codex/agents/cv_desarrollo_lider.toml",
@@ -89,7 +62,7 @@
       "leaderThreadId": "01a2a10a-76a3-7bd0-8c46-e50ae701090a"
     },
     {
-      "title": "Líder de Comunicaciones",
+      "title": "Gerente de Comunicaciones / Comunicador Social y Periodista",
       "role": "comunicaciones",
       "voting": true,
       "profile": ".codex/agents/cv_com_coordinacion.toml",
@@ -98,36 +71,28 @@
       "leaderThreadId": "01a2a11b-3d3e-78b1-80fc-9b7cd3a2ce39"
     },
     {
-      "title": "Líder de Tradiciones y Lecturas",
-      "role": "tradiciones",
+      "title": "Gerente Esoterico / Astrólogo, Tarotista y Médium",
+      "role": "esoterico",
       "voting": true,
       "profile": ".codex/agents/cv_trad_coordinacion.toml",
       "threadId": "01a2a15f-a9f2-7470-aa13-78286c25a980",
       "hostId": "local",
       "leaderThreadId": "01a2a141-a1a6-7b72-a12b-4ee2b4111db1"
-    },
-    {
-      "title": "Asistente Personal",
-      "role": "asistente_personal",
-      "voting": true,
-      "threadId": "01a2a103-ea46-7372-91ac-8ff9618ec692",
-      "hostId": "local",
-      "profile": ".codex/agents/cv_jd_asistente_personal.toml"
     }
   ],
   "financeContact": {
-    "title": "Contadora - Líder financiera",
-    "threadId": "01a2a131-27d9-7cc2-8abb-ffc9758b8530",
+    "title": "Tesorera / Contadora Pública / Administradora Financiera / Economista / Gerente Contable y Financiera / Gerente de Inversión",
+    "threadId": "01a2a14a-9f98-7d70-beaf-0d0f7118ef23",
     "hostId": "local"
   },
   "approval": {
-    "votesRequired": 7,
-    "possibleVotes": 13
+    "votesRequired": 5,
+    "possibleVotes": 9
   },
   "userRepresentation": {
     "principal": "Usuario",
-    "representativeRole": "asistente_personal",
-    "votes": 1,
-    "scope": "Voz y voto delegado por el usuario. El usuario conserva la autoridad final."
+    "representativeRole": null,
+    "votes": 0,
+    "scope": "El usuario conserva la autoridad final. No hay cargo de asistente personal; las decisiones se toman en la Junta Directiva y toda acción externa requiere autorización específica del usuario."
   }
 }

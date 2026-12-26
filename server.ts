@@ -734,6 +734,34 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+  // Tesorería (equipo financiero-contable) routes
+  adminRouter.get('/tesoreria/members', (_req, res) => {
+    try {
+      const equipoPath = path.join(process.cwd(), 'Junta Directiva - Camilo Vidal', 'equipos', 'financiero-contable', 'equipo.json');
+      const raw = fs.existsSync(equipoPath) ? JSON.parse(fs.readFileSync(equipoPath, 'utf8')) as Record<string, unknown> : null;
+      if (!raw) {
+        res.status(404).json({ error: 'No se encontró la configuración del equipo de tesorería.' });
+        return;
+      }
+      const members = Array.isArray(raw.members)
+        ? (raw.members as Array<Record<string, unknown>>).map((member) => ({
+            role: String(member.role || ''),
+            title: String(member.title || ''),
+            responsibilities: Array.isArray(member.responsibilities) ? member.responsibilities.map((item) => String(item)) : [],
+          }))
+        : [];
+      res.json({
+        team: String(raw.team || 'Tesorería'),
+        leaderRole: String(raw.leaderRole || ''),
+        leaderTitle: String(raw.leaderTitle || ''),
+        rules: Array.isArray(raw.rules) ? (raw.rules as unknown[]).map((item) => String(item)) : [],
+        members,
+      });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar el equipo de tesorería.' });
+    }
+  });
+
   // Automations routes
   adminRouter.get('/automations', (_req, res) => {
     res.json({

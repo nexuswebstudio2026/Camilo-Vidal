@@ -1,0 +1,86 @@
+{
+  "team": "Equipo de Desarrollo Web",
+  "leaderRole": "desarrollo_web",
+  "leaderTitle": "Gerente de Desarrollo Web / Ingeniero de Sistemas y Software Full Stack",
+  "members": [
+    {
+      "title": "Desarrollador Frontend (React/TypeScript/Tailwind)",
+      "role": "dev_frontend",
+      "responsibilities": [
+        "Implementar y mantener páginas públicas y panel admin en React + TypeScript.",
+        "Asegurar diseño adaptable (responsive), accesibilidad y consistencia visual.",
+        "Integrar componentes/UI con contratos compartidos y estados de carga/error."
+      ]
+    },
+    {
+      "title": "Desarrollador Backend (Express/TypeScript/API)",
+      "role": "dev_backend",
+      "responsibilities": [
+        "Diseñar y mantener endpoints Express/TypeScript y lógica de negocio.",
+        "Gestionar validaciones, autenticación/autorización y manejo de errores.",
+        "Mantener integración con Google Sheets/servicios externos según configuración."
+      ]
+    },
+    {
+      "title": "Arquitecto de Software y Contratos Compartidos",
+      "role": "arquitecto_software",
+      "responsibilities": [
+        "Definir arquitectura, estructura de carpetas y estándares técnicos.",
+        "Mantener contratos compartidos en `shared/` (tipos, esquemas, mapeos).",
+        "Revisar cambios cross frontend-backend y evitar rupturas de contrato."
+      ]
+    },
+    {
+      "title": "Especialista en Datos e Integraciones",
+      "role": "especialista_datos_integraciones",
+      "responsibilities": [
+        "Mantener modelos, mapeos y sincronización de datos (Google Sheets/BD/fuentes).",
+        "Validar consistencia de registros, campos obligatorios y transformaciones.",
+        "Documentar flujos de datos y dependencias de integración."
+      ]
+    },
+    {
+      "title": "Especialista QA y Pruebas",
+      "role": "especialista_qa",
+      "responsibilities": [
+        "Diseñar y ejecutar pruebas funcionales, de regresión y de formularios.",
+        "Verificar navegación, permisos de admin, flujos críticos y compatibilidad.",
+        "Reportar bugs con pasos de reproducción, evidencia y severidad."
+      ]
+    },
+    {
+      "title": "Especialista UX/UI y Accesibilidad",
+      "role": "especialista_ux_ui_accesibilidad",
+      "responsibilities": [
+        "Definir flujos de usuario, jerarquía visual y microcopys para sitio/panel.",
+        "Revisar accesibilidad (teclado, etiquetas, contraste, ARIA) y usabilidad móvil.",
+        "Proponer mejoras de experiencia basadas en hallazgos y objetivos."
+      ]
+    },
+    {
+      "title": "Especialista en Rendimiento, SEO Técnico y Observabilidad",
+      "role": "especialista_rendimiento_seo",
+      "responsibilities": [
+        "Medir rendimiento de carga/renderizado y tiempos de API.",
+        "Optimizar bundles, consultas, caché y recursos estáticos.",
+        "Revisar SEO técnico, métricas web y monitoreo/errores en producción."
+      ]
+    },
+    {
+      "title": "Especialista DevOps, Seguridad y Despliegue",
+      "role": "especialista_devops_seguridad",
+      "responsibilities": [
+        "Mantener scripts de build/lint/test, entornos y variables de configuración.",
+        "Revisar seguridad básica (secretos, permisos, dependencias, cabeceras).",
+        "Preparar despliegues y respaldos; ejecutar publicación solo con autorización del usuario."
+      ]
+    }
+  ],
+  "rules": [
+    "Todo el equipo reporta al Gerente de Desarrollo Web.",
+    "No publicar, desplegar ni realizar cambios externos sin autorización específica del usuario.",
+    "No exponer secretos (.env, claves, tokens) en commits/documentación pública.",
+    "Acordar primero contratos en `shared/` para cambios frontend-backend.",
+    "Validar con `npm run lint`, `npm test` y `npm run build` según alcance."
+  ]
+}
