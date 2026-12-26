@@ -88,6 +88,14 @@
       "destination": "/_pages/noindex.html"
     },
     {
+      "source": "/tesoreria/cuentas-por-cobrar",
+      "destination": "/_pages/noindex.html"
+    },
+    {
+      "source": "/tesoreria/cuentas-por-pagar",
+      "destination": "/_pages/noindex.html"
+    },
+    {
       "source": "/nexuswebstudio",
       "destination": "/_pages/default.html"
     }

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryExpenseRecord, TreasuryIncomeRecord } from '../../shared/types';
+import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryAccountRecord, TreasuryExpenseRecord, TreasuryIncomeRecord } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
 import { resolveChristmasWindow } from '../../shared/christmas.js';
@@ -1849,6 +1849,166 @@ export class SheetsRepositoryService {
       throw new Error(`No se pudo guardar el gasto en Google Sheets (HTTP ${appendRes.status}). ${detail.slice(0, 180)}`);
     }
     return record;
+  }
+
+  private getTreasuryAccountHeaders(kind: 'cobrar' | 'pagar'): string[] {
+    return [
+      'ID',
+      'Fecha de emisión',
+      'Fecha de vencimiento',
+      kind === 'cobrar' ? 'Deudor / cliente' : 'Acreedor / proveedor',
+      'Concepto / descripción',
+      'Equipo / categoría',
+      'Monto (COP)',
+      'Saldo pendiente (COP)',
+      'Responsable',
+      'Soporte (URL)',
+      'Observaciones',
+      'Estado',
+    ];
+  }
+
+  private treasuryAccountToRow(record: TreasuryAccountRecord): string[] {
+    return [
+      record.id,
+      record.fecha_emision,
+      record.fecha_vencimiento,
+      record.tercero,
+      record.descripcion,
+      record.equipo_categoria,
+      record.monto,
+      record.saldo_pendiente,
+      record.responsable,
+      record.soporte_url,
+      record.observaciones,
+      record.estado,
+    ];
+  }
+
+  private getTreasuryAccountSheetName(kind: 'cobrar' | 'pagar'): string {
+    return kind === 'cobrar'
+      ? this.config.googleSheets.cuentasPorCobrarSheetName
+      : this.config.googleSheets.cuentasPorPagarSheetName;
+  }
+
+  private async ensureTreasuryAccountSheet(token: string, kind: 'cobrar' | 'pagar'): Promise<string> {
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    const sheetName = this.getTreasuryAccountSheetName(kind);
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}`;
+    const metadataRes = await fetch(`${baseUrl}?fields=sheets.properties(sheetId,title)`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!metadataRes.ok) throw new Error(`No se pudieron consultar las hojas de tesorería (HTTP ${metadataRes.status}).`);
+    const metadata = (await metadataRes.json()) as { sheets?: Array<{ properties?: { sheetId?: number; title?: string } }> };
+    const existing = metadata.sheets?.find((sheet) => sheet.properties?.title === sheetName);
+    if (!existing) {
+      const createRes = await fetch(`${baseUrl}:batchUpdate`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requests: [{ addSheet: { properties: { title: sheetName, gridProperties: { frozenRowCount: 1 } } } }] }),
+      });
+      if (!createRes.ok) throw new Error(`No se pudo crear la hoja ${sheetName} (HTTP ${createRes.status}).`);
+    }
+    const escaped = sheetName.replace(/'/g, "''");
+    const headerRange = encodeURIComponent(`'${escaped}'!A1:L1`);
+    const headerRes = await fetch(`${baseUrl}/values/${headerRange}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!headerRes.ok) throw new Error(`No se pudieron leer los encabezados de ${sheetName} (HTTP ${headerRes.status}).`);
+    const headerBody = (await headerRes.json()) as { values?: string[][] };
+    const current = (headerBody.values?.[0] || []).map((v) => String(v || '').trim());
+    if (current.length === 0) {
+      const initRes = await fetch(`${baseUrl}/values/${encodeURIComponent(`'${escaped}'!A1`)}?valueInputOption=RAW`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values: [this.getTreasuryAccountHeaders(kind)] }),
+      });
+      if (!initRes.ok) throw new Error(`No se pudieron crear los encabezados de ${sheetName} (HTTP ${initRes.status}).`);
+    }
+    return sheetName;
+  }
+
+  private async readTreasuryAccountRecords(kind: 'cobrar' | 'pagar'): Promise<TreasuryAccountRecord[]> {
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureTreasuryAccountSheet(token, kind);
+    const range = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A1:L1000`);
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}/values/${range}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`No se pudieron leer los registros de ${sheetName} (HTTP ${response.status}).`);
+    const body = (await response.json()) as { values?: string[][] };
+    const rows = body.values || [];
+    const headers = (rows[0] || []).map((value) => this.normalizeHeader(String(value || '')));
+    const index = (...names: string[]) => {
+      for (const name of names) {
+        const i = headers.indexOf(this.normalizeHeader(name));
+        if (i >= 0) return i;
+      }
+      return -1;
+    };
+    const read = (row: string[], ...names: string[]) => {
+      const i = index(...names);
+      return i >= 0 ? String(row[i] ?? '').trim() : '';
+    };
+    return rows.slice(1).flatMap((row) => {
+      const id = read(row, 'id');
+      const fechaEmision = read(row, 'fecha_emision', 'fecha de emisión', 'fecha de emision', 'fecha');
+      const tercero = read(row, 'deudor_cliente', 'deudor / cliente', 'acreedor_proveedor', 'acreedor / proveedor', 'tercero', 'cliente', 'proveedor');
+      const descripcion = read(row, 'concepto_descripcion', 'concepto / descripción', 'concepto / descripcion', 'descripcion', 'descripción', 'concepto');
+      if (!id && !fechaEmision && !tercero && !descripcion) return [];
+      return [{
+        id: id || crypto.randomUUID(),
+        fecha_emision: fechaEmision,
+        fecha_vencimiento: read(row, 'fecha_vencimiento', 'fecha de vencimiento', 'vencimiento'),
+        tercero,
+        descripcion,
+        equipo_categoria: read(row, 'equipo_categoria', 'equipo / categoria', 'equipo / categoría', 'categoria'),
+        monto: read(row, 'monto', 'monto_cop', 'monto (cop)'),
+        saldo_pendiente: read(row, 'saldo_pendiente', 'saldo pendiente (cop)', 'saldo pendiente', 'saldo'),
+        responsable: read(row, 'responsable'),
+        soporte_url: read(row, 'soporte_url', 'soporte (url)', 'soporte'),
+        observaciones: read(row, 'observaciones'),
+        estado: read(row, 'estado') || 'Pendiente',
+      } satisfies TreasuryAccountRecord];
+    });
+  }
+
+  private async createTreasuryAccountRecord(kind: 'cobrar' | 'pagar', input: Omit<TreasuryAccountRecord, 'id'>): Promise<TreasuryAccountRecord> {
+    const records = await this.readTreasuryAccountRecords(kind);
+    const nextNum = records.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+    const record: TreasuryAccountRecord = { ...input, id: String(nextNum) };
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureTreasuryAccountSheet(token, kind);
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId!)}`;
+    const appendRange = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A:L`);
+    const appendRes = await fetch(`${baseUrl}/values/${appendRange}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: [this.treasuryAccountToRow(record)] }),
+    });
+    if (!appendRes.ok) {
+      const detail = await appendRes.text().catch(() => '');
+      throw new Error(`No se pudo guardar en ${sheetName} (HTTP ${appendRes.status}). ${detail.slice(0, 180)}`);
+    }
+    return record;
+  }
+
+  async getTreasuryCuentasPorCobrar(): Promise<TreasuryAccountRecord[]> {
+    return this.readTreasuryAccountRecords('cobrar');
+  }
+
+  async createTreasuryCuentaPorCobrar(input: Omit<TreasuryAccountRecord, 'id'>): Promise<TreasuryAccountRecord> {
+    return this.createTreasuryAccountRecord('cobrar', input);
+  }
+
+  async getTreasuryCuentasPorPagar(): Promise<TreasuryAccountRecord[]> {
+    return this.readTreasuryAccountRecords('pagar');
+  }
+
+  async createTreasuryCuentaPorPagar(input: Omit<TreasuryAccountRecord, 'id'>): Promise<TreasuryAccountRecord> {
+    return this.createTreasuryAccountRecord('pagar', input);
   }
 
   getSheetsStatus(): SheetsStatusInfo {

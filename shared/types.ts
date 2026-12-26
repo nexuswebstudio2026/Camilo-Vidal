@@ -172,6 +172,21 @@ export interface TreasuryExpenseRecord {
   estado: string;
 }
 
+export interface TreasuryAccountRecord {
+  id: string;
+  fecha_emision: string;
+  fecha_vencimiento: string;
+  tercero: string;
+  descripcion: string;
+  equipo_categoria: string;
+  monto: string;
+  saldo_pendiente: string;
+  responsable: string;
+  soporte_url: string;
+  observaciones: string;
+  estado: string;
+}
+
 export interface SocialLinkItem {
   id: string;
   network: 'Facebook' | 'Instagram' | 'X' | 'TikTok' | 'Threads' | 'YouTube' | 'WhatsApp' | string;

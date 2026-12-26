@@ -842,6 +842,68 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+  const registerTreasuryAccountRoutes = (
+    routePath: string,
+    kind: 'cobrar' | 'pagar',
+  ) => {
+    const labelPlural = kind === 'cobrar' ? 'las cuentas por cobrar' : 'las cuentas por pagar';
+    const labelSingular = kind === 'cobrar' ? 'la cuenta por cobrar' : 'la cuenta por pagar';
+    const thirdPartyLabel = kind === 'cobrar' ? 'El deudor o cliente' : 'El acreedor o proveedor';
+
+    adminRouter.get(routePath, async (_req, res) => {
+      try {
+        const records = kind === 'cobrar'
+          ? await sheetsService.getTreasuryCuentasPorCobrar()
+          : await sheetsService.getTreasuryCuentasPorPagar();
+        res.json({ records });
+      } catch (error) {
+        res.status(500).json({ error: error instanceof Error ? error.message : `No se pudieron cargar ${labelPlural}.` });
+      }
+    });
+
+    adminRouter.post(routePath, async (req, res) => {
+      const clean = (value: unknown, max = 500) => typeof value === 'string'
+        ? value.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max)
+        : '';
+      const body = (req.body || {}) as Record<string, unknown>;
+      const fechaEmision = clean(body.fecha_emision, 40);
+      const tercero = clean(body.tercero, 200);
+      const descripcion = clean(body.descripcion, 1000);
+      const monto = clean(body.monto, 60);
+      if (!fechaEmision) { res.status(400).json({ error: 'La fecha de emisión es obligatoria.' }); return; }
+      if (!tercero) { res.status(400).json({ error: `${thirdPartyLabel} es obligatorio.` }); return; }
+      if (!descripcion || descripcion.length < 3) { res.status(400).json({ error: 'El concepto o descripción es obligatorio.' }); return; }
+      if (!monto) { res.status(400).json({ error: 'El monto es obligatorio.' }); return; }
+
+      const saldoPendiente = clean(body.saldo_pendiente, 60) || monto;
+      const payload = {
+        fecha_emision: fechaEmision,
+        fecha_vencimiento: clean(body.fecha_vencimiento, 40),
+        tercero,
+        descripcion,
+        equipo_categoria: clean(body.equipo_categoria, 160),
+        monto,
+        saldo_pendiente: saldoPendiente,
+        responsable: clean(body.responsable, 160),
+        soporte_url: clean(body.soporte_url, 500),
+        observaciones: clean(body.observaciones, 1500),
+        estado: clean(body.estado, 60) || 'Pendiente',
+      };
+
+      try {
+        const record = kind === 'cobrar'
+          ? await sheetsService.createTreasuryCuentaPorCobrar(payload)
+          : await sheetsService.createTreasuryCuentaPorPagar(payload);
+        res.status(201).json({ record });
+      } catch (error) {
+        res.status(500).json({ error: error instanceof Error ? error.message : `No se pudo guardar ${labelSingular}.` });
+      }
+    });
+  };
+
+  registerTreasuryAccountRoutes('/tesoreria/cuentas-por-cobrar', 'cobrar');
+  registerTreasuryAccountRoutes('/tesoreria/cuentas-por-pagar', 'pagar');
+
   // Automations routes
   adminRouter.get('/automations', (_req, res) => {
     res.json({

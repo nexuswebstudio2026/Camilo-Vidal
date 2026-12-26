@@ -189,6 +189,8 @@ function AppRoutes() {
       <Route path="/ingresos" element={<Navigate to="/dashboard/ingresos" replace />} />
       <Route path="/tesoreria/gastos" element={<Navigate to="/dashboard/tesoreria/gastos" replace />} />
       <Route path="/gastos" element={<Navigate to="/dashboard/tesoreria/gastos" replace />} />
+      <Route path="/tesoreria/cuentas-por-cobrar" element={<Navigate to="/dashboard/tesoreria/cuentas-por-cobrar" replace />} />
+      <Route path="/tesoreria/cuentas-por-pagar" element={<Navigate to="/dashboard/tesoreria/cuentas-por-pagar" replace />} />
       <Route
         path="*"
         element={

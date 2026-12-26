@@ -32,6 +32,8 @@ export interface ServerConfig {
     tesoreriaSpreadsheetId: string | null;
     ingresosSheetName: string;
     gastosSheetName: string;
+    cuentasPorCobrarSheetName: string;
+    cuentasPorPagarSheetName: string;
     serviceAccountEmail: string | null;
     privateKey: string | null;
   };
@@ -142,6 +144,8 @@ export function loadServerConfig(): ServerConfig {
       tesoreriaSpreadsheetId,
       ingresosSheetName: process.env.GOOGLE_SHEETS_INGRESOS_SHEET_NAME?.trim() || 'Ingresos',
       gastosSheetName: process.env.GOOGLE_SHEETS_GASTOS_SHEET_NAME?.trim() || 'Gastos',
+      cuentasPorCobrarSheetName: process.env.GOOGLE_SHEETS_CXC_SHEET_NAME?.trim() || 'Cuentas por Cobrar',
+      cuentasPorPagarSheetName: process.env.GOOGLE_SHEETS_CXP_SHEET_NAME?.trim() || 'Cuentas por Pagar',
       serviceAccountEmail,
       privateKey: privateKey ? privateKey.replace(/\\n/g, '\n') : null,
     },

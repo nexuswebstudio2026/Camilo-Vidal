@@ -15,6 +15,7 @@ import { AdminTesoreriaTab } from './AdminTesoreriaTab';
 import { AdminTesoreriaSectionTab } from './AdminTesoreriaSectionTab';
 import { AdminTesoreriaIngresosTab } from './AdminTesoreriaIngresosTab';
 import { AdminTesoreriaGastosTab } from './AdminTesoreriaGastosTab';
+import { AdminTesoreriaCuentasTab } from './AdminTesoreriaCuentasTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
@@ -22,6 +23,8 @@ type AdminModule =
   | 'administracion'
   | 'tesoreria_ingresos'
   | 'tesoreria_gastos'
+  | 'tesoreria_cxc'
+  | 'tesoreria_cxp'
   | 'tesoreria_contabilidad'
   | 'tesoreria_estados'
   | 'tesoreria_funciones'
@@ -46,6 +49,8 @@ const NAV_ITEMS: NavEntry[] = [
     children: [
       { id: 'tesoreria_ingresos', label: 'Ingresos' },
       { id: 'tesoreria_gastos', label: 'Gastos' },
+      { id: 'tesoreria_cxc', label: 'Cuentas por Cobrar' },
+      { id: 'tesoreria_cxp', label: 'Cuentas por Pagar' },
       { id: 'tesoreria_contabilidad', label: 'Contabilidad' },
       { id: 'tesoreria_estados', label: 'Estados financieros' },
       { id: 'tesoreria_funciones', label: 'Funciones del equipo' },
@@ -85,6 +90,12 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   if (normalized === '/dashboard/gastos' || normalized === '/dashboard/tesoreria/gastos') {
     return 'tesoreria_gastos';
   }
+  if (normalized === '/dashboard/cuentas-por-cobrar' || normalized === '/dashboard/tesoreria/cuentas-por-cobrar') {
+    return 'tesoreria_cxc';
+  }
+  if (normalized === '/dashboard/cuentas-por-pagar' || normalized === '/dashboard/tesoreria/cuentas-por-pagar') {
+    return 'tesoreria_cxp';
+  }
   return 'inicio';
 }
 
@@ -104,7 +115,11 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      setActiveModule((prev) => (prev === 'tesoreria_ingresos' || prev === 'tesoreria_gastos' ? 'inicio' : prev));
+      setActiveModule((prev) =>
+        prev === 'tesoreria_ingresos' || prev === 'tesoreria_gastos' || prev === 'tesoreria_cxc' || prev === 'tesoreria_cxp'
+          ? 'inicio'
+          : prev
+      );
     }
   }, [location.pathname]);
 
@@ -117,6 +132,14 @@ export function DashboardPage() {
     } else if (next === 'tesoreria_gastos') {
       if (location.pathname !== '/dashboard/tesoreria/gastos') {
         navigate('/dashboard/tesoreria/gastos', { replace: true });
+      }
+    } else if (next === 'tesoreria_cxc') {
+      if (location.pathname !== '/dashboard/tesoreria/cuentas-por-cobrar') {
+        navigate('/dashboard/tesoreria/cuentas-por-cobrar', { replace: true });
+      }
+    } else if (next === 'tesoreria_cxp') {
+      if (location.pathname !== '/dashboard/tesoreria/cuentas-por-pagar') {
+        navigate('/dashboard/tesoreria/cuentas-por-pagar', { replace: true });
       }
     } else if (location.pathname !== '/dashboard') {
       navigate('/dashboard', { replace: true });
@@ -447,6 +470,8 @@ export function DashboardPage() {
 
                 {activeModule === 'tesoreria_ingresos' && <AdminTesoreriaIngresosTab />}
                 {activeModule === 'tesoreria_gastos' && <AdminTesoreriaGastosTab />}
+                {activeModule === 'tesoreria_cxc' && <AdminTesoreriaCuentasTab kind="cobrar" />}
+                {activeModule === 'tesoreria_cxp' && <AdminTesoreriaCuentasTab kind="pagar" />}
                 {activeModule === 'tesoreria_contabilidad' && (
                   <AdminTesoreriaSectionTab
                     title="Contabilidad"
