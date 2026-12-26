@@ -17,6 +17,7 @@ import { AdminTesoreriaIngresosTab } from './AdminTesoreriaIngresosTab';
 import { AdminTesoreriaGastosTab } from './AdminTesoreriaGastosTab';
 import { AdminTesoreriaCuentasTab } from './AdminTesoreriaCuentasTab';
 import { AdminTesoreriaContabilidadTab } from './AdminTesoreriaContabilidadTab';
+import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
@@ -27,6 +28,7 @@ type AdminModule =
   | 'tesoreria_cxc'
   | 'tesoreria_cxp'
   | 'tesoreria_contabilidad'
+  | 'tesoreria_libro_diario'
   | 'tesoreria_estados'
   | 'tesoreria_funciones'
   | 'vida_politica'
@@ -53,6 +55,7 @@ const NAV_ITEMS: NavEntry[] = [
       { id: 'tesoreria_cxc', label: 'Cuentas por Cobrar' },
       { id: 'tesoreria_cxp', label: 'Cuentas por Pagar' },
       { id: 'tesoreria_contabilidad', label: 'Contabilidad' },
+      { id: 'tesoreria_libro_diario', label: 'Libro diario' },
       { id: 'tesoreria_estados', label: 'Estados financieros' },
       { id: 'tesoreria_funciones', label: 'Funciones del equipo' },
     ],
@@ -100,6 +103,12 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   if (normalized === '/dashboard/tesoreria/contabilidad') {
     return 'tesoreria_contabilidad';
   }
+  if (
+    normalized === '/dashboard/tesoreria/contabilidad/libro-diario' ||
+    normalized === '/dashboard/tesoreria/libro-diario'
+  ) {
+    return 'tesoreria_libro_diario';
+  }
   if (normalized === '/dashboard/tesoreria/estados-financieros') {
     return 'tesoreria_estados';
   }
@@ -131,6 +140,7 @@ export function DashboardPage() {
         'tesoreria_cxc',
         'tesoreria_cxp',
         'tesoreria_contabilidad',
+        'tesoreria_libro_diario',
         'tesoreria_estados',
         'tesoreria_funciones',
       ];
@@ -159,6 +169,10 @@ export function DashboardPage() {
     } else if (next === 'tesoreria_contabilidad') {
       if (location.pathname !== '/dashboard/tesoreria/contabilidad') {
         navigate('/dashboard/tesoreria/contabilidad', { replace: true });
+      }
+    } else if (next === 'tesoreria_libro_diario') {
+      if (location.pathname !== '/dashboard/tesoreria/contabilidad/libro-diario') {
+        navigate('/dashboard/tesoreria/contabilidad/libro-diario', { replace: true });
       }
     } else if (next === 'tesoreria_estados') {
       if (location.pathname !== '/dashboard/tesoreria/estados-financieros') {
@@ -500,6 +514,7 @@ export function DashboardPage() {
                 {activeModule === 'tesoreria_cxc' && <AdminTesoreriaCuentasTab kind="cobrar" />}
                 {activeModule === 'tesoreria_cxp' && <AdminTesoreriaCuentasTab kind="pagar" />}
                 {activeModule === 'tesoreria_contabilidad' && <AdminTesoreriaContabilidadTab />}
+                {activeModule === 'tesoreria_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
                 {activeModule === 'tesoreria_estados' && (
                   <AdminTesoreriaSectionTab
                     title="Estados financieros"

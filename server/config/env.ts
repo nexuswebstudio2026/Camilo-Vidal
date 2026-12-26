@@ -34,6 +34,7 @@ export interface ServerConfig {
     gastosSheetName: string;
     cuentasPorCobrarSheetName: string;
     cuentasPorPagarSheetName: string;
+    libroDiarioSheetName: string;
     serviceAccountEmail: string | null;
     privateKey: string | null;
   };
@@ -146,6 +147,7 @@ export function loadServerConfig(): ServerConfig {
       gastosSheetName: process.env.GOOGLE_SHEETS_GASTOS_SHEET_NAME?.trim() || 'Gastos',
       cuentasPorCobrarSheetName: process.env.GOOGLE_SHEETS_CXC_SHEET_NAME?.trim() || 'Cuentas por Cobrar',
       cuentasPorPagarSheetName: process.env.GOOGLE_SHEETS_CXP_SHEET_NAME?.trim() || 'Cuentas por Pagar',
+      libroDiarioSheetName: process.env.GOOGLE_SHEETS_LIBRO_DIARIO_SHEET_NAME?.trim() || 'Libro Diario',
       serviceAccountEmail,
       privateKey: privateKey ? privateKey.replace(/\\n/g, '\n') : null,
     },

@@ -192,6 +192,8 @@ function AppRoutes() {
       <Route path="/tesoreria/cuentas-por-cobrar" element={<Navigate to="/dashboard/tesoreria/cuentas-por-cobrar" replace />} />
       <Route path="/tesoreria/cuentas-por-pagar" element={<Navigate to="/dashboard/tesoreria/cuentas-por-pagar" replace />} />
       <Route path="/tesoreria/contabilidad" element={<Navigate to="/dashboard/tesoreria/contabilidad" replace />} />
+      <Route path="/tesoreria/contabilidad/libro-diario" element={<Navigate to="/dashboard/tesoreria/contabilidad/libro-diario" replace />} />
+      <Route path="/tesoreria/libro-diario" element={<Navigate to="/dashboard/tesoreria/contabilidad/libro-diario" replace />} />
       <Route path="/tesoreria/estados-financieros" element={<Navigate to="/dashboard/tesoreria/estados-financieros" replace />} />
       <Route path="/tesoreria/funciones" element={<Navigate to="/dashboard/tesoreria/funciones" replace />} />
       <Route

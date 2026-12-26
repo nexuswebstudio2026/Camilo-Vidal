@@ -842,6 +842,53 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+  adminRouter.get('/tesoreria/libro-diario', async (_req, res) => {
+    try {
+      const records = await sheetsService.getTreasuryLibroDiario();
+      res.json({ records });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar el libro diario.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/libro-diario', async (req, res) => {
+    const clean = (value: unknown, max = 500) => typeof value === 'string'
+      ? value.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max)
+      : '';
+    const body = (req.body || {}) as Record<string, unknown>;
+    const fecha = clean(body.fecha, 40);
+    const descripcion = clean(body.descripcion, 1000);
+    const codigoPuc = clean(body.codigo_puc, 40);
+    const cuenta = clean(body.cuenta_contable, 200);
+    const debito = clean(body.debito, 60);
+    const credito = clean(body.credito, 60);
+
+    if (!fecha) { res.status(400).json({ error: 'La fecha es obligatoria.' }); return; }
+    if (!descripcion || descripcion.length < 3) { res.status(400).json({ error: 'La descripción es obligatoria.' }); return; }
+    if (!codigoPuc && !cuenta) { res.status(400).json({ error: 'Debes indicar el código PUC o la cuenta contable.' }); return; }
+    if (!debito && !credito) { res.status(400).json({ error: 'Debes indicar un valor en débito o crédito.' }); return; }
+
+    try {
+      const record = await sheetsService.createTreasuryLibroDiario({
+        fecha,
+        comprobante: clean(body.comprobante, 120),
+        descripcion,
+        codigo_puc: codigoPuc,
+        cuenta_contable: cuenta,
+        detalle: clean(body.detalle, 500),
+        debito,
+        credito,
+        tercero: clean(body.tercero, 160),
+        soporte_url: clean(body.soporte_url, 500),
+        observaciones: clean(body.observaciones, 1500),
+        estado: clean(body.estado, 60) || 'Registrado',
+      });
+      res.status(201).json({ record });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo guardar el movimiento en el libro diario.' });
+    }
+  });
+
   const registerTreasuryAccountRoutes = (
     routePath: string,
     kind: 'cobrar' | 'pagar',

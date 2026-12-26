@@ -187,6 +187,22 @@ export interface TreasuryAccountRecord {
   estado: string;
 }
 
+export interface TreasuryLedgerRecord {
+  id: string;
+  fecha: string;
+  comprobante: string;
+  descripcion: string;
+  codigo_puc: string;
+  cuenta_contable: string;
+  detalle: string;
+  debito: string;
+  credito: string;
+  tercero: string;
+  soporte_url: string;
+  observaciones: string;
+  estado: string;
+}
+
 export interface SocialLinkItem {
   id: string;
   network: 'Facebook' | 'Instagram' | 'X' | 'TikTok' | 'Threads' | 'YouTube' | 'WhatsApp' | string;

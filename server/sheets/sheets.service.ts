@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryAccountRecord, TreasuryExpenseRecord, TreasuryIncomeRecord } from '../../shared/types';
+import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryAccountRecord, TreasuryExpenseRecord, TreasuryIncomeRecord, TreasuryLedgerRecord } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
 import { resolveChristmasWindow } from '../../shared/christmas.js';
@@ -1723,6 +1723,134 @@ export class SheetsRepositoryService {
     if (!appendRes.ok) {
       const detail = await appendRes.text().catch(() => '');
       throw new Error(`No se pudo guardar el ingreso en Google Sheets (HTTP ${appendRes.status}). ${detail.slice(0, 180)}`);
+    }
+    return record;
+  }
+
+  private getLibroDiarioHeaders(): string[] {
+    return ['ID', 'Fecha', 'Comprobante', 'Descripción', 'Código PUC', 'Cuenta contable', 'Detalle', 'Débito (COP)', 'Crédito (COP)', 'Tercero', 'Soporte (URL)', 'Observaciones', 'Estado'];
+  }
+
+  private libroDiarioToRow(record: TreasuryLedgerRecord): string[] {
+    return [
+      record.id,
+      record.fecha,
+      record.comprobante,
+      record.descripcion,
+      record.codigo_puc,
+      record.cuenta_contable,
+      record.detalle,
+      record.debito,
+      record.credito,
+      record.tercero,
+      record.soporte_url,
+      record.observaciones,
+      record.estado,
+    ];
+  }
+
+  private async ensureLibroDiarioSheet(token: string): Promise<string> {
+    const { tesoreriaSpreadsheetId, libroDiarioSheetName } = this.config.googleSheets;
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}`;
+    const metadataRes = await fetch(`${baseUrl}?fields=sheets.properties(sheetId,title)`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!metadataRes.ok) throw new Error(`No se pudieron consultar las hojas de tesorería (HTTP ${metadataRes.status}).`);
+    const metadata = (await metadataRes.json()) as { sheets?: Array<{ properties?: { sheetId?: number; title?: string } }> };
+    const existing = metadata.sheets?.find((sheet) => sheet.properties?.title === libroDiarioSheetName);
+    if (!existing) {
+      const createRes = await fetch(`${baseUrl}:batchUpdate`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requests: [{ addSheet: { properties: { title: libroDiarioSheetName, gridProperties: { frozenRowCount: 1 } } } }] }),
+      });
+      if (!createRes.ok) throw new Error(`No se pudo crear la hoja ${libroDiarioSheetName} (HTTP ${createRes.status}).`);
+    }
+    const headerRange = encodeURIComponent(`'${libroDiarioSheetName.replace(/'/g, "''")}'!A1:M1`);
+    const headerRes = await fetch(`${baseUrl}/values/${headerRange}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!headerRes.ok) throw new Error(`No se pudieron leer los encabezados de ${libroDiarioSheetName} (HTTP ${headerRes.status}).`);
+    const headerBody = (await headerRes.json()) as { values?: string[][] };
+    const current = (headerBody.values?.[0] || []).map((v) => String(v || '').trim());
+    if (current.length === 0) {
+      const initRes = await fetch(`${baseUrl}/values/${encodeURIComponent(`'${libroDiarioSheetName.replace(/'/g, "''")}'!A1`)}?valueInputOption=RAW`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values: [this.getLibroDiarioHeaders()] }),
+      });
+      if (!initRes.ok) throw new Error(`No se pudieron crear los encabezados de ${libroDiarioSheetName} (HTTP ${initRes.status}).`);
+    }
+    return libroDiarioSheetName;
+  }
+
+  private async readLibroDiarioRecords(): Promise<TreasuryLedgerRecord[]> {
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureLibroDiarioSheet(token);
+    const range = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A1:M2000`);
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}/values/${range}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`No se pudo leer el libro diario (HTTP ${response.status}).`);
+    const body = (await response.json()) as { values?: string[][] };
+    const rows = body.values || [];
+    const headers = (rows[0] || []).map((value) => this.normalizeHeader(String(value || '')));
+    const index = (...names: string[]) => {
+      for (const name of names) {
+        const i = headers.indexOf(this.normalizeHeader(name));
+        if (i >= 0) return i;
+      }
+      return -1;
+    };
+    const read = (row: string[], ...names: string[]) => {
+      const i = index(...names);
+      return i >= 0 ? String(row[i] ?? '').trim() : '';
+    };
+    return rows.slice(1).flatMap((row) => {
+      const id = read(row, 'id');
+      const fecha = read(row, 'fecha');
+      const descripcion = read(row, 'descripcion', 'descripción', 'concepto');
+      if (!id && !fecha && !descripcion) return [];
+      return [{
+        id: id || crypto.randomUUID(),
+        fecha,
+        comprobante: read(row, 'comprobante', 'nro_comprobante', 'numero_comprobante'),
+        descripcion,
+        codigo_puc: read(row, 'codigo_puc', 'codigo puc', 'código puc', 'puc'),
+        cuenta_contable: read(row, 'cuenta_contable', 'cuenta contable', 'cuenta'),
+        detalle: read(row, 'detalle'),
+        debito: read(row, 'debito', 'débito', 'debito_cop', 'débito (cop)'),
+        credito: read(row, 'credito', 'crédito', 'credito_cop', 'crédito (cop)'),
+        tercero: read(row, 'tercero', 'responsable'),
+        soporte_url: read(row, 'soporte_url', 'soporte (url)', 'soporte'),
+        observaciones: read(row, 'observaciones'),
+        estado: read(row, 'estado') || 'Registrado',
+      } satisfies TreasuryLedgerRecord];
+    });
+  }
+
+  async getTreasuryLibroDiario(): Promise<TreasuryLedgerRecord[]> {
+    return this.readLibroDiarioRecords();
+  }
+
+  async createTreasuryLibroDiario(input: Omit<TreasuryLedgerRecord, 'id'>): Promise<TreasuryLedgerRecord> {
+    const records = await this.readLibroDiarioRecords();
+    const nextNum = records.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+    const record: TreasuryLedgerRecord = { ...input, id: String(nextNum) };
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureLibroDiarioSheet(token);
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId!)}`;
+    const appendRange = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A:M`);
+    const appendRes = await fetch(`${baseUrl}/values/${appendRange}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: [this.libroDiarioToRow(record)] }),
+    });
+    if (!appendRes.ok) {
+      const detail = await appendRes.text().catch(() => '');
+      throw new Error(`No se pudo guardar en Libro Diario (HTTP ${appendRes.status}). ${detail.slice(0, 180)}`);
     }
     return record;
   }
