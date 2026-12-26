@@ -3078,18 +3078,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "94",
-    "nombre": "Responsabilidades contingentes por contra (db)",
+    "nombre": "Responsabilidades contingentes por contra (DB)",
     "nivel": "grupo"
   },
   {
     "codigo": "95",
-    "nombre": "Acreedoras fiscales por contra (db)",
+    "nombre": "Acreedoras fiscales por contra (DB)",
     "nivel": "grupo"
   },
   {
     "codigo": "96",
-    "nombre": "Acreedoras de control por contra (db)",
+    "nombre": "Acreedoras de control por contra (DB)",
     "nivel": "grupo"
   }
 ];
-
