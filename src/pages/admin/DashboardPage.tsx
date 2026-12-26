@@ -19,6 +19,7 @@ import { AdminTesoreriaCuentasTab } from './AdminTesoreriaCuentasTab';
 import { AdminTesoreriaContabilidadTab } from './AdminTesoreriaContabilidadTab';
 import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
 import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContablesTab';
+import { AdminTesoreriaPucEstudioTab } from './AdminTesoreriaPucEstudioTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
@@ -31,6 +32,7 @@ type AdminModule =
   | 'tesoreria_contabilidad'
   | 'tesoreria_libro_diario'
   | 'tesoreria_cuentas_contables'
+  | 'tesoreria_estudio_puc'
   | 'tesoreria_estados'
   | 'tesoreria_funciones'
   | 'vida_politica'
@@ -59,6 +61,7 @@ const NAV_ITEMS: NavEntry[] = [
       { id: 'tesoreria_contabilidad', label: 'Contabilidad' },
       { id: 'tesoreria_libro_diario', label: 'Libro diario' },
       { id: 'tesoreria_cuentas_contables', label: 'Cuentas contables' },
+      { id: 'tesoreria_estudio_puc', label: 'Estudio PUC' },
       { id: 'tesoreria_estados', label: 'Estados financieros' },
       { id: 'tesoreria_funciones', label: 'Funciones del equipo' },
     ],
@@ -118,6 +121,9 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   ) {
     return 'tesoreria_cuentas_contables';
   }
+  if (normalized === '/dashboard/tesoreria/estudio-puc') {
+    return 'tesoreria_estudio_puc';
+  }
   if (normalized === '/dashboard/tesoreria/estados-financieros') {
     return 'tesoreria_estados';
   }
@@ -157,6 +163,7 @@ export function DashboardPage() {
         'tesoreria_contabilidad',
         'tesoreria_libro_diario',
         'tesoreria_cuentas_contables',
+        'tesoreria_estudio_puc',
         'tesoreria_estados',
         'tesoreria_funciones',
       ];
@@ -193,6 +200,10 @@ export function DashboardPage() {
     } else if (next === 'tesoreria_cuentas_contables') {
       if (location.pathname !== '/dashboard/tesoreria/cuentas-contables') {
         navigate('/dashboard/tesoreria/cuentas-contables', { replace: true });
+      }
+    } else if (next === 'tesoreria_estudio_puc') {
+      if (location.pathname !== '/dashboard/tesoreria/estudio-puc') {
+        navigate('/dashboard/tesoreria/estudio-puc', { replace: true });
       }
     } else if (next === 'tesoreria_estados') {
       if (location.pathname !== '/dashboard/tesoreria/estados-financieros') {
@@ -550,6 +561,7 @@ export function DashboardPage() {
                 {activeModule === 'tesoreria_contabilidad' && <AdminTesoreriaContabilidadTab />}
                 {activeModule === 'tesoreria_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
                 {activeModule === 'tesoreria_cuentas_contables' && <AdminTesoreriaCuentasContablesTab />}
+                {activeModule === 'tesoreria_estudio_puc' && <AdminTesoreriaPucEstudioTab />}
                 {activeModule === 'tesoreria_estados' && (
                   <AdminTesoreriaSectionTab
                     title="Estados financieros"
