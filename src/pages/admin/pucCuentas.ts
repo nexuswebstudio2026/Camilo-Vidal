@@ -4,7 +4,7 @@ export interface PucAccount {
   nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta';
 }
 
-// Fuente base: PUC Decreto 2650/1993 (cat?logo extra?do de PUC.pdf) + cuentas comunes complementarias.
+// Fuente base: PUC Decreto 2650/1993 (catálogo extraído de PUC.pdf) + cuentas comunes complementarias.
 export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "1",
@@ -1558,7 +1558,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1528",
-    "nombre": "Equipo de computaci?n y comunicaci?n",
+    "nombre": "Equipo de computación y comunicación",
     "nivel": "cuenta"
   },
   {
@@ -1573,7 +1573,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1532",
-    "nombre": "Equipo m?dico-cient?fico",
+    "nombre": "Equipo médico-científico",
     "nivel": "cuenta"
   },
   {
@@ -1598,17 +1598,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1544",
-    "nombre": "Flota y equipo fluvial y/o mar?timo",
+    "nombre": "Flota y equipo fluvial y/o marítimo",
     "nivel": "cuenta"
   },
   {
     "codigo": "1548",
-    "nombre": "Flota y equipo a?reo",
+    "nombre": "Flota y equipo aéreo",
     "nivel": "cuenta"
   },
   {
     "codigo": "1552",
-    "nombre": "Flota y equipo f?rreo",
+    "nombre": "Flota y equipo férreo",
     "nivel": "cuenta"
   },
   {
@@ -1628,7 +1628,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1592",
-    "nombre": "Depreciaci?n acumulada",
+    "nombre": "Depreciación acumulada",
     "nivel": "cuenta"
   },
   {
@@ -1648,7 +1648,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "159220",
-    "nombre": "Equipo de computaci?n y comunicaci?n",
+    "nombre": "Equipo de computación y comunicación",
     "nivel": "subcuenta"
   },
   {
@@ -1663,7 +1663,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1605",
-    "nombre": "Cr?dito mercantil",
+    "nombre": "Crédito mercantil",
     "nivel": "cuenta"
   },
   {
@@ -2293,7 +2293,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2905",
-    "nombre": "Bonos en circulaci?n",
+    "nombre": "Bonos en circulación",
     "nivel": "cuenta"
   },
   {
@@ -2313,7 +2313,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2925",
-    "nombre": "T?tulos pensionales",
+    "nombre": "Títulos pensionales",
     "nivel": "cuenta"
   },
   {
@@ -2388,7 +2388,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "35",
-    "nombre": "Dividendos o participaciones decretados en acciones, cuotas o partes de inter?s social",
+    "nombre": "Dividendos o participaciones decretados en acciones, cuotas o partes de interés social",
     "nivel": "grupo"
   },
   {
@@ -2398,7 +2398,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3510",
-    "nombre": "Participaciones decretadas en cuotas o partes de inter?s social",
+    "nombre": "Participaciones decretadas en cuotas o partes de interés social",
     "nivel": "cuenta"
   },
   {
@@ -2963,7 +2963,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "7",
-    "nombre": "COSTOS DE PRODUCCI?N O DE OPERACI?N",
+    "nombre": "COSTOS DE PRODUCCIÓN O DE OPERACIÓN",
     "nivel": "clase"
   },
   {
