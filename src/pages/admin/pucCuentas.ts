@@ -4,7 +4,7 @@ export interface PucAccount {
   nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta';
 }
 
-// Fuente base: PUC Decreto 2650/1993 (catálogo extraído de PUC.pdf) + cuentas comunes complementarias.
+// Fuente base: PUC Decreto 2650/1993 (cat?logo extra?do de PUC.pdf) + cuentas comunes complementarias.
 export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "1",
@@ -13,7 +13,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "11",
-    "nombre": "DISPONIBLE",
+    "nombre": "Disponible",
     "nivel": "grupo"
   },
   {
@@ -113,7 +113,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "12",
-    "nombre": "INVERSIONES",
+    "nombre": "Inversiones",
     "nivel": "grupo"
   },
   {
@@ -718,7 +718,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "13",
-    "nombre": "DEUDORES",
+    "nombre": "Deudores",
     "nivel": "grupo"
   },
   {
@@ -1248,7 +1248,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "14",
-    "nombre": "INVENTARIOS",
+    "nombre": "Inventarios",
     "nivel": "grupo"
   },
   {
@@ -3013,17 +3013,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "94",
-    "nombre": "Responsabilidades contingentes por contra (DB)",
+    "nombre": "Responsabilidades contingentes por contra (db)",
     "nivel": "grupo"
   },
   {
     "codigo": "95",
-    "nombre": "Acreedoras fiscales por contra (DB)",
+    "nombre": "Acreedoras fiscales por contra (db)",
     "nivel": "grupo"
   },
   {
     "codigo": "96",
-    "nombre": "Acreedoras de control por contra (DB)",
+    "nombre": "Acreedoras de control por contra (db)",
     "nivel": "grupo"
   }
 ];
