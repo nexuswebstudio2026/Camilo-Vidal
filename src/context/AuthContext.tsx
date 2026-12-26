@@ -29,7 +29,16 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 function readStoredFallbackToken(): string | null {
   try {
-    return window.sessionStorage.getItem(FALLBACK_TOKEN_KEY);
+    const local = window.localStorage.getItem(FALLBACK_TOKEN_KEY);
+    if (local) return local;
+    // Migrate older sessionStorage token if present.
+    const legacy = window.sessionStorage.getItem(FALLBACK_TOKEN_KEY);
+    if (legacy) {
+      window.localStorage.setItem(FALLBACK_TOKEN_KEY, legacy);
+      window.sessionStorage.removeItem(FALLBACK_TOKEN_KEY);
+      return legacy;
+    }
+    return null;
   } catch {
     return null;
   }
@@ -38,8 +47,9 @@ function readStoredFallbackToken(): string | null {
 function writeStoredFallbackToken(token: string | null): void {
   try {
     if (token) {
-      window.sessionStorage.setItem(FALLBACK_TOKEN_KEY, token);
+      window.localStorage.setItem(FALLBACK_TOKEN_KEY, token);
     } else {
+      window.localStorage.removeItem(FALLBACK_TOKEN_KEY);
       window.sessionStorage.removeItem(FALLBACK_TOKEN_KEY);
     }
   } catch {
@@ -88,21 +98,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const verifyCookieOrStoreFallback = useCallback(
     async (sessionToken?: string) => {
+      // Persist the session token as a fallback so refresh/new tab keeps the session
+      // even when the HttpOnly cookie is unavailable. It is cleared only on logout/401.
+      if (sessionToken) {
+        setFallbackToken(sessionToken);
+      }
       try {
         const probe = await fetch('/api/auth/session', { credentials: 'include' });
         if (probe.ok) {
           const probeData = (await probe.json()) as AuthSessionState;
           if (probeData.authenticated) {
-            // HttpOnly cookie works natively; do not keep any JS-accessible fallback token
-            setFallbackToken(null);
             return;
           }
         }
       } catch {
-        // Fall through to fallback token if available
-      }
-      if (sessionToken) {
-        setFallbackToken(sessionToken);
+        // Cookie probe failed; fallback token is already stored.
       }
     },
     [setFallbackToken]
