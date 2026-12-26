@@ -1738,7 +1738,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2",
-    "nombre": "Pasivo",
+    "nombre": "PASIVO",
     "nivel": "clase"
   },
   {
@@ -2287,8 +2287,38 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "cuenta"
   },
   {
+    "codigo": "29",
+    "nombre": "Bonos y papeles comerciales",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "2905",
+    "nombre": "Bonos en circulaci?n",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "2910",
+    "nombre": "Bonos obligatoriamente convertibles en acciones",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "2915",
+    "nombre": "Papeles comerciales",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "2920",
+    "nombre": "Bonos pensionales",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "2925",
+    "nombre": "T?tulos pensionales",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "3",
-    "nombre": "Patrimonio",
+    "nombre": "PATRIMONIO",
     "nivel": "clase"
   },
   {
@@ -2357,6 +2387,21 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "grupo"
   },
   {
+    "codigo": "35",
+    "nombre": "Dividendos o participaciones decretados en acciones, cuotas o partes de inter?s social",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "3505",
+    "nombre": "Dividendos decretados en acciones",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "3510",
+    "nombre": "Participaciones decretadas en cuotas o partes de inter?s social",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "36",
     "nombre": "Resultados del ejercicio",
     "nivel": "grupo"
@@ -2393,7 +2438,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "4",
-    "nombre": "Ingresos",
+    "nombre": "INGRESOS",
     "nivel": "clase"
   },
   {
@@ -2498,7 +2543,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5",
-    "nombre": "Gastos",
+    "nombre": "GASTOS",
     "nivel": "clase"
   },
   {
@@ -2868,7 +2913,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "6",
-    "nombre": "Costos de ventas",
+    "nombre": "COSTOS DE VENTAS",
     "nivel": "clase"
   },
   {
@@ -2918,7 +2963,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "7",
-    "nombre": "Costos de producción o de operación",
+    "nombre": "COSTOS DE PRODUCCI?N O DE OPERACI?N",
     "nivel": "clase"
   },
   {
@@ -2942,8 +2987,13 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "grupo"
   },
   {
+    "codigo": "8",
+    "nombre": "CUENTAS DE ORDEN DEUDORAS",
+    "nivel": "clase"
+  },
+  {
     "codigo": "9",
-    "nombre": "Cuentas de orden acreedoras",
+    "nombre": "CUENTAS DE ORDEN ACREEDORAS",
     "nivel": "clase"
   },
   {
