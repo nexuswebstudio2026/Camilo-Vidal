@@ -718,11 +718,6 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "13",
-    "nombre": "Deudores",
-    "nivel": "grupo"
-  },
-  {
-    "codigo": "13",
     "nombre": "DEUDORES",
     "nivel": "grupo"
   },
