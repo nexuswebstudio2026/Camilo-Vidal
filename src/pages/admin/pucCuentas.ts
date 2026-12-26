@@ -18,7 +18,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1105",
-    "nombre": "CAJA",
+    "nombre": "Caja*",
     "nivel": "cuenta"
   },
   {
@@ -38,7 +38,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1110",
-    "nombre": "BANCOS",
+    "nombre": "Bancos*",
     "nivel": "cuenta"
   },
   {
@@ -53,7 +53,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1115",
-    "nombre": "REMESAS EN TRANSITO",
+    "nombre": "Remesas en transito*",
     "nivel": "cuenta"
   },
   {
@@ -68,7 +68,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1120",
-    "nombre": "CUENTAS DE AHORRO",
+    "nombre": "Cuentas de ahorro*",
     "nivel": "cuenta"
   },
   {
@@ -88,7 +88,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1125",
-    "nombre": "FONDOS",
+    "nombre": "Fondos*",
     "nivel": "cuenta"
   },
   {
@@ -118,7 +118,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1205",
-    "nombre": "ACCIONES",
+    "nombre": "Acciones*",
     "nivel": "cuenta"
   },
   {
@@ -198,7 +198,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1210",
-    "nombre": "CUOTAS O PARTES DE INTERES SOCIAL",
+    "nombre": "Cuotas o partes de interes social*",
     "nivel": "cuenta"
   },
   {
@@ -278,7 +278,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1215",
-    "nombre": "BONOS",
+    "nombre": "Bonos*",
     "nivel": "cuenta"
   },
   {
@@ -308,7 +308,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1220",
-    "nombre": "CEDULAS",
+    "nombre": "Cedulas*",
     "nivel": "cuenta"
   },
   {
@@ -333,7 +333,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1225",
-    "nombre": "CERTIFICADOS",
+    "nombre": "Certificados*",
     "nivel": "cuenta"
   },
   {
@@ -388,7 +388,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1230",
-    "nombre": "PAPELES COMERCIALES",
+    "nombre": "Papeles comerciales*",
     "nivel": "cuenta"
   },
   {
@@ -408,7 +408,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1235",
-    "nombre": "TITULOS",
+    "nombre": "Titulos*",
     "nivel": "cuenta"
   },
   {
@@ -488,7 +488,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1240",
-    "nombre": "ACEPTACIONES BANCARIAS O FINANCIERAS",
+    "nombre": "Aceptaciones bancarias o financieras*",
     "nivel": "cuenta"
   },
   {
@@ -513,7 +513,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1245",
-    "nombre": "DERECHOS FIDUCIARIOS",
+    "nombre": "Derechos fiduciarios*",
     "nivel": "cuenta"
   },
   {
@@ -528,7 +528,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1250",
-    "nombre": "DERECHOS DE RECOMPRA DE INVERSIONES NEGOCIADAS",
+    "nombre": "Derechos de recompra de inversiones negociadas*",
     "nivel": "cuenta"
   },
   {
@@ -578,7 +578,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1255",
-    "nombre": "OBLIGATORIAS",
+    "nombre": "Obligatorias*",
     "nivel": "cuenta"
   },
   {
@@ -603,7 +603,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1260",
-    "nombre": "CUENTAS EN PARTICIPACION",
+    "nombre": "Cuentas en participacion*",
     "nivel": "cuenta"
   },
   {
@@ -613,7 +613,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1295",
-    "nombre": "OTRAS INVERSIONES",
+    "nombre": "Otras inversiones*",
     "nivel": "cuenta"
   },
   {
@@ -648,7 +648,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1299",
-    "nombre": "PROVISIONES",
+    "nombre": "Provisiones*",
     "nivel": "cuenta"
   },
   {
@@ -723,7 +723,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1305",
-    "nombre": "CLIENTES",
+    "nombre": "Clientes*",
     "nivel": "cuenta"
   },
   {
@@ -743,7 +743,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1310",
-    "nombre": "CUENTAS CORRIENTES COMERCIALES",
+    "nombre": "Cuentas corrientes comerciales*",
     "nivel": "cuenta"
   },
   {
@@ -773,7 +773,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1315",
-    "nombre": "CUENTAS POR COBRAR A CASA MATRIZ",
+    "nombre": "Cuentas por cobrar a casa matriz*",
     "nivel": "cuenta"
   },
   {
@@ -798,7 +798,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1320",
-    "nombre": "CUENTAS POR COBRAR A VINCULADOS ECONOMICOS",
+    "nombre": "Cuentas por cobrar a vinculados economicos*",
     "nivel": "cuenta"
   },
   {
@@ -818,12 +818,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1323",
-    "nombre": "CUENTAS POR COBRAR  A DIRECTORES",
+    "nombre": "Cuentas por cobrar  a directores*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1325",
-    "nombre": "CUENTA S POR COBRAR A SOCIOS Y ACCIONISTAS",
+    "nombre": "Cuenta s por cobrar a socios y accionistas*",
     "nivel": "cuenta"
   },
   {
@@ -838,12 +838,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1328",
-    "nombre": "APORTES POR COBRAR",
+    "nombre": "Aportes por cobrar*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1330",
-    "nombre": "ANTICIPOS Y AVANCES",
+    "nombre": "Anticipos y avances*",
     "nivel": "cuenta"
   },
   {
@@ -873,12 +873,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1332",
-    "nombre": "CUENTAS DE OPERACION CONJUNTA",
+    "nombre": "Cuentas de operacion conjunta*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1335",
-    "nombre": "DEPOSITOS",
+    "nombre": "Depositos*",
     "nivel": "cuenta"
   },
   {
@@ -923,12 +923,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1340",
-    "nombre": "PROMESAS DE COMPRA VENTA",
+    "nombre": "Promesas de compra venta*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1345",
-    "nombre": "INGRESOS POR COBRAR",
+    "nombre": "Ingresos por cobrar*",
     "nivel": "cuenta"
   },
   {
@@ -973,7 +973,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1350",
-    "nombre": "RETENCION SOBRE CONTRATOS",
+    "nombre": "Retencion sobre contratos*",
     "nivel": "cuenta"
   },
   {
@@ -983,7 +983,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1355",
-    "nombre": "ANTICIPO DE IMPUESTOS Y CONTRIBUCIONES O SALDOS A",
+    "nombre": "Anticipo de impuestos y contribuciones o saldos a*",
     "nivel": "cuenta"
   },
   {
@@ -1033,7 +1033,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1360",
-    "nombre": "RECLAMACIONES",
+    "nombre": "Reclamaciones*",
     "nivel": "cuenta"
   },
   {
@@ -1058,7 +1058,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1365",
-    "nombre": "CUENTAS POR COBRAR A TRABAJADORES",
+    "nombre": "Cuentas por cobrar a trabajadores*",
     "nivel": "cuenta"
   },
   {
@@ -1098,7 +1098,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1370",
-    "nombre": "PRESTAMOS A PARTICULARES",
+    "nombre": "Prestamos a particulares*",
     "nivel": "cuenta"
   },
   {
@@ -1113,7 +1113,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1380",
-    "nombre": "DEUDORES VARIOS",
+    "nombre": "Deudores varios*",
     "nivel": "cuenta"
   },
   {
@@ -1153,17 +1153,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1385",
-    "nombre": "DERECHOS DE RECOMPRA DE CARTERA NEGOCIADA",
+    "nombre": "Derechos de recompra de cartera negociada*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1390",
-    "nombre": "DEUDAS DE DIFICIL COBRO",
+    "nombre": "Deudas de dificil cobro*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1399",
-    "nombre": "PROVISIONES",
+    "nombre": "Provisiones*",
     "nivel": "cuenta"
   },
   {
@@ -1253,7 +1253,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1405",
-    "nombre": "MATERIAS PRIMAS",
+    "nombre": "Materias primas*",
     "nivel": "cuenta"
   },
   {
@@ -1263,7 +1263,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1410",
-    "nombre": "PRODUCTOS EN PROCESO",
+    "nombre": "Productos en proceso*",
     "nivel": "cuenta"
   },
   {
@@ -1273,7 +1273,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1415",
-    "nombre": "OBRAS DE CONSTRUCCION EN CURSO",
+    "nombre": "Obras de construccion en curso*",
     "nivel": "cuenta"
   },
   {
@@ -1283,7 +1283,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1417",
-    "nombre": "OBRAS DE URBANISMO",
+    "nombre": "Obras de urbanismo*",
     "nivel": "cuenta"
   },
   {
@@ -1293,7 +1293,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1420",
-    "nombre": "CONTRATOS EN EJECUCION",
+    "nombre": "Contratos en ejecucion*",
     "nivel": "cuenta"
   },
   {
@@ -1303,7 +1303,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1425",
-    "nombre": "CULTIVOS EN DESARROLLO",
+    "nombre": "Cultivos en desarrollo*",
     "nivel": "cuenta"
   },
   {
@@ -1313,7 +1313,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1428",
-    "nombre": "PLANTACIONES AGRICOLAS",
+    "nombre": "Plantaciones agricolas*",
     "nivel": "cuenta"
   },
   {
@@ -1323,7 +1323,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1430",
-    "nombre": "PRODUCTOS TERMINADOS",
+    "nombre": "Productos terminados*",
     "nivel": "cuenta"
   },
   {
@@ -1358,7 +1358,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1435",
-    "nombre": "MERCANCIAS NO FABRICADAS POR LA EMPRESA",
+    "nombre": "Mercancias no fabricadas por la empresa*",
     "nivel": "cuenta"
   },
   {
@@ -1368,7 +1368,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1440",
-    "nombre": "BIENES RAICES PARA LA VENTA",
+    "nombre": "Bienes raices para la venta*",
     "nivel": "cuenta"
   },
   {
@@ -1378,7 +1378,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1445",
-    "nombre": "SEMOVIENTES",
+    "nombre": "Semovientes*",
     "nivel": "cuenta"
   },
   {
@@ -1398,7 +1398,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1450",
-    "nombre": "TERRENOS",
+    "nombre": "Terrenos*",
     "nivel": "cuenta"
   },
   {
@@ -1488,7 +1488,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1460",
-    "nombre": "ENVASES Y EMPAQUES",
+    "nombre": "Envases y empaques*",
     "nivel": "cuenta"
   },
   {
@@ -1498,7 +1498,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1465",
-    "nombre": "INVENTARIOS EN TRANSITO",
+    "nombre": "Inventarios en transito*",
     "nivel": "cuenta"
   },
   {
@@ -1508,7 +1508,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1504",
-    "nombre": "Terrenos",
+    "nombre": "Terrenos*",
     "nivel": "cuenta"
   },
   {
@@ -1523,27 +1523,27 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1508",
-    "nombre": "Construcciones en curso",
+    "nombre": "Construcciones en curso*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1512",
-    "nombre": "Maquinaria y equipo en montaje",
+    "nombre": "Maquinaria y equipo en montaje*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1516",
-    "nombre": "Construcciones y edificaciones",
+    "nombre": "Construcciones y edificaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1520",
-    "nombre": "Maquinaria y equipo",
+    "nombre": "Maquinaria y equipo*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1524",
-    "nombre": "Equipo de oficina",
+    "nombre": "Equipo de oficina*",
     "nivel": "cuenta"
   },
   {
@@ -1558,7 +1558,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1528",
-    "nombre": "Equipo de computación y comunicación",
+    "nombre": "Equipo de computación y comunicación*",
     "nivel": "cuenta"
   },
   {
@@ -1573,17 +1573,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1532",
-    "nombre": "Equipo médico-científico",
+    "nombre": "Equipo médico-científico*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1536",
-    "nombre": "Equipo de hoteles y restaurantes",
+    "nombre": "Equipo de hoteles y restaurantes*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1540",
-    "nombre": "Flota y equipo de transporte",
+    "nombre": "Flota y equipo de transporte*",
     "nivel": "cuenta"
   },
   {
@@ -1598,37 +1598,37 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1544",
-    "nombre": "Flota y equipo fluvial y/o marítimo",
+    "nombre": "Flota y equipo fluvial y/o marítimo*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1548",
-    "nombre": "Flota y equipo aéreo",
+    "nombre": "Flota y equipo aéreo*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1552",
-    "nombre": "Flota y equipo férreo",
+    "nombre": "Flota y equipo férreo*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1556",
-    "nombre": "Acueducto, planta y redes",
+    "nombre": "Acueducto, planta y redes*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1560",
-    "nombre": "Armamento de vigilancia",
+    "nombre": "Armamento de vigilancia*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1564",
-    "nombre": "Semovientes",
+    "nombre": "Semovientes*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1592",
-    "nombre": "Depreciación acumulada",
+    "nombre": "Depreciación acumulada*",
     "nivel": "cuenta"
   },
   {
@@ -1663,27 +1663,27 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1605",
-    "nombre": "Crédito mercantil",
+    "nombre": "Crédito mercantil*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1610",
-    "nombre": "Marcas",
+    "nombre": "Marcas*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1615",
-    "nombre": "Patentes",
+    "nombre": "Patentes*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1625",
-    "nombre": "Derechos",
+    "nombre": "Derechos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1635",
-    "nombre": "Licencias",
+    "nombre": "Licencias*",
     "nivel": "cuenta"
   },
   {
@@ -1693,12 +1693,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1705",
-    "nombre": "Gastos pagados por anticipado",
+    "nombre": "Gastos pagados por anticipado*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1710",
-    "nombre": "Cargos diferidos",
+    "nombre": "Cargos diferidos*",
     "nivel": "cuenta"
   },
   {
@@ -1708,12 +1708,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1805",
-    "nombre": "Bienes de arte y cultura",
+    "nombre": "Bienes de arte y cultura*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1895",
-    "nombre": "Diversos",
+    "nombre": "Diversos*",
     "nivel": "cuenta"
   },
   {
@@ -1723,17 +1723,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1905",
-    "nombre": "De inversiones",
+    "nombre": "De inversiones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1910",
-    "nombre": "De propiedades, planta y equipo",
+    "nombre": "De propiedades, planta y equipo*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1995",
-    "nombre": "De otros activos",
+    "nombre": "De otros activos*",
     "nivel": "cuenta"
   },
   {
@@ -1748,7 +1748,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2105",
-    "nombre": "Bancos nacionales",
+    "nombre": "Bancos nacionales*",
     "nivel": "cuenta"
   },
   {
@@ -1758,37 +1758,37 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2110",
-    "nombre": "Bancos del exterior",
+    "nombre": "Bancos del exterior*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2115",
-    "nombre": "Corporaciones financieras",
+    "nombre": "Corporaciones financieras*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2120",
-    "nombre": "Compañías de financiamiento comercial",
+    "nombre": "Compañías de financiamiento comercial*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2125",
-    "nombre": "Corporaciones de ahorro y vivienda",
+    "nombre": "Corporaciones de ahorro y vivienda*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2135",
-    "nombre": "Entidades financieras del exterior",
+    "nombre": "Entidades financieras del exterior*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2145",
-    "nombre": "Obligaciones gubernamentales",
+    "nombre": "Obligaciones gubernamentales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2195",
-    "nombre": "Otras obligaciones",
+    "nombre": "Otras obligaciones*",
     "nivel": "cuenta"
   },
   {
@@ -1798,27 +1798,27 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2205",
-    "nombre": "Nacionales",
+    "nombre": "Nacionales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2210",
-    "nombre": "Del exterior",
+    "nombre": "Del exterior*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2215",
-    "nombre": "Cuentas corrientes comerciales",
+    "nombre": "Cuentas corrientes comerciales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2220",
-    "nombre": "Casa matriz",
+    "nombre": "Casa matriz*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2225",
-    "nombre": "Compañías vinculadas",
+    "nombre": "Compañías vinculadas*",
     "nivel": "cuenta"
   },
   {
@@ -1828,32 +1828,32 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2305",
-    "nombre": "Cuentas corrientes comerciales",
+    "nombre": "Cuentas corrientes comerciales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2310",
-    "nombre": "A casa matriz",
+    "nombre": "A casa matriz*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2315",
-    "nombre": "A compañías vinculadas",
+    "nombre": "A compañías vinculadas*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2320",
-    "nombre": "A contratistas",
+    "nombre": "A contratistas*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2330",
-    "nombre": "Ordenes de compra por utilizar",
+    "nombre": "Ordenes de compra por utilizar*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2335",
-    "nombre": "Costos y gastos por pagar",
+    "nombre": "Costos y gastos por pagar*",
     "nivel": "cuenta"
   },
   {
@@ -1943,32 +1943,32 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2340",
-    "nombre": "Instalamentos por pagar",
+    "nombre": "Instalamentos por pagar*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2345",
-    "nombre": "Acreedores oficiales",
+    "nombre": "Acreedores oficiales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2350",
-    "nombre": "Regalías por pagar",
+    "nombre": "Regalías por pagar*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2355",
-    "nombre": "Deudas con accionistas o socios",
+    "nombre": "Deudas con accionistas o socios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2360",
-    "nombre": "Dividendos o participaciones por pagar",
+    "nombre": "Dividendos o participaciones por pagar*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2365",
-    "nombre": "Retención en la fuente",
+    "nombre": "Retención en la fuente*",
     "nivel": "cuenta"
   },
   {
@@ -2028,17 +2028,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2367",
-    "nombre": "Impuesto a las ventas retenido",
+    "nombre": "Impuesto a las ventas retenido*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2368",
-    "nombre": "Impuesto de industria y comercio retenido",
+    "nombre": "Impuesto de industria y comercio retenido*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2370",
-    "nombre": "Retenciones y aportes de nómina",
+    "nombre": "Retenciones y aportes de nómina*",
     "nivel": "cuenta"
   },
   {
@@ -2083,7 +2083,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2380",
-    "nombre": "Acreedores varios",
+    "nombre": "Acreedores varios*",
     "nivel": "cuenta"
   },
   {
@@ -2103,12 +2103,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2404",
-    "nombre": "De renta y complementarios",
+    "nombre": "De renta y complementarios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2408",
-    "nombre": "Impuesto sobre las ventas por pagar",
+    "nombre": "Impuesto sobre las ventas por pagar*",
     "nivel": "cuenta"
   },
   {
@@ -2123,52 +2123,52 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2412",
-    "nombre": "De industria y comercio",
+    "nombre": "De industria y comercio*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2416",
-    "nombre": "A la propiedad raíz",
+    "nombre": "A la propiedad raíz*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2420",
-    "nombre": "Derechos sobre instrumentos públicos",
+    "nombre": "Derechos sobre instrumentos públicos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2424",
-    "nombre": "De vehículos",
+    "nombre": "De vehículos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2436",
-    "nombre": "De hidrocarburos y minas",
+    "nombre": "De hidrocarburos y minas*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2440",
-    "nombre": "De regalías e impuestos no clasificados",
+    "nombre": "De regalías e impuestos no clasificados*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2450",
-    "nombre": "A los productos importados",
+    "nombre": "A los productos importados*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2455",
-    "nombre": "A los productos exportados",
+    "nombre": "A los productos exportados*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2460",
-    "nombre": "De valorizaciones",
+    "nombre": "De valorizaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2495",
-    "nombre": "Otros",
+    "nombre": "Otros*",
     "nivel": "cuenta"
   },
   {
@@ -2178,42 +2178,42 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2505",
-    "nombre": "Salarios por pagar",
+    "nombre": "Salarios por pagar*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2510",
-    "nombre": "Cesantías consolidadas",
+    "nombre": "Cesantías consolidadas*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2515",
-    "nombre": "Intereses sobre cesantías",
+    "nombre": "Intereses sobre cesantías*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2520",
-    "nombre": "Prima de servicios",
+    "nombre": "Prima de servicios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2525",
-    "nombre": "Vacaciones consolidadas",
+    "nombre": "Vacaciones consolidadas*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2530",
-    "nombre": "Prestaciones extralegales",
+    "nombre": "Prestaciones extralegales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2535",
-    "nombre": "Cuotas por pagar a administradoras de pensiones",
+    "nombre": "Cuotas por pagar a administradoras de pensiones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2540",
-    "nombre": "Indemnizaciones laborales",
+    "nombre": "Indemnizaciones laborales*",
     "nivel": "cuenta"
   },
   {
@@ -2223,22 +2223,22 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2610",
-    "nombre": "Para obligaciones laborales",
+    "nombre": "Para obligaciones laborales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2615",
-    "nombre": "Para obligaciones fiscales",
+    "nombre": "Para obligaciones fiscales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2630",
-    "nombre": "Para mantenimiento y reparaciones",
+    "nombre": "Para mantenimiento y reparaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2635",
-    "nombre": "Para contingencias",
+    "nombre": "Para contingencias*",
     "nivel": "cuenta"
   },
   {
@@ -2248,22 +2248,22 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2705",
-    "nombre": "Ingresos recibidos por anticipado",
+    "nombre": "Ingresos recibidos por anticipado*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2710",
-    "nombre": "Abonos diferidos",
+    "nombre": "Abonos diferidos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2715",
-    "nombre": "Utilidad diferida en ventas a plazos",
+    "nombre": "Utilidad diferida en ventas a plazos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2725",
-    "nombre": "Impuestos diferidos",
+    "nombre": "Impuestos diferidos*",
     "nivel": "cuenta"
   },
   {
@@ -2273,17 +2273,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2805",
-    "nombre": "Anticipos y avances recibidos",
+    "nombre": "Anticipos y avances recibidos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2815",
-    "nombre": "Ingresos recibidos para terceros",
+    "nombre": "Ingresos recibidos para terceros*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2825",
-    "nombre": "Retención de garantía",
+    "nombre": "Retención de garantía*",
     "nivel": "cuenta"
   },
   {
@@ -2293,27 +2293,27 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "2905",
-    "nombre": "Bonos en circulación",
+    "nombre": "Bonos en circulación*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2910",
-    "nombre": "Bonos obligatoriamente convertibles en acciones",
+    "nombre": "Bonos obligatoriamente convertibles en acciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2915",
-    "nombre": "Papeles comerciales",
+    "nombre": "Papeles comerciales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2920",
-    "nombre": "Bonos pensionales",
+    "nombre": "Bonos pensionales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "2925",
-    "nombre": "Títulos pensionales",
+    "nombre": "Títulos pensionales*",
     "nivel": "cuenta"
   },
   {
@@ -2328,7 +2328,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3105",
-    "nombre": "Capital suscrito y pagado",
+    "nombre": "Capital suscrito y pagado*",
     "nivel": "cuenta"
   },
   {
@@ -2348,12 +2348,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3115",
-    "nombre": "Aportes sociales",
+    "nombre": "Aportes sociales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "3130",
-    "nombre": "Capital de personas naturales",
+    "nombre": "Capital de personas naturales*",
     "nivel": "cuenta"
   },
   {
@@ -2368,17 +2368,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3305",
-    "nombre": "Reservas obligatorias",
+    "nombre": "Reservas obligatorias*",
     "nivel": "cuenta"
   },
   {
     "codigo": "3310",
-    "nombre": "Reservas estatutarias",
+    "nombre": "Reservas estatutarias*",
     "nivel": "cuenta"
   },
   {
     "codigo": "3315",
-    "nombre": "Reservas ocasionales",
+    "nombre": "Reservas ocasionales*",
     "nivel": "cuenta"
   },
   {
@@ -2393,12 +2393,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3505",
-    "nombre": "Dividendos decretados en acciones",
+    "nombre": "Dividendos decretados en acciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "3510",
-    "nombre": "Participaciones decretadas en cuotas o partes de interés social",
+    "nombre": "Participaciones decretadas en cuotas o partes de interés social*",
     "nivel": "cuenta"
   },
   {
@@ -2408,12 +2408,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3605",
-    "nombre": "Utilidad del ejercicio",
+    "nombre": "Utilidad del ejercicio*",
     "nivel": "cuenta"
   },
   {
     "codigo": "3610",
-    "nombre": "Pérdida del ejercicio",
+    "nombre": "Pérdida del ejercicio*",
     "nivel": "cuenta"
   },
   {
@@ -2423,12 +2423,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "3705",
-    "nombre": "Utilidades o excedentes acumulados",
+    "nombre": "Utilidades o excedentes acumulados*",
     "nivel": "cuenta"
   },
   {
     "codigo": "3710",
-    "nombre": "Pérdidas acumuladas",
+    "nombre": "Pérdidas acumuladas*",
     "nivel": "cuenta"
   },
   {
@@ -2448,42 +2448,42 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "4105",
-    "nombre": "Agricultura, ganadería, caza y silvicultura",
+    "nombre": "Agricultura, ganadería, caza y silvicultura*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4135",
-    "nombre": "Comercio al por mayor y al por menor",
+    "nombre": "Comercio al por mayor y al por menor*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4140",
-    "nombre": "Hoteles y restaurantes",
+    "nombre": "Hoteles y restaurantes*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4145",
-    "nombre": "Transporte, almacenamiento y comunicaciones",
+    "nombre": "Transporte, almacenamiento y comunicaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4155",
-    "nombre": "Actividades empresariales y de servicios",
+    "nombre": "Actividades empresariales y de servicios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4160",
-    "nombre": "Enseñanza",
+    "nombre": "Enseñanza*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4165",
-    "nombre": "Servicios sociales y de salud",
+    "nombre": "Servicios sociales y de salud*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4175",
-    "nombre": "Devoluciones en ventas",
+    "nombre": "Devoluciones en ventas*",
     "nivel": "cuenta"
   },
   {
@@ -2493,52 +2493,52 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "4210",
-    "nombre": "Financieros",
+    "nombre": "Financieros*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4215",
-    "nombre": "Dividendos y participaciones",
+    "nombre": "Dividendos y participaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4220",
-    "nombre": "Arrendamientos",
+    "nombre": "Arrendamientos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4225",
-    "nombre": "Comisiones",
+    "nombre": "Comisiones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4230",
-    "nombre": "Honorarios",
+    "nombre": "Honorarios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4235",
-    "nombre": "Servicios",
+    "nombre": "Servicios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4245",
-    "nombre": "Utilidad en venta de inversiones",
+    "nombre": "Utilidad en venta de inversiones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4250",
-    "nombre": "Recuperaciones",
+    "nombre": "Recuperaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4255",
-    "nombre": "Indemnizaciones",
+    "nombre": "Indemnizaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4295",
-    "nombre": "Diversos",
+    "nombre": "Diversos*",
     "nivel": "cuenta"
   },
   {
@@ -2548,12 +2548,12 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "4705",
-    "nombre": "Corrección monetaria",
+    "nombre": "Corrección monetaria*",
     "nivel": "cuenta"
   },
   {
     "codigo": "4710",
-    "nombre": "Ajustes por inflación",
+    "nombre": "Ajustes por inflación*",
     "nivel": "cuenta"
   },
   {
@@ -2568,7 +2568,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5105",
-    "nombre": "Gastos de personal",
+    "nombre": "Gastos de personal*",
     "nivel": "cuenta"
   },
   {
@@ -2683,27 +2683,27 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5110",
-    "nombre": "Honorarios",
+    "nombre": "Honorarios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5115",
-    "nombre": "Impuestos",
+    "nombre": "Impuestos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5120",
-    "nombre": "Arrendamientos",
+    "nombre": "Arrendamientos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5130",
-    "nombre": "Seguros",
+    "nombre": "Seguros*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5135",
-    "nombre": "Servicios",
+    "nombre": "Servicios*",
     "nivel": "cuenta"
   },
   {
@@ -2763,32 +2763,32 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5140",
-    "nombre": "Gastos legales",
+    "nombre": "Gastos legales*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5145",
-    "nombre": "Mantenimiento y reparaciones",
+    "nombre": "Mantenimiento y reparaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5150",
-    "nombre": "Adecuaciones e instalación",
+    "nombre": "Adecuaciones e instalación*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5155",
-    "nombre": "Gastos de viaje",
+    "nombre": "Gastos de viaje*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5160",
-    "nombre": "Depreciaciones",
+    "nombre": "Depreciaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5195",
-    "nombre": "Diversos",
+    "nombre": "Diversos*",
     "nivel": "cuenta"
   },
   {
@@ -2848,42 +2848,42 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5205",
-    "nombre": "Gastos de personal",
+    "nombre": "Gastos de personal*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5210",
-    "nombre": "Honorarios",
+    "nombre": "Honorarios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5215",
-    "nombre": "Impuestos",
+    "nombre": "Impuestos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5220",
-    "nombre": "Arrendamientos",
+    "nombre": "Arrendamientos*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5235",
-    "nombre": "Servicios",
+    "nombre": "Servicios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5250",
-    "nombre": "Adecuaciones e instalación",
+    "nombre": "Adecuaciones e instalación*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5255",
-    "nombre": "Gastos de viaje",
+    "nombre": "Gastos de viaje*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5295",
-    "nombre": "Diversos",
+    "nombre": "Diversos*",
     "nivel": "cuenta"
   },
   {
@@ -2893,7 +2893,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5305",
-    "nombre": "Financieros",
+    "nombre": "Financieros*",
     "nivel": "cuenta"
   },
   {
@@ -2913,17 +2913,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5310",
-    "nombre": "Pérdida en venta y retiro de bienes",
+    "nombre": "Pérdida en venta y retiro de bienes*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5315",
-    "nombre": "Gastos extraordinarios",
+    "nombre": "Gastos extraordinarios*",
     "nivel": "cuenta"
   },
   {
     "codigo": "5395",
-    "nombre": "Gastos diversos",
+    "nombre": "Gastos diversos*",
     "nivel": "cuenta"
   },
   {
@@ -2933,7 +2933,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5405",
-    "nombre": "Impuesto de renta y complementarios",
+    "nombre": "Impuesto de renta y complementarios*",
     "nivel": "cuenta"
   },
   {
@@ -2943,7 +2943,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "5905",
-    "nombre": "Ganancias y pérdidas",
+    "nombre": "Ganancias y pérdidas*",
     "nivel": "cuenta"
   },
   {
@@ -2958,22 +2958,22 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "6135",
-    "nombre": "Comercio al por mayor y al por menor",
+    "nombre": "Comercio al por mayor y al por menor*",
     "nivel": "cuenta"
   },
   {
     "codigo": "6140",
-    "nombre": "Hoteles y restaurantes",
+    "nombre": "Hoteles y restaurantes*",
     "nivel": "cuenta"
   },
   {
     "codigo": "6145",
-    "nombre": "Transporte, almacenamiento y comunicaciones",
+    "nombre": "Transporte, almacenamiento y comunicaciones*",
     "nivel": "cuenta"
   },
   {
     "codigo": "6155",
-    "nombre": "Actividades empresariales y de servicios",
+    "nombre": "Actividades empresariales y de servicios*",
     "nivel": "cuenta"
   },
   {
@@ -2983,17 +2983,17 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "6205",
-    "nombre": "De mercancías",
+    "nombre": "De mercancías*",
     "nivel": "cuenta"
   },
   {
     "codigo": "6210",
-    "nombre": "Compra de devoluciones en ventas",
+    "nombre": "Compra de devoluciones en ventas*",
     "nivel": "cuenta"
   },
   {
     "codigo": "6225",
-    "nombre": "Devoluciones en compras",
+    "nombre": "Devoluciones en compras*",
     "nivel": "cuenta"
   },
   {
