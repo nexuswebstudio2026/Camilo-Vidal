@@ -96,6 +96,18 @@
       "destination": "/_pages/noindex.html"
     },
     {
+      "source": "/tesoreria/contabilidad",
+      "destination": "/_pages/noindex.html"
+    },
+    {
+      "source": "/tesoreria/estados-financieros",
+      "destination": "/_pages/noindex.html"
+    },
+    {
+      "source": "/tesoreria/funciones",
+      "destination": "/_pages/noindex.html"
+    },
+    {
       "source": "/nexuswebstudio",
       "destination": "/_pages/default.html"
     }
