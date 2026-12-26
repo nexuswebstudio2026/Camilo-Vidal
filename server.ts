@@ -762,6 +762,43 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+  const tesoreriaPermsPath = path.join(config.dataDir, 'tesoreria-permissions.json');
+  const readTesoreriaPerms = () => {
+    try {
+      if (!fs.existsSync(tesoreriaPermsPath)) return { members: {} as Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> };
+      return JSON.parse(fs.readFileSync(tesoreriaPermsPath, 'utf8')) as { members: Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> };
+    } catch {
+      return { members: {} as Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> };
+    }
+  };
+  const writeTesoreriaPerms = (data: unknown) => {
+    fs.mkdirSync(path.dirname(tesoreriaPermsPath), { recursive: true });
+    fs.writeFileSync(tesoreriaPermsPath, JSON.stringify(data, null, 2), 'utf8');
+  };
+
+  adminRouter.get('/tesoreria/permissions', (_req, res) => {
+    res.json(readTesoreriaPerms());
+  });
+
+  adminRouter.put('/tesoreria/permissions', (req, res) => {
+    const body = (req.body || {}) as { members?: Record<string, Partial<{ canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }>> };
+    const input = body.members && typeof body.members === 'object' ? body.members : {};
+    const clean: Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> = {};
+    for (const [role, perms] of Object.entries(input)) {
+      const key = String(role || '').trim().slice(0, 80);
+      if (!key) continue;
+      clean[key] = {
+        canCreate: Boolean(perms?.canCreate),
+        canRead: Boolean(perms?.canRead),
+        canUpdate: Boolean(perms?.canUpdate),
+        canDelete: Boolean(perms?.canDelete),
+      };
+    }
+    const payload = { members: clean };
+    writeTesoreriaPerms(payload);
+    res.json(payload);
+  });
+
   adminRouter.get('/tesoreria/ingresos', async (_req, res) => {
     try {
       const records = await sheetsService.getTreasuryIngresos();
@@ -783,20 +820,38 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     if (!descripcion || descripcion.length < 3) { res.status(400).json({ error: 'La descripción es obligatoria.' }); return; }
     if (!monto) { res.status(400).json({ error: 'El monto es obligatorio.' }); return; }
 
+    const payload = {
+      fecha_ingreso: fecha,
+      descripcion,
+      equipo_categoria: clean(body.equipo_categoria, 160),
+      tipo_ingreso: clean(body.tipo_ingreso, 120),
+      monto,
+      metodo_pago: clean(body.metodo_pago, 120),
+      responsable: clean(body.responsable, 160),
+      soporte_url: clean(body.soporte_url, 500),
+      observaciones: clean(body.observaciones, 1500),
+      estado: clean(body.estado, 60) || 'Registrado',
+    };
+
     try {
-      const record = await sheetsService.createTreasuryIngreso({
-        fecha_ingreso: fecha,
+      // Flujo solicitado: registrar primero en Libro Diario y desde allí reflejar en Ingresos.
+      await sheetsService.createTreasuryLibroDiario({
+        fecha,
+        comprobante: `ING-${Date.now().toString().slice(-6)}`,
         descripcion,
-        equipo_categoria: clean(body.equipo_categoria, 160),
-        tipo_ingreso: clean(body.tipo_ingreso, 120),
-        monto,
-        metodo_pago: clean(body.metodo_pago, 120),
-        responsable: clean(body.responsable, 160),
-        soporte_url: clean(body.soporte_url, 500),
-        observaciones: clean(body.observaciones, 1500),
-        estado: clean(body.estado, 60) || 'Registrado',
+        codigo_puc: '1105',
+        cuenta_contable: 'Caja / Bancos (ingreso)',
+        detalle: `Ingreso reflejado automáticamente. ${payload.tipo_ingreso ? `Tipo: ${payload.tipo_ingreso}. ` : ''}${payload.metodo_pago ? `Método: ${payload.metodo_pago}.` : ''}`.trim(),
+        debito: monto,
+        credito: '',
+        tercero: payload.responsable,
+        soporte_url: payload.soporte_url,
+        observaciones: payload.observaciones,
+        estado: payload.estado,
       });
-      res.status(201).json({ record });
+
+      const record = await sheetsService.createTreasuryIngreso(payload);
+      res.status(201).json({ record, libroDiario: true });
     } catch (error) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo guardar el ingreso.' });
     }

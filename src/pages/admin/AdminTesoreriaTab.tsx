@@ -1,4 +1,4 @@
-﻿import { ShieldCheck, Users, Wallet } from 'lucide-react';
+﻿import { ShieldCheck, Users, Wallet, Save } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -16,12 +16,29 @@ interface TesoreriaTeam {
   members: TesoreriaMember[];
 }
 
+type CrudPerms = { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean };
+type PermsMap = Record<string, CrudPerms>;
+
+const DEFAULT_PERMS: CrudPerms = { canCreate: true, canRead: true, canUpdate: true, canDelete: true };
+
+function normalizePerms(perms: Partial<CrudPerms> | undefined): CrudPerms {
+  return {
+    canCreate: perms?.canCreate ?? true,
+    canRead: perms?.canRead ?? true,
+    canUpdate: perms?.canUpdate ?? true,
+    canDelete: perms?.canDelete ?? true,
+  };
+}
+
 export function AdminTesoreriaTab() {
   const { authFetch } = useAuth();
   const [team, setTeam] = useState<TesoreriaTeam | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedRole, setSelectedRole] = useState('');
+  const [perms, setPerms] = useState<PermsMap>({});
+  const [permsSaving, setPermsSaving] = useState(false);
+  const [permsMsg, setPermsMsg] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -29,12 +46,22 @@ export function AdminTesoreriaTab() {
       setLoading(true);
       setError('');
       try {
-        const res = await authFetch('/api/admin/tesoreria/members');
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'No se pudo cargar el equipo de tesorería.');
+        const [teamRes, permsRes] = await Promise.all([
+          authFetch('/api/admin/tesoreria/members'),
+          authFetch('/api/admin/tesoreria/permissions'),
+        ]);
+        const teamData = await teamRes.json();
+        if (!teamRes.ok) throw new Error(teamData.error || 'No se pudo cargar el equipo de tesorería.');
+        const permsData = permsRes.ok ? await permsRes.json() : { members: {} };
         if (!active) return;
-        const nextTeam = data as TesoreriaTeam;
+        const nextTeam = teamData as TesoreriaTeam;
+        const rawPerms = ((permsData || {}).members || {}) as Record<string, Partial<CrudPerms>>;
+        const merged: PermsMap = {};
+        for (const m of nextTeam.members) {
+          merged[m.role] = normalizePerms(rawPerms[m.role] ?? DEFAULT_PERMS);
+        }
         setTeam(nextTeam);
+        setPerms(merged);
         setSelectedRole((prev) => prev || nextTeam.members[0]?.role || '');
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : 'Error cargando el equipo de tesorería.');
@@ -46,43 +73,108 @@ export function AdminTesoreriaTab() {
   }, [authFetch]);
 
   const selected = useMemo(
-    () => team?.members.find((member) => member.role === selectedRole) || null,
+    () => team?.members.find((member) => member.role === selectedRole) ?? null,
     [team, selectedRole],
   );
 
+  function setPerm(role: string, key: keyof CrudPerms, value: boolean) {
+    setPerms((prev) => ({ ...prev, [role]: { ...(prev[role] || DEFAULT_PERMS), [key]: value } }));
+    setPermsMsg('');
+  }
+
+  async function savePerms() {
+    setPermsSaving(true);
+    setPermsMsg('');
+    try {
+      const res = await authFetch('/api/admin/tesoreria/permissions', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ members: perms }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No se pudieron guardar los permisos.');
+      setPermsMsg('Permisos guardados.');
+    } catch (err) {
+      setPermsMsg(err instanceof Error ? err.message : 'Error al guardar permisos.');
+    } finally {
+      setPermsSaving(false);
+    }
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">Tesorería</h2>
-          <p className="text-sm text-[var(--text-muted)]">
-            Equipo financiero, contable y de inversiones. Selecciona un miembro para ver su rol y responsabilidades.
-          </p>
+    <div className="space-y-6 animate-in fade-in duration-300">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-md bg-[var(--brand-green-soft)] flex items-center justify-center text-[var(--brand-green)] border border-[var(--brand-green)]/20">
+          <Wallet className="w-5 h-5" />
         </div>
-        {team && (
-          <div className="text-xs text-[var(--text-muted)] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2">
-            <span className="font-medium text-[var(--text-ink)]">{team.members.length}</span> miembros
-          </div>
-        )}
+        <div>
+          <h2 className="text-xl font-semibold text-[var(--text-ink)] tracking-tight">Tesorería</h2>
+          <p className="text-sm text-[var(--text-muted)]">Equipo financiero, contable y de inversión.</p>
+        </div>
       </div>
 
-      {loading && <p className="text-sm text-[var(--text-muted)]">Cargando equipo de tesorería...</p>}
-      {error && <p className="text-sm text-[var(--status-error)]">{error}</p>}
+      {loading && <p className="text-sm text-[var(--text-muted)]">Cargando equipo...</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       {!loading && !error && team && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-md bg-[var(--brand-green-soft)] p-2 text-[var(--brand-green)]">
-                <Wallet className="w-4 h-4" aria-hidden="true" />
+            <p className="text-xs font-semibold tracking-wide uppercase text-[var(--text-muted)] mb-1">Equipo</p>
+            <h3 className="text-base font-semibold text-[var(--text-ink)]">{team.team}</h3>
+            {team.leaderTitle && (
+              <p className="text-sm text-[var(--text-muted)] mt-2">
+                <span className="font-medium text-[var(--text-ink)]">Liderazgo:</span> {team.leaderTitle}
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-[var(--text-ink)]">Permisos por miembro (CRUD)</h3>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">El gerente especifica qué puede hacer cada miembro del equipo de Tesorería/Contable/Financiero e Inversión.</p>
               </div>
-              <div className="min-w-0 space-y-1">
-                <p className="text-xs font-semibold tracking-wide uppercase text-[var(--text-muted)]">Liderazgo</p>
-                <p className="text-sm font-semibold text-[var(--text-ink)]">{team.leaderTitle || 'Tesorera'}</p>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Rol: <span className="font-mono">{team.leaderRole || 'tesorero'}</span>. Todo el equipo reporta a la Tesorería.
-                </p>
-              </div>
+              <button type="button" onClick={savePerms} disabled={permsSaving} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--brand-green)] text-white text-sm font-medium hover:opacity-90 disabled:opacity-60">
+                <Save className="w-4 h-4" /> {permsSaving ? 'Guardando...' : 'Guardar permisos'}
+              </button>
+            </div>
+            {permsMsg && <p className={`px-4 pt-3 text-sm ${permsMsg.includes('guardados') ? 'text-[var(--brand-green)]' : 'text-red-600'}`}>{permsMsg}</p>}
+            <div className="overflow-auto">
+              <table className="min-w-full text-sm">
+                <thead className="bg-[var(--bg-canvas)] text-[var(--text-muted)]">
+                  <tr>
+                    <th className="text-left px-4 py-3 font-medium">Miembro</th>
+                    <th className="text-center px-3 py-3 font-medium">Crear</th>
+                    <th className="text-center px-3 py-3 font-medium">Leer</th>
+                    <th className="text-center px-3 py-3 font-medium">Actualizar</th>
+                    <th className="text-center px-3 py-3 font-medium">Eliminar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {team.members.map((m) => {
+                    const p = perms[m.role] || DEFAULT_PERMS;
+                    return (
+                      <tr key={m.role} className="border-t border-[var(--border-hairline)]">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-[var(--text-ink)]">{m.title}</div>
+                          <div className="text-[11px] text-[var(--text-muted)] font-mono">{m.role}</div>
+                        </td>
+                        {(['canCreate', 'canRead', 'canUpdate', 'canDelete'] as const).map((k) => (
+                          <td key={k} className="px-3 py-3 text-center">
+                            <input
+                              type="checkbox"
+                              checked={p[k]}
+                              onChange={(e) => setPerm(m.role, k, e.target.checked)}
+                              className="h-4 w-4 rounded border-[var(--border-hairline)] accent-[var(--brand-green)]"
+                              aria-label={`${k} ${m.title}`}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
 
