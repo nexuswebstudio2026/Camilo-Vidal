@@ -2563,7 +2563,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "51",
-    "nombre": "Operacionales de administración",
+    "nombre": "Operacionales de administraci?n",
     "nivel": "grupo"
   },
   {
@@ -2924,6 +2924,26 @@ export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "5395",
     "nombre": "Gastos diversos",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "54",
+    "nombre": "Impuesto de renta y complementarios",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "5405",
+    "nombre": "Impuesto de renta y complementarios",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "59",
+    "nombre": "Ganancias y p?rdidas",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "5905",
+    "nombre": "Ganancias y p?rdidas",
     "nivel": "cuenta"
   },
   {
