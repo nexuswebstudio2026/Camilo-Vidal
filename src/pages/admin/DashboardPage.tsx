@@ -16,6 +16,7 @@ import { AdminTesoreriaSectionTab } from './AdminTesoreriaSectionTab';
 import { AdminTesoreriaIngresosTab } from './AdminTesoreriaIngresosTab';
 import { AdminTesoreriaGastosTab } from './AdminTesoreriaGastosTab';
 import { AdminTesoreriaCuentasTab } from './AdminTesoreriaCuentasTab';
+import { AdminTesoreriaContabilidadTab } from './AdminTesoreriaContabilidadTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
@@ -472,13 +473,7 @@ export function DashboardPage() {
                 {activeModule === 'tesoreria_gastos' && <AdminTesoreriaGastosTab />}
                 {activeModule === 'tesoreria_cxc' && <AdminTesoreriaCuentasTab kind="cobrar" />}
                 {activeModule === 'tesoreria_cxp' && <AdminTesoreriaCuentasTab kind="pagar" />}
-                {activeModule === 'tesoreria_contabilidad' && (
-                  <AdminTesoreriaSectionTab
-                    title="Contabilidad"
-                    description="Organización contable y conciliación de movimientos."
-                    items={['Libro auxiliar y soportes.', 'Conciliaciones y diferencias.', 'Preparación de reportes contables.']}
-                  />
-                )}
+                {activeModule === 'tesoreria_contabilidad' && <AdminTesoreriaContabilidadTab />}
                 {activeModule === 'tesoreria_estados' && (
                   <AdminTesoreriaSectionTab
                     title="Estados financieros"
