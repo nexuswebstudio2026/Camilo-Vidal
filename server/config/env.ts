@@ -31,6 +31,7 @@ export interface ServerConfig {
     managementPartsSheetName: string;
     tesoreriaSpreadsheetId: string | null;
     ingresosSheetName: string;
+    gastosSheetName: string;
     serviceAccountEmail: string | null;
     privateKey: string | null;
   };
@@ -140,6 +141,7 @@ export function loadServerConfig(): ServerConfig {
       managementPartsSheetName: process.env.GOOGLE_SHEETS_MANAGEMENT_PARTS_SHEET_NAME?.trim() || 'Partes de gestiones',
       tesoreriaSpreadsheetId,
       ingresosSheetName: process.env.GOOGLE_SHEETS_INGRESOS_SHEET_NAME?.trim() || 'Ingresos',
+      gastosSheetName: process.env.GOOGLE_SHEETS_GASTOS_SHEET_NAME?.trim() || 'Gastos',
       serviceAccountEmail,
       privateKey: privateKey ? privateKey.replace(/\\n/g, '\n') : null,
     },

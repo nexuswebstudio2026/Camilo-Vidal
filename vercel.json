@@ -80,6 +80,14 @@
       "destination": "/_pages/noindex.html"
     },
     {
+      "source": "/tesoreria/gastos",
+      "destination": "/_pages/noindex.html"
+    },
+    {
+      "source": "/gastos",
+      "destination": "/_pages/noindex.html"
+    },
+    {
       "source": "/nexuswebstudio",
       "destination": "/_pages/default.html"
     }

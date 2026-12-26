@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryIncomeRecord } from '../../shared/types';
+import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryExpenseRecord, TreasuryIncomeRecord } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
 import { resolveChristmasWindow } from '../../shared/christmas.js';
@@ -1723,6 +1723,130 @@ export class SheetsRepositoryService {
     if (!appendRes.ok) {
       const detail = await appendRes.text().catch(() => '');
       throw new Error(`No se pudo guardar el ingreso en Google Sheets (HTTP ${appendRes.status}). ${detail.slice(0, 180)}`);
+    }
+    return record;
+  }
+
+  private getTesoreriaGastosHeaders(): string[] {
+    return ['ID', 'Fecha de gasto', 'Descripción', 'Equipo / categoría', 'Tipo de gasto', 'Monto (COP)', 'Método de pago', 'Responsable', 'Soporte (URL)', 'Observaciones', 'Estado'];
+  }
+
+  private tesoreriaGastoToRow(record: TreasuryExpenseRecord): string[] {
+    return [
+      record.id,
+      record.fecha_gasto,
+      record.descripcion,
+      record.equipo_categoria,
+      record.tipo_gasto,
+      record.monto,
+      record.metodo_pago,
+      record.responsable,
+      record.soporte_url,
+      record.observaciones,
+      record.estado,
+    ];
+  }
+
+  private async ensureGastosSheet(token: string): Promise<string> {
+    const { tesoreriaSpreadsheetId, gastosSheetName } = this.config.googleSheets;
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}`;
+    const metadataRes = await fetch(`${baseUrl}?fields=sheets.properties(sheetId,title)`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!metadataRes.ok) throw new Error(`No se pudieron consultar las hojas de tesorería (HTTP ${metadataRes.status}).`);
+    const metadata = (await metadataRes.json()) as { sheets?: Array<{ properties?: { sheetId?: number; title?: string } }> };
+    const existing = metadata.sheets?.find((sheet) => sheet.properties?.title === gastosSheetName);
+    if (!existing) {
+      const createRes = await fetch(`${baseUrl}:batchUpdate`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requests: [{ addSheet: { properties: { title: gastosSheetName, gridProperties: { frozenRowCount: 1 } } } }] }),
+      });
+      if (!createRes.ok) throw new Error(`No se pudo crear la hoja ${gastosSheetName} (HTTP ${createRes.status}).`);
+    }
+    const headerRange = encodeURIComponent(`'${gastosSheetName.replace(/'/g, "''")}'!A1:K1`);
+    const headerRes = await fetch(`${baseUrl}/values/${headerRange}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!headerRes.ok) throw new Error(`No se pudieron leer los encabezados de ${gastosSheetName} (HTTP ${headerRes.status}).`);
+    const headerBody = (await headerRes.json()) as { values?: string[][] };
+    const current = (headerBody.values?.[0] || []).map((v) => String(v || '').trim());
+    if (current.length === 0) {
+      const initRes = await fetch(`${baseUrl}/values/${encodeURIComponent(`'${gastosSheetName.replace(/'/g, "''")}'!A1`)}?valueInputOption=RAW`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values: [this.getTesoreriaGastosHeaders()] }),
+      });
+      if (!initRes.ok) throw new Error(`No se pudieron crear los encabezados de ${gastosSheetName} (HTTP ${initRes.status}).`);
+    }
+    return gastosSheetName;
+  }
+
+  private async readGastosRecords(): Promise<TreasuryExpenseRecord[]> {
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureGastosSheet(token);
+    const range = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A1:K1000`);
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}/values/${range}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`No se pudieron leer los gastos (HTTP ${response.status}).`);
+    const body = (await response.json()) as { values?: string[][] };
+    const rows = body.values || [];
+    const headers = (rows[0] || []).map((value) => this.normalizeHeader(String(value || '')));
+    const index = (...names: string[]) => {
+      for (const name of names) {
+        const i = headers.indexOf(this.normalizeHeader(name));
+        if (i >= 0) return i;
+      }
+      return -1;
+    };
+    const read = (row: string[], ...names: string[]) => {
+      const i = index(...names);
+      return i >= 0 ? String(row[i] ?? '').trim() : '';
+    };
+    return rows.slice(1).flatMap((row) => {
+      const id = read(row, 'id');
+      const fecha = read(row, 'fecha_gasto', 'fecha de gasto');
+      const descripcion = read(row, 'descripcion', 'descripción');
+      if (!id && !fecha && !descripcion) return [];
+      return [{
+        id: id || crypto.randomUUID(),
+        fecha_gasto: fecha,
+        descripcion,
+        equipo_categoria: read(row, 'equipo_categoria', 'equipo / categoria', 'equipo / categoría', 'categoria'),
+        tipo_gasto: read(row, 'tipo_gasto', 'tipo de gasto'),
+        monto: read(row, 'monto', 'monto_cop', 'monto (cop)'),
+        metodo_pago: read(row, 'metodo_pago', 'metodo de pago', 'método de pago'),
+        responsable: read(row, 'responsable'),
+        soporte_url: read(row, 'soporte_url', 'soporte (url)', 'soporte'),
+        observaciones: read(row, 'observaciones'),
+        estado: read(row, 'estado') || 'Registrado',
+      } satisfies TreasuryExpenseRecord];
+    });
+  }
+
+  async getTreasuryGastos(): Promise<TreasuryExpenseRecord[]> {
+    return this.readGastosRecords();
+  }
+
+  async createTreasuryGasto(input: Omit<TreasuryExpenseRecord, 'id'>): Promise<TreasuryExpenseRecord> {
+    const records = await this.readGastosRecords();
+    const nextNum = records.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+    const record: TreasuryExpenseRecord = { ...input, id: String(nextNum) };
+    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+    const token = await this.getServiceAccountAccessToken();
+    const sheetName = await this.ensureGastosSheet(token);
+    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId!)}`;
+    const appendRange = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A:K`);
+    const appendRes = await fetch(`${baseUrl}/values/${appendRange}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: [this.tesoreriaGastoToRow(record)] }),
+    });
+    if (!appendRes.ok) {
+      const detail = await appendRes.text().catch(() => '');
+      throw new Error(`No se pudo guardar el gasto en Google Sheets (HTTP ${appendRes.status}). ${detail.slice(0, 180)}`);
     }
     return record;
   }

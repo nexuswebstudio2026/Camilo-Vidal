@@ -14,6 +14,7 @@ import { AdminAdministrationTab } from './AdminAdministrationTab';
 import { AdminTesoreriaTab } from './AdminTesoreriaTab';
 import { AdminTesoreriaSectionTab } from './AdminTesoreriaSectionTab';
 import { AdminTesoreriaIngresosTab } from './AdminTesoreriaIngresosTab';
+import { AdminTesoreriaGastosTab } from './AdminTesoreriaGastosTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
@@ -81,6 +82,9 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   if (normalized === '/dashboard/ingresos' || normalized === '/dashboard/tesoreria/ingresos') {
     return 'tesoreria_ingresos';
   }
+  if (normalized === '/dashboard/gastos' || normalized === '/dashboard/tesoreria/gastos') {
+    return 'tesoreria_gastos';
+  }
   return 'inicio';
 }
 
@@ -100,7 +104,7 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      setActiveModule((prev) => (prev === 'tesoreria_ingresos' ? 'inicio' : prev));
+      setActiveModule((prev) => (prev === 'tesoreria_ingresos' || prev === 'tesoreria_gastos' ? 'inicio' : prev));
     }
   }, [location.pathname]);
 
@@ -109,6 +113,10 @@ export function DashboardPage() {
     if (next === 'tesoreria_ingresos') {
       if (location.pathname !== '/dashboard/ingresos') {
         navigate('/dashboard/ingresos', { replace: true });
+      }
+    } else if (next === 'tesoreria_gastos') {
+      if (location.pathname !== '/dashboard/tesoreria/gastos') {
+        navigate('/dashboard/tesoreria/gastos', { replace: true });
       }
     } else if (location.pathname !== '/dashboard') {
       navigate('/dashboard', { replace: true });
@@ -438,13 +446,7 @@ export function DashboardPage() {
                 {activeModule === 'administracion' && <AdminAdministrationTab />}
 
                 {activeModule === 'tesoreria_ingresos' && <AdminTesoreriaIngresosTab />}
-                {activeModule === 'tesoreria_gastos' && (
-                  <AdminTesoreriaSectionTab
-                    title="Gastos"
-                    description="Registro y control de gastos y obligaciones."
-                    items={['Salidas registradas con soporte.', 'Clasificación por frente/proyecto.', 'Control de pagos y vencimientos.']}
-                  />
-                )}
+                {activeModule === 'tesoreria_gastos' && <AdminTesoreriaGastosTab />}
                 {activeModule === 'tesoreria_contabilidad' && (
                   <AdminTesoreriaSectionTab
                     title="Contabilidad"

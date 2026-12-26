@@ -158,6 +158,20 @@ export interface TreasuryIncomeRecord {
   estado: string;
 }
 
+export interface TreasuryExpenseRecord {
+  id: string;
+  fecha_gasto: string;
+  descripcion: string;
+  equipo_categoria: string;
+  tipo_gasto: string;
+  monto: string;
+  metodo_pago: string;
+  responsable: string;
+  soporte_url: string;
+  observaciones: string;
+  estado: string;
+}
+
 export interface SocialLinkItem {
   id: string;
   network: 'Facebook' | 'Instagram' | 'X' | 'TikTok' | 'Threads' | 'YouTube' | 'WhatsApp' | string;
