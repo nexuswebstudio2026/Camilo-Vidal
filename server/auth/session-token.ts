@@ -7,7 +7,7 @@ export interface SessionPayload {
 }
 
 export const SESSION_COOKIE_NAME = 'acv_session';
-export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 horas
+export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 días
 
 export function hashPassword(password: string, existingSalt?: string): string {
   const salt = existingSalt || crypto.randomBytes(16).toString('hex');

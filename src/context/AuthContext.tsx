@@ -137,11 +137,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(data);
         return data;
       }
+      // Only clear session on explicit auth rejection. Transient server errors
+      // should not log the user out.
+      if (res.status === 401 || res.status === 403) {
+        const unauth: AuthSessionState = { ...DEFAULT_SESSION };
+        setFallbackToken(null);
+        setSession(unauth);
+        return unauth;
+      }
+      if (token) {
+        let fallback: AuthSessionState = { ...DEFAULT_SESSION, authenticated: true, username: null };
+        setSession((prev) => {
+          fallback = prev.authenticated ? prev : { ...prev, authenticated: true };
+          return fallback;
+        });
+        return fallback;
+      }
       const unauth: AuthSessionState = { ...DEFAULT_SESSION };
-      setFallbackToken(null);
       setSession(unauth);
       return unauth;
     } catch {
+      // Network glitch: keep existing token/session instead of forcing logout.
+      const token = fallbackTokenRef.current;
+      if (token) {
+        let fallback: AuthSessionState = { ...DEFAULT_SESSION, authenticated: true, username: null };
+        setSession((prev) => {
+          fallback = prev.authenticated ? prev : { ...prev, authenticated: true };
+          return fallback;
+        });
+        return fallback;
+      }
       const unauth: AuthSessionState = { ...DEFAULT_SESSION };
       setSession(unauth);
       return unauth;
