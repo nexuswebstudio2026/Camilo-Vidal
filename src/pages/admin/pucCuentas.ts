@@ -2953,7 +2953,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "61",
-    "nombre": "Costo de ventas y de prestación de servicios",
+    "nombre": "Costo de ventas y de prestaci?n de servicios",
     "nivel": "grupo"
   },
   {
