@@ -171,12 +171,11 @@ export function AdminTesoreriaLibroDiarioTab() {
 
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
         <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
-          <h3 className="text-sm font-semibold text-[var(--text-ink)]">Movimientos registrados</h3>
+          <h3 className="text-sm font-semibold text-[var(--text-ink)]">Libro Diario — movimientos registrados</h3>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Encabezado: Fecha, Comprobante, Descripción, Código PUC, Cuenta contable, Débito, Crédito.</p>
         </div>
         {loading ? (
           <p className="p-4 text-sm text-[var(--text-muted)]">Cargando libro diario...</p>
-        ) : records.length === 0 ? (
-          <p className="p-4 text-sm text-[var(--text-muted)]">No hay movimientos registrados todavía.</p>
         ) : (
           <div className="overflow-auto">
             <table className="min-w-full text-sm">
@@ -192,20 +191,26 @@ export function AdminTesoreriaLibroDiarioTab() {
                 </tr>
               </thead>
               <tbody>
-                {records.map((r) => (
-                  <tr key={r.id} className="border-t border-[var(--border-hairline)] align-top">
-                    <td className="px-4 py-3 text-[var(--text-ink)] whitespace-nowrap">{r.fecha || '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{r.comprobante || '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-ink)] min-w-[220px]">
-                      <div>{r.descripcion || '—'}</div>
-                      <div className="text-xs text-[var(--text-muted)] mt-0.5">{[r.tercero, r.detalle].filter(Boolean).join(' · ')}</div>
-                    </td>
-                    <td className="px-4 py-3 text-[var(--text-ink)] whitespace-nowrap">{r.codigo_puc || '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] min-w-[180px]">{r.cuenta_contable || '—'}</td>
-                    <td className="px-4 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.debito)}</td>
-                    <td className="px-4 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.credito)}</td>
+                {records.length === 0 ? (
+                  <tr>
+                    <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={7}>No hay movimientos registrados todavía.</td>
                   </tr>
-                ))}
+                ) : (
+                  records.map((r) => (
+                    <tr key={r.id} className="border-t border-[var(--border-hairline)] align-top">
+                      <td className="px-4 py-3 text-[var(--text-ink)] whitespace-nowrap">{r.fecha || '—'}</td>
+                      <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{r.comprobante || '—'}</td>
+                      <td className="px-4 py-3 text-[var(--text-ink)] min-w-[220px]">
+                        <div>{r.descripcion || '—'}</div>
+                        <div className="text-xs text-[var(--text-muted)] mt-0.5">{[r.tercero, r.detalle].filter(Boolean).join(' · ')}</div>
+                      </td>
+                      <td className="px-4 py-3 text-[var(--text-ink)] whitespace-nowrap">{r.codigo_puc || '—'}</td>
+                      <td className="px-4 py-3 text-[var(--text-muted)] min-w-[180px]">{r.cuenta_contable || '—'}</td>
+                      <td className="px-4 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.debito)}</td>
+                      <td className="px-4 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.credito)}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
