@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
+type LoginMode = 'admin' | 'tesoreria';
+interface TesoreriaMemberOption { role: string; title: string; enabled: boolean; }
+
 export function LoginPage() {
-  const { session, loading, login, setupInitialAdmin, logout } = useAuth();
+  const { session, loading, login, loginTesoreria, setupInitialAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -15,6 +18,9 @@ export function LoginPage() {
       ? `${fromState.pathname}${fromState.search ?? ''}`
       : '/dashboard';
 
+  const [mode, setMode] = useState<LoginMode>('admin');
+  const [tesoreriaMembers, setTesoreriaMembers] = useState<TesoreriaMemberOption[]>([]);
+  const [tesoreriaRole, setTesoreriaRole] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -27,6 +33,23 @@ export function LoginPage() {
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+
+  useEffect(() => {
+    if (mode !== 'tesoreria' || tesoreriaMembers.length > 0) return;
+    void (async () => {
+      try {
+        const res = await fetch('/api/auth/tesoreria-members');
+        const data = await res.json();
+        if (res.ok && Array.isArray(data.members)) {
+          setTesoreriaMembers(data.members);
+          const firstEnabled = data.members.find((m: TesoreriaMemberOption) => m.enabled);
+          if (firstEnabled) setTesoreriaRole(firstEnabled.role);
+        }
+      } catch {
+        // ignore
+      }
+    })();
+  }, [mode, tesoreriaMembers.length]);
   const [error, setError] = useState<string | null>(() =>
     searchParams.get('motivo') === 'sesion'
       ? 'Tu sesión administrativa expiró o no pudo validarse. Inicia sesión nuevamente para ingresar al panel.'
@@ -38,6 +61,22 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (mode === 'tesoreria') {
+      if (!tesoreriaRole || !password) {
+        setError('Selecciona tu miembro e ingresa la contraseña.');
+        return;
+      }
+      setSubmitting(true);
+      const res = await loginTesoreria(tesoreriaRole, password);
+      setSubmitting(false);
+      if (!res.ok) {
+        setError(res.error || 'No fue posible autenticar.');
+        return;
+      }
+      navigate('/dashboard/tesoreria/funciones', { replace: true });
+      return;
+    }
 
     if (!username.trim() || !password) {
       setError('Completa tu usuario y contraseña.');
@@ -142,6 +181,7 @@ export function LoginPage() {
   }
 
   if (session.authenticated) {
+    const isTesoreria = session.kind === 'tesoreria';
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
         <div className="surface card-pad space-y-5">
@@ -149,17 +189,19 @@ export function LoginPage() {
             Sesión activa
           </p>
           <h1 className="font-editorial text-3xl font-semibold text-[var(--text-ink)]">
-            Bienvenido, {session.username}
+            Bienvenido, {session.displayName || session.username}
           </h1>
           <p className="text-sm text-[var(--text-muted)]">
-            Tu sesión administrativa está activa mediante cookie segura HttpOnly. Puedes ingresar al panel privado o cerrar sesión.
+            {isTesoreria
+              ? 'Tu sesión del equipo de tesorería está activa. Puedes ingresar al módulo de tesorería o cerrar sesión.'
+              : 'Tu sesión administrativa está activa mediante cookie segura HttpOnly. Puedes ingresar al panel privado o cerrar sesión.'}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              to="/dashboard"
+              to={isTesoreria ? '/dashboard/tesoreria/funciones' : '/dashboard'}
               className="btn btn-primary"
             >
-              Ir al panel privado
+              {isTesoreria ? 'Ir a Tesorería' : 'Ir al panel privado'}
             </Link>
             <button
               type="button"
@@ -234,25 +276,53 @@ export function LoginPage() {
           </div>
         ) : (
         <>
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+          <button type="button" onClick={() => { setMode('admin'); setError(null); }} className={`px-3 py-2 text-sm rounded-md transition-colors ${mode === 'admin' ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]' : 'text-[var(--text-muted)]'}`}>Administrador</button>
+          <button type="button" onClick={() => { setMode('tesoreria'); setError(null); }} className={`px-3 py-2 text-sm rounded-md transition-colors ${mode === 'tesoreria' ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]' : 'text-[var(--text-muted)]'}`}>Equipo Tesorería</button>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <div className="space-y-1.5">
-            <label htmlFor="login-username" className="block text-xs font-semibold text-[var(--text-ink)]">
-              Usuario administrador
-            </label>
-            <input
-              id="login-username"
-              type="text"
-              autoComplete="username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="input"
-              placeholder="Usuario"
-            />
-          </div>
+          {mode === 'tesoreria' ? (
+            <div className="space-y-1.5">
+              <label htmlFor="login-tesoreria-role" className="block text-xs font-semibold text-[var(--text-ink)]">
+                Miembro del equipo
+              </label>
+              <select
+                id="login-tesoreria-role"
+                required
+                value={tesoreriaRole}
+                onChange={(e) => setTesoreriaRole(e.target.value)}
+                className="input"
+              >
+                <option value="">Selecciona tu usuario</option>
+                {tesoreriaMembers.map((m) => (
+                  <option key={m.role} value={m.role} disabled={!m.enabled}>
+                    {m.title}{!m.enabled ? ' (sin acceso habilitado)' : ''}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-[var(--text-muted)]">El gerente habilita tu acceso y contraseña desde el panel.</p>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <label htmlFor="login-username" className="block text-xs font-semibold text-[var(--text-ink)]">
+                Usuario administrador
+              </label>
+              <input
+                id="login-username"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="input"
+                placeholder="Usuario"
+              />
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <label htmlFor="login-password" className="block text-xs font-semibold text-[var(--text-ink)]">
@@ -262,7 +332,7 @@ export function LoginPage() {
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
-                autoComplete={isSetupMode ? 'new-password' : 'current-password'}
+                autoComplete={isSetupMode && mode === 'admin' ? 'new-password' : 'current-password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -275,7 +345,7 @@ export function LoginPage() {
             </div>
           </div>
 
-          {isSetupMode && (
+          {mode === 'admin' && isSetupMode && (
             <div className="space-y-1.5">
               <label
                 htmlFor="login-confirm-password"
@@ -307,12 +377,14 @@ export function LoginPage() {
           >
             {submitting
               ? 'Verificando...'
-              : isSetupMode
-                ? 'Registrar y entrar al panel'
-                : 'Ingresar al panel'}
+              : mode === 'tesoreria'
+                ? 'Ingresar a Tesorería'
+                : isSetupMode
+                  ? 'Registrar y entrar al panel'
+                  : 'Ingresar al panel'}
           </button>
         </form>
-        {!isSetupMode && !session.envConfigured && (
+        {mode === 'admin' && !isSetupMode && !session.envConfigured && (
           <button type="button" onClick={() => void beginRecovery()} disabled={submitting} className="w-full text-sm text-[var(--text-muted)] hover:text-[var(--accent-gold)] disabled:opacity-60 cursor-pointer">
             {submitting ? 'Preparando recuperación...' : '¿Olvidaste tu contraseña?'}
           </button>

@@ -18,6 +18,7 @@ interface TesoreriaTeam {
 
 type CrudPerms = { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean };
 type PermsMap = Record<string, CrudPerms>;
+type UserAccess = { role: string; displayName: string; enabled: boolean; hasPassword: boolean };
 
 const DEFAULT_PERMS: CrudPerms = { canCreate: true, canRead: true, canUpdate: true, canDelete: true };
 
@@ -39,6 +40,10 @@ export function AdminTesoreriaTab() {
   const [perms, setPerms] = useState<PermsMap>({});
   const [permsSaving, setPermsSaving] = useState(false);
   const [permsMsg, setPermsMsg] = useState('');
+  const [users, setUsers] = useState<Record<string, UserAccess>>({});
+  const [accessPassword, setAccessPassword] = useState('');
+  const [accessSaving, setAccessSaving] = useState(false);
+  const [accessMsg, setAccessMsg] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -46,13 +51,15 @@ export function AdminTesoreriaTab() {
       setLoading(true);
       setError('');
       try {
-        const [teamRes, permsRes] = await Promise.all([
+        const [teamRes, permsRes, usersRes] = await Promise.all([
           authFetch('/api/admin/tesoreria/members'),
           authFetch('/api/admin/tesoreria/permissions'),
+          authFetch('/api/admin/tesoreria/users'),
         ]);
         const teamData = await teamRes.json();
         if (!teamRes.ok) throw new Error(teamData.error || 'No se pudo cargar el equipo de tesorería.');
         const permsData = permsRes.ok ? await permsRes.json() : { members: {} };
+        const usersData = usersRes.ok ? await usersRes.json() : { members: [] };
         if (!active) return;
         const nextTeam = teamData as TesoreriaTeam;
         const rawPerms = ((permsData || {}).members || {}) as Record<string, Partial<CrudPerms>>;
@@ -60,8 +67,11 @@ export function AdminTesoreriaTab() {
         for (const m of nextTeam.members) {
           merged[m.role] = normalizePerms(rawPerms[m.role] ?? DEFAULT_PERMS);
         }
+        const userMap: Record<string, UserAccess> = {};
+        for (const u of ((usersData.members || []) as UserAccess[])) userMap[u.role] = u;
         setTeam(nextTeam);
         setPerms(merged);
+        setUsers(userMap);
         setSelectedRole((prev) => prev || nextTeam.members[0]?.role || '');
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : 'Error cargando el equipo de tesorería.');
@@ -98,6 +108,29 @@ export function AdminTesoreriaTab() {
       setPermsMsg(err instanceof Error ? err.message : 'Error al guardar permisos.');
     } finally {
       setPermsSaving(false);
+    }
+  }
+
+  async function saveAccess(role: string, enabled: boolean, password?: string) {
+    setAccessSaving(true);
+    setAccessMsg('');
+    try {
+      const res = await authFetch('/api/admin/tesoreria/users', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role, enabled, password: password || undefined, displayName: team?.members.find((m) => m.role === role)?.title || role }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No se pudo guardar el acceso.');
+      const userMap: Record<string, UserAccess> = {};
+      for (const u of ((data.members || []) as UserAccess[])) userMap[u.role] = u;
+      setUsers(userMap);
+      setAccessPassword('');
+      setAccessMsg('Acceso actualizado.');
+    } catch (err) {
+      setAccessMsg(err instanceof Error ? err.message : 'Error al guardar acceso.');
+    } finally {
+      setAccessSaving(false);
     }
   }
 
@@ -239,6 +272,43 @@ export function AdminTesoreriaTab() {
                   </div>
                 ) : (
                   <p className="text-sm text-[var(--text-muted)]">No hay un miembro seleccionado.</p>
+                )}
+
+                {selected && (
+                  <div className="border-t border-[var(--border-hairline)] pt-4 space-y-3">
+                    <h4 className="text-sm font-semibold text-[var(--text-ink)]">Acceso al panel</h4>
+                    <p className="text-xs text-[var(--text-muted)]">Habilita el acceso de este miembro a <span className="font-mono">/tesoreria</span> y asigna una contraseña.</p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="inline-flex items-center gap-2 text-sm text-[var(--text-ink)]">
+                        <input
+                          type="checkbox"
+                          checked={users[selected.role]?.enabled ?? false}
+                          onChange={(e) => void saveAccess(selected.role, e.target.checked)}
+                          className="h-4 w-4 rounded border-[var(--border-hairline)] accent-[var(--brand-green)]"
+                        />
+                        Acceso habilitado
+                      </label>
+                      <span className="text-xs text-[var(--text-muted)]">{users[selected.role]?.hasPassword ? 'Contraseña configurada' : 'Sin contraseña'}</span>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="password"
+                        value={accessPassword}
+                        onChange={(e) => setAccessPassword(e.target.value)}
+                        placeholder="Nueva contraseña del miembro"
+                        className="flex-1 px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]"
+                      />
+                      <button
+                        type="button"
+                        disabled={accessSaving || !accessPassword}
+                        onClick={() => void saveAccess(selected.role, users[selected.role]?.enabled ?? true, accessPassword)}
+                        className="px-3 py-2 rounded-lg bg-[var(--brand-green)] text-white text-sm font-medium hover:opacity-90 disabled:opacity-60"
+                      >
+                        {accessSaving ? 'Guardando...' : 'Guardar acceso'}
+                      </button>
+                    </div>
+                    {accessMsg && <p className={`text-sm ${accessMsg.includes('actualizado') ? 'text-[var(--brand-green)]' : 'text-red-600'}`}>{accessMsg}</p>}
+                  </div>
                 )}
 
                 {team.rules.length > 0 && (

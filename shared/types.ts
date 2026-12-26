@@ -278,4 +278,13 @@ export interface AuthSessionState {
   username: string | null;
   needsInitialSetup: boolean;
   envConfigured: boolean;
+  kind?: 'admin' | 'tesoreria';
+  role?: string | null;
+  displayName?: string | null;
+  permissions?: {
+    canCreate: boolean;
+    canRead: boolean;
+    canUpdate: boolean;
+    canDelete: boolean;
+  } | null;
 }

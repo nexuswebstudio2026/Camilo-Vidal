@@ -1,9 +1,14 @@
 import crypto from 'node:crypto';
 
+export type SessionKind = 'admin' | 'tesoreria';
+
 export interface SessionPayload {
   sub: string;
   iat: number;
   exp: number;
+  kind?: SessionKind;
+  role?: string;
+  name?: string;
 }
 
 export const SESSION_COOKIE_NAME = 'acv_session';
@@ -44,16 +49,26 @@ function base64UrlDecode(input: string): Buffer {
   return Buffer.from(padded + '='.repeat(padLen), 'base64');
 }
 
+export interface SignSessionOptions {
+  kind?: SessionKind;
+  role?: string;
+  name?: string;
+}
+
 export function signSessionToken(
   username: string,
   secret: string,
   nowSeconds = Math.floor(Date.now() / 1000),
-  ttlSeconds = SESSION_TTL_SECONDS
+  ttlSeconds = SESSION_TTL_SECONDS,
+  options: SignSessionOptions = {}
 ): string {
   const payload: SessionPayload = {
     sub: username,
     iat: nowSeconds,
     exp: nowSeconds + ttlSeconds,
+    kind: options.kind || 'admin',
+    ...(options.role ? { role: options.role } : {}),
+    ...(options.name ? { name: options.name } : {}),
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = crypto
@@ -90,6 +105,8 @@ export function verifySessionToken(
     if (payload.exp <= nowSeconds) {
       return null;
     }
+    // Backward compat: old tokens without kind are admin.
+    if (payload.kind !== 'tesoreria') payload.kind = 'admin';
     return payload;
   } catch {
     return null;

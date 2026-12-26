@@ -132,11 +132,17 @@ export function DashboardPage() {
   const { refreshPublicData } = usePublicData();
   const location = useLocation();
   const navigate = useNavigate();
+  const isTesoreriaUser = session.kind === 'tesoreria';
+  const navItems = isTesoreriaUser ? NAV_ITEMS.filter((e) => e.kind === 'group' && e.id === 'tesoreria') : NAV_ITEMS;
 
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
-  const [activeModule, setActiveModule] = useState<AdminModule>(() => resolveModuleFromPath(location.pathname));
+  const [activeModule, setActiveModule] = useState<AdminModule>(() => {
+    const from = resolveModuleFromPath(location.pathname);
+    if (from !== 'inicio') return from;
+    return session.kind === 'tesoreria' ? 'tesoreria_funciones' : 'inicio';
+  });
 
   useEffect(() => {
     const fromPath = resolveModuleFromPath(location.pathname);
@@ -200,6 +206,16 @@ export function DashboardPage() {
       navigate('/dashboard', { replace: true });
     }
   }, [location.pathname, navigate]);
+
+  useEffect(() => {
+    if (!isTesoreriaUser) return;
+    if (!String(activeModule).startsWith('tesoreria_')) {
+      setActiveModule('tesoreria_funciones');
+      if (location.pathname !== '/dashboard/tesoreria/funciones') {
+        navigate('/dashboard/tesoreria/funciones', { replace: true });
+      }
+    }
+  }, [isTesoreriaUser, activeModule, location.pathname, navigate]);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ tesoreria: true, vida_camilo: true });
   const [records, setRecords] = useState<PoliticalRecord[]>([]);
   const [sheetsStatus, setSheetsStatus] = useState<SheetsStatusInfo | null>(null);
@@ -211,6 +227,10 @@ export function DashboardPage() {
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const loadAdminData = useCallback(async (forceSync = false) => {
+    if (isTesoreriaUser) {
+      setLoadingData(false);
+      return;
+    }
     setDataError(null);
     try {
       const url = forceSync ? '/api/admin/records?sync=1' : '/api/admin/records';
@@ -231,7 +251,7 @@ export function DashboardPage() {
     } finally {
       setLoadingData(false);
     }
-  }, [authFetch, navigate]);
+  }, [authFetch, navigate, isTesoreriaUser]);
 
   useEffect(() => {
     if (session.authenticated) {
@@ -382,7 +402,7 @@ export function DashboardPage() {
             )}
 
             <nav className="space-y-1.5">
-              {NAV_ITEMS.map((entry) => {
+              {navItems.map((entry) => {
                 const Icon = entry.icon;
                 if (entry.kind === 'item') {
                   const isActive = activeModule === entry.id;

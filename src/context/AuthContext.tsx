@@ -13,6 +13,7 @@ interface AuthContextValue {
   loading: boolean;
   refreshSession: () => Promise<AuthSessionState>;
   login: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  loginTesoreria: (role: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   setupInitialAdmin: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -219,6 +220,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           username: data.username,
           needsInitialSetup: Boolean(data.needsInitialSetup),
           envConfigured: Boolean(data.envConfigured),
+          kind: data.kind || 'admin',
+          role: data.role ?? null,
+          displayName: data.displayName ?? null,
+          permissions: data.permissions ?? null,
+        });
+        setLoading(false);
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Error de conexión al intentar iniciar sesión.' };
+      }
+    },
+    [verifyCookieOrStoreFallback]
+  );
+
+  const loginTesoreria = useCallback(
+    async (role: string, password: string) => {
+      try {
+        const res = await fetch('/api/auth/login-tesoreria', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ role, password }),
+        });
+        const data = (await res.json()) as LoginResponse;
+        if (!res.ok) {
+          return { ok: false, error: data.error || 'No se pudo iniciar sesión.' };
+        }
+        await verifyCookieOrStoreFallback(data.sessionToken);
+        setSession({
+          authenticated: true,
+          username: data.username,
+          needsInitialSetup: Boolean(data.needsInitialSetup),
+          envConfigured: Boolean(data.envConfigured),
+          kind: data.kind || 'tesoreria',
+          role: data.role ?? null,
+          displayName: data.displayName ?? null,
+          permissions: data.permissions ?? null,
         });
         setLoading(false);
         return { ok: true };
@@ -278,6 +316,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         refreshSession,
         login,
+        loginTesoreria,
         setupInitialAdmin,
         logout,
         authFetch,

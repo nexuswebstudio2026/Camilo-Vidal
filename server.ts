@@ -390,6 +390,46 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     });
   });
 
+  app.get('/api/auth/tesoreria-members', (_req, res) => {
+    try {
+      const equipoPath = path.join(process.cwd(), 'Junta Directiva - Camilo Vidal', 'equipos', 'financiero-contable', 'equipo.json');
+      const raw = fs.existsSync(equipoPath) ? JSON.parse(fs.readFileSync(equipoPath, 'utf8')) as Record<string, unknown> : null;
+      const members = Array.isArray(raw?.members)
+        ? (raw!.members as Array<Record<string, unknown>>).map((m) => ({ role: String(m.role || ''), title: String(m.title || '') }))
+        : [];
+      const users = authService.listTesoreriaUsers();
+      const enabledSet = new Set(users.filter((u) => u.enabled && u.hasPassword).map((u) => u.role));
+      res.json({
+        team: String(raw?.team || 'Tesorería'),
+        members: members.map((m) => ({ ...m, enabled: enabledSet.has(m.role) })),
+      });
+    } catch {
+      res.status(500).json({ error: 'No se pudo cargar el equipo de tesorería.' });
+    }
+  });
+
+  app.post('/api/auth/login-tesoreria', (req, res) => {
+    const role = typeof req.body?.role === 'string' ? req.body.role : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const result = authService.verifyTesoreriaMember(role, password);
+    if (!result.ok || !result.role) {
+      res.status(401).json({ error: result.error || 'Credenciales inválidas.' });
+      return;
+    }
+    const sessionToken = authService.issueSessionCookie(req, res, result.role, {
+      kind: 'tesoreria',
+      role: result.role,
+      name: result.displayName || result.role,
+    });
+    const state = authService.getSessionState(req);
+    res.json({
+      ...state,
+      authenticated: true,
+      username: result.role,
+      sessionToken,
+    });
+  });
+
   app.post('/api/auth/logout', (req, res) => {
     authService.clearSessionCookie(req, res);
     res.json({ ok: true });
@@ -398,6 +438,34 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   // Protected Admin API routes
   const adminRouter = express.Router();
   adminRouter.use(authService.requireAuth);
+  adminRouter.use((req: any, res, next) => {
+    const auth = req.auth;
+    if (auth?.kind === 'tesoreria') {
+      const path = String(req.path || '');
+      if (!path.startsWith('/tesoreria')) {
+        res.status(403).json({ error: 'No autorizado para este módulo.' });
+        return;
+      }
+      const role = String(auth.role || '');
+      const perms = authService.getTesoreriaPermissions(role);
+      const method = req.method.toUpperCase();
+      const needs = method === 'GET' ? 'canRead' : method === 'POST' ? 'canCreate' : (method === 'PUT' || method === 'PATCH') ? 'canUpdate' : method === 'DELETE' ? 'canDelete' : null;
+      // Allow permissions endpoint read for self? manager config is PUT; block updates by members.
+      if (path === '/tesoreria/permissions' && method !== 'GET') {
+        res.status(403).json({ error: 'Solo el administrador/gerente puede configurar permisos.' });
+        return;
+      }
+      if (path === '/tesoreria/users') {
+        res.status(403).json({ error: 'Solo el administrador puede gestionar accesos.' });
+        return;
+      }
+      if (needs && !perms[needs]) {
+        res.status(403).json({ error: 'No tienes permiso para esta acción.' });
+        return;
+      }
+    }
+    next();
+  });
 
   adminRouter.get('/records', async (req, res) => {
     const forceSync = req.query.sync === '1';
@@ -775,6 +843,25 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     fs.mkdirSync(path.dirname(tesoreriaPermsPath), { recursive: true });
     fs.writeFileSync(tesoreriaPermsPath, JSON.stringify(data, null, 2), 'utf8');
   };
+
+  adminRouter.get('/tesoreria/users', (_req, res) => {
+    res.json({ members: authService.listTesoreriaUsers() });
+  });
+
+  adminRouter.put('/tesoreria/users', (req, res) => {
+    const body = (req.body || {}) as { role?: string; displayName?: string; password?: string; enabled?: boolean };
+    const result = authService.upsertTesoreriaUser({
+      role: String(body.role || ''),
+      displayName: typeof body.displayName === 'string' ? body.displayName : undefined,
+      password: typeof body.password === 'string' ? body.password : undefined,
+      enabled: typeof body.enabled === 'boolean' ? body.enabled : undefined,
+    });
+    if (!result.ok) {
+      res.status(400).json({ error: result.error || 'No se pudo guardar el acceso.' });
+      return;
+    }
+    res.json({ ok: true, members: authService.listTesoreriaUsers() });
+  });
 
   adminRouter.get('/tesoreria/permissions', (_req, res) => {
     res.json(readTesoreriaPerms());

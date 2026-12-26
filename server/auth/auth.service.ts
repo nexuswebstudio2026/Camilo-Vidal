@@ -13,6 +13,7 @@ import {
   verifyPassword,
   verifySessionToken,
 } from './session-token.js';
+import type { SessionPayload } from './session-token.js';
 
 interface StoredAdminAuth {
   username: string;
@@ -20,19 +21,30 @@ interface StoredAdminAuth {
   createdAt: string;
 }
 
+export interface TesoreriaUserRecord {
+  role: string;
+  displayName: string;
+  passwordHash: string;
+  enabled: boolean;
+  updatedAt: string;
+}
+
 export interface AuthenticatedRequest extends Request {
   adminUser?: string;
+  auth?: SessionPayload;
 }
 
 export class AuthService {
   private readonly authFile: string;
   private readonly recoveryFile: string;
+  private readonly tesoreriaUsersFile: string;
   private envPasswordHash: string | null = null;
 
   constructor(private readonly config: ServerConfig) {
     fs.mkdirSync(config.dataDir, { recursive: true });
     this.authFile = path.join(config.dataDir, 'admin-auth.json');
     this.recoveryFile = path.join(config.dataDir, 'admin-recovery.json');
+    this.tesoreriaUsersFile = path.join(config.dataDir, 'tesoreria-users.json');
 
     const isScryptHash =
       Boolean(config.adminPasswordHash) &&
@@ -84,14 +96,45 @@ export class AuthService {
     return null;
   }
 
+  private readTesoreriaPerms(): Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> {
+    const p = path.join(this.config.dataDir, 'tesoreria-permissions.json');
+    if (!fs.existsSync(p)) return {};
+    try {
+      const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as { members?: Record<string, any> };
+      return (parsed && parsed.members && typeof parsed.members === 'object') ? parsed.members : {};
+    } catch {
+      return {};
+    }
+  }
+
+  getTesoreriaPermissions(role: string): { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean } {
+    const perms = this.readTesoreriaPerms();
+    const p = perms[role];
+    // Default: full access when not explicitly configured.
+    if (!p) return { canCreate: true, canRead: true, canUpdate: true, canDelete: true };
+    return {
+      canCreate: Boolean(p.canCreate),
+      canRead: Boolean(p.canRead),
+      canUpdate: Boolean(p.canUpdate),
+      canDelete: Boolean(p.canDelete),
+    };
+  }
+
   getSessionState(req: Request): AuthSessionState {
     const token = this.extractRequestToken(req);
     const payload = token ? verifySessionToken(token, this.config.sessionSecret) : null;
+    const kind = payload?.kind === 'tesoreria' ? 'tesoreria' : 'admin';
+    const role = payload?.role ?? null;
+    const permissions = payload && kind === 'tesoreria' && role ? this.getTesoreriaPermissions(role) : null;
     return {
       authenticated: Boolean(payload),
       username: payload?.sub ?? null,
       needsInitialSetup: this.needsInitialSetup(),
       envConfigured: this.isEnvConfigured(),
+      kind: payload ? kind : undefined,
+      role,
+      displayName: payload?.name ?? null,
+      permissions,
     };
   }
 
@@ -182,6 +225,70 @@ export class AuthService {
     return { ok: true, username: stored.username };
   }
 
+  private readTesoreriaUsers(): Record<string, TesoreriaUserRecord> {
+    if (!fs.existsSync(this.tesoreriaUsersFile)) return {};
+    try {
+      const parsed = JSON.parse(fs.readFileSync(this.tesoreriaUsersFile, 'utf8')) as { members?: Record<string, TesoreriaUserRecord> } | Record<string, TesoreriaUserRecord>;
+      const raw = (parsed && typeof parsed === 'object' && 'members' in parsed) ? (parsed as any).members : parsed;
+      if (!raw || typeof raw !== 'object') return {};
+      return raw as Record<string, TesoreriaUserRecord>;
+    } catch {
+      return {};
+    }
+  }
+
+  private writeTesoreriaUsers(members: Record<string, TesoreriaUserRecord>): void {
+    fs.writeFileSync(this.tesoreriaUsersFile, JSON.stringify({ members }, null, 2), { mode: 0o600 });
+  }
+
+  listTesoreriaUsers(): Array<{ role: string; displayName: string; enabled: boolean; hasPassword: boolean; updatedAt: string }> {
+    const members = this.readTesoreriaUsers();
+    return Object.values(members).map((m) => ({
+      role: m.role,
+      displayName: m.displayName || m.role,
+      enabled: Boolean(m.enabled),
+      hasPassword: Boolean(m.passwordHash),
+      updatedAt: m.updatedAt || '',
+    }));
+  }
+
+  upsertTesoreriaUser(input: { role: string; displayName?: string; password?: string; enabled?: boolean }): { ok: boolean; error?: string } {
+    const role = String(input.role || '').trim().slice(0, 80);
+    if (!role) return { ok: false, error: 'Rol de miembro inválido.' };
+    const members = this.readTesoreriaUsers();
+    const prev = members[role];
+    const password = typeof input.password === 'string' ? input.password : '';
+    if (!prev?.passwordHash && !password) {
+      return { ok: false, error: 'Debes asignar una contraseña inicial para el miembro.' };
+    }
+    if (password && (password.length < 6 || password.length > 128)) {
+      return { ok: false, error: 'La contraseña del miembro debe tener entre 6 y 128 caracteres.' };
+    }
+    members[role] = {
+      role,
+      displayName: String(input.displayName || prev?.displayName || role).trim().slice(0, 120),
+      passwordHash: password ? hashPassword(password) : prev.passwordHash,
+      enabled: typeof input.enabled === 'boolean' ? input.enabled : (prev?.enabled ?? true),
+      updatedAt: new Date().toISOString(),
+    };
+    this.writeTesoreriaUsers(members);
+    return { ok: true };
+  }
+
+  verifyTesoreriaMember(role: string, password: string): { ok: boolean; error?: string; role?: string; displayName?: string } {
+    const cleanRole = String(role || '').trim();
+    if (!cleanRole || !password) return { ok: false, error: 'Selecciona un miembro e ingresa la contraseña.' };
+    const members = this.readTesoreriaUsers();
+    const member = members[cleanRole];
+    if (!member || !member.enabled || !member.passwordHash) {
+      return { ok: false, error: 'Este miembro no tiene acceso habilitado.' };
+    }
+    if (!verifyPassword(password, member.passwordHash)) {
+      return { ok: false, error: 'Credenciales inválidas.' };
+    }
+    return { ok: true, role: member.role, displayName: member.displayName || member.role };
+  }
+
   verifyCredentials(username: string, password: string): { ok: boolean; error?: string; username?: string } {
     const cleanUser = username.trim();
     if (!cleanUser || !password) {
@@ -243,8 +350,8 @@ export class AuthService {
     return this.verifyCredentials(cleanUser, password);
   }
 
-  issueSessionCookie(req: Request, res: Response, username: string): string {
-    const token = signSessionToken(username, this.config.sessionSecret);
+  issueSessionCookie(req: Request, res: Response, username: string, extra?: { kind?: 'admin' | 'tesoreria'; role?: string; name?: string }): string {
+    const token = signSessionToken(username, this.config.sessionSecret, undefined, undefined, extra);
     const isHttps =
       req.secure || req.headers['x-forwarded-proto'] === 'https';
 
@@ -284,6 +391,7 @@ export class AuthService {
       return;
     }
     req.adminUser = payload.sub;
+    req.auth = payload;
     next();
   };
 
