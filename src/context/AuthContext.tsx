@@ -84,6 +84,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         credentials: 'include',
       });
       if (res.status === 401) {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+        const isSessionCheck = url.includes('/api/auth/session');
+        if (!isSessionCheck) {
+          // Confirm it's a real session expiry before forcing logout.
+          try {
+            const probe = await fetch('/api/auth/session', {
+              headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+              credentials: 'include',
+            });
+            if (probe.ok) {
+              const probeData = (await probe.json()) as AuthSessionState;
+              if (probeData.authenticated) {
+                return res; // spurious 401; keep session
+              }
+            } else if (probe.status !== 401 && probe.status !== 403) {
+              return res; // transient server error; don't logout
+            }
+          } catch {
+            return res; // network error; don't logout
+          }
+        }
         setFallbackToken(null);
         setSession((prev) => ({
           ...prev,
