@@ -4,7 +4,7 @@ export interface PucAccount {
   nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta';
 }
 
-// Fuente base: PUC Decreto 2650/1993 (catálogo extraído de PUC.pdf) + cuentas comunes complementarias.
+// Fuente base: PUC Decreto 2650/1993 (cat?logo extra?do de PUC.pdf) + cuentas comunes complementarias.
 export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "1",
@@ -715,6 +715,11 @@ export const PUC_CUENTAS: PucAccount[] = [
     "codigo": "129995",
     "nombre": "OTRAS INVERSIONES",
     "nivel": "subcuenta"
+  },
+  {
+    "codigo": "13",
+    "nombre": "Deudores",
+    "nivel": "grupo"
   },
   {
     "codigo": "13",
@@ -1499,6 +1504,241 @@ export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "1465",
     "nombre": "INVENTARIOS EN TRANSITO",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "15",
+    "nombre": "Propiedades, planta y equipo",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "1504",
+    "nombre": "Terrenos",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "150405",
+    "nombre": "Urbanos",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "150410",
+    "nombre": "Rurales",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "1508",
+    "nombre": "Construcciones en curso",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1512",
+    "nombre": "Maquinaria y equipo en montaje",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1516",
+    "nombre": "Construcciones y edificaciones",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1520",
+    "nombre": "Maquinaria y equipo",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1524",
+    "nombre": "Equipo de oficina",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "152405",
+    "nombre": "Muebles y enseres",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "152410",
+    "nombre": "Equipos",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "1528",
+    "nombre": "Equipo de computaci?n y comunicaci?n",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "152805",
+    "nombre": "Equipos de procesamiento de datos",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "152810",
+    "nombre": "Equipos de telecomunicaciones",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "1532",
+    "nombre": "Equipo m?dico-cient?fico",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1536",
+    "nombre": "Equipo de hoteles y restaurantes",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1540",
+    "nombre": "Flota y equipo de transporte",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "154005",
+    "nombre": "Autos, camionetas y camperos",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "154008",
+    "nombre": "Camiones, volquetas y furgones",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "1544",
+    "nombre": "Flota y equipo fluvial y/o mar?timo",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1548",
+    "nombre": "Flota y equipo a?reo",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1552",
+    "nombre": "Flota y equipo f?rreo",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1556",
+    "nombre": "Acueducto, planta y redes",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1560",
+    "nombre": "Armamento de vigilancia",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1564",
+    "nombre": "Semovientes",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1592",
+    "nombre": "Depreciaci?n acumulada",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "159205",
+    "nombre": "Construcciones y edificaciones",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "159210",
+    "nombre": "Maquinaria y equipo",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "159215",
+    "nombre": "Equipo de oficina",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "159220",
+    "nombre": "Equipo de computaci?n y comunicaci?n",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "159235",
+    "nombre": "Flota y equipo de transporte",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "16",
+    "nombre": "Intangibles",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "1605",
+    "nombre": "Cr?dito mercantil",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1610",
+    "nombre": "Marcas",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1615",
+    "nombre": "Patentes",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1625",
+    "nombre": "Derechos",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1635",
+    "nombre": "Licencias",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "17",
+    "nombre": "Diferidos",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "1705",
+    "nombre": "Gastos pagados por anticipado",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1710",
+    "nombre": "Cargos diferidos",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "18",
+    "nombre": "Otros activos",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "1805",
+    "nombre": "Bienes de arte y cultura",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1895",
+    "nombre": "Diversos",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "19",
+    "nombre": "Valorizaciones",
+    "nivel": "grupo"
+  },
+  {
+    "codigo": "1905",
+    "nombre": "De inversiones",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1910",
+    "nombre": "De propiedades, planta y equipo",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1995",
+    "nombre": "De otros activos",
     "nivel": "cuenta"
   },
   {
