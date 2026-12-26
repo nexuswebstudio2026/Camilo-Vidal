@@ -4,7 +4,7 @@ export interface PucAccount {
   nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta';
 }
 
-// Fuente base: PUC Decreto 2650/1993 (catálogo extraído de PUC.pdf) + cuentas comunes complementarias.
+// Fuente base: PUC Decreto 2650/1993 (puc.com.co / PUC.pdf) + cuentas comunes complementarias.
 export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "1",
@@ -109,6 +109,16 @@ export const PUC_CUENTAS: PucAccount[] = [
   {
     "codigo": "112520",
     "nombre": "ESPECIALES MONEDA EXTRANJERA",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "112525",
+    "nombre": "De amortización moneda nacional",
+    "nivel": "subcuenta"
+  },
+  {
+    "codigo": "112530",
+    "nombre": "De amortización moneda extranjera",
     "nivel": "subcuenta"
   },
   {
