@@ -97,6 +97,15 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   if (normalized === '/dashboard/cuentas-por-pagar' || normalized === '/dashboard/tesoreria/cuentas-por-pagar') {
     return 'tesoreria_cxp';
   }
+  if (normalized === '/dashboard/tesoreria/contabilidad') {
+    return 'tesoreria_contabilidad';
+  }
+  if (normalized === '/dashboard/tesoreria/estados-financieros') {
+    return 'tesoreria_estados';
+  }
+  if (normalized === '/dashboard/tesoreria/funciones') {
+    return 'tesoreria_funciones';
+  }
   return 'inicio';
 }
 
@@ -116,11 +125,16 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      setActiveModule((prev) =>
-        prev === 'tesoreria_ingresos' || prev === 'tesoreria_gastos' || prev === 'tesoreria_cxc' || prev === 'tesoreria_cxp'
-          ? 'inicio'
-          : prev
-      );
+      const urlMapped: AdminModule[] = [
+        'tesoreria_ingresos',
+        'tesoreria_gastos',
+        'tesoreria_cxc',
+        'tesoreria_cxp',
+        'tesoreria_contabilidad',
+        'tesoreria_estados',
+        'tesoreria_funciones',
+      ];
+      setActiveModule((prev) => (urlMapped.includes(prev) ? 'inicio' : prev));
     }
   }, [location.pathname]);
 
@@ -141,6 +155,18 @@ export function DashboardPage() {
     } else if (next === 'tesoreria_cxp') {
       if (location.pathname !== '/dashboard/tesoreria/cuentas-por-pagar') {
         navigate('/dashboard/tesoreria/cuentas-por-pagar', { replace: true });
+      }
+    } else if (next === 'tesoreria_contabilidad') {
+      if (location.pathname !== '/dashboard/tesoreria/contabilidad') {
+        navigate('/dashboard/tesoreria/contabilidad', { replace: true });
+      }
+    } else if (next === 'tesoreria_estados') {
+      if (location.pathname !== '/dashboard/tesoreria/estados-financieros') {
+        navigate('/dashboard/tesoreria/estados-financieros', { replace: true });
+      }
+    } else if (next === 'tesoreria_funciones') {
+      if (location.pathname !== '/dashboard/tesoreria/funciones') {
+        navigate('/dashboard/tesoreria/funciones', { replace: true });
       }
     } else if (location.pathname !== '/dashboard') {
       navigate('/dashboard', { replace: true });
