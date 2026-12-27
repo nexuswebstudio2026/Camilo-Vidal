@@ -297,29 +297,6 @@ export function AdminAdministrationTab() {
         </section>
       )}
 
-      {!loading && !error && otherTeams.map((team) => (
-        <section key={team.id} className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--border-hairline)]">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[var(--brand-green)]" aria-hidden="true" />
-              <h2 className="text-lg font-semibold text-[var(--text-ink)]">{team.name}</h2>
-              <span className="text-xs text-[var(--text-muted)]">({team.members.length} miembros)</span>
-            </div>
-            {team.mission && <p className="text-sm text-[var(--text-muted)] mt-1">{team.mission}</p>}
-          </div>
-          <div className="divide-y divide-[var(--border-hairline)]">
-            {team.members.length === 0 ? (
-              <p className="px-5 py-4 text-sm text-[var(--text-muted)]">Sin miembros registrados.</p>
-            ) : team.members.map((m) => (
-              <div key={`${team.id}-${m.role}-${m.title}`} className="px-5 py-3">
-                <p className="text-sm font-medium text-[var(--text-ink)]">{m.title}</p>
-                <p className="text-xs text-[var(--text-muted)] font-mono mt-0.5">{m.role}</p>
-                {m.description && <p className="text-sm text-[var(--text-muted)] mt-1">{m.description}</p>}
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Nueva propuesta">
