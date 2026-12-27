@@ -458,7 +458,7 @@ export function DashboardPage() {
 
                 const isOpen = !!openGroups[entry.id];
                 const nested = entry.nestedGroups || [];
-                const hasActiveChild = entry.children.some((child) => child.id === activeModule) || nested.some((ng) => ng.children.some((c) => c.id === activeModule));
+                const hasActiveChild = entry.children.some((child) => child.id === activeModule) || nested.some((ng) => ng.children.some((c) => c.id === activeModule) || (ng.nestedGroups || []).some((sg) => sg.children.some((c) => c.id === activeModule)));
                 return (
                   <div key={entry.id} className="space-y-1">
                     <button
@@ -495,8 +495,63 @@ export function DashboardPage() {
                           <>
                         {nested.map((ng) => {
                           const ngOpen = !!openGroups[ng.id];
-                          const ngActive = ng.children.some((c) => c.id === activeModule);
+                          const ngActive = ng.children.some((c) => c.id === activeModule) || (ng.nestedGroups || []).some((sg) => sg.children.some((c) => c.id === activeModule));
                           const NgIcon = ng.icon;
+                          const subNested = ng.nestedGroups || [];
+                          const renderNgChildren = () => ng.children.map((child) => {
+                            const isActive = activeModule === child.id;
+                            const ChildIcon = child.icon;
+                            return (
+                              <button
+                                key={child.id}
+                                type="button"
+                                onClick={() => selectModule(child.id)}
+                                aria-current={isActive ? 'page' : undefined}
+                                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                  isActive
+                                    ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
+                                    : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                }`}
+                              >
+                                <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                                <span className="truncate">{child.label}</span>
+                              </button>
+                            );
+                          });
+                          const renderNgNested = () => subNested.map((sg) => {
+                            const sgOpen = !!openGroups[sg.id];
+                            const sgActive = sg.children.some((c) => c.id === activeModule);
+                            const SgIcon = sg.icon;
+                            return (
+                              <div key={sg.id} className="space-y-1">
+                                <button type="button" onClick={() => toggleGroup(sg.id)} aria-expanded={sgOpen}
+                                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                    sgActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                  }`}>
+                                  <SgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                                  <span className="truncate flex-1">{sg.label}</span>
+                                  {sgOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                                </button>
+                                {sgOpen && (
+                                  <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
+                                    {sg.children.map((child) => {
+                                      const isActive = activeModule === child.id;
+                                      const ChildIcon = child.icon;
+                                      return (
+                                        <button key={child.id} type="button" onClick={() => selectModule(child.id)} aria-current={isActive ? 'page' : undefined}
+                                          className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                            isActive ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                          }`}>
+                                          <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                                          <span className="truncate">{child.label}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          });
                           return (
                             <div key={ng.id} className="space-y-1">
                               <button
@@ -513,25 +568,7 @@ export function DashboardPage() {
                               </button>
                               {ngOpen && (
                                 <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
-                                  {ng.children.map((child) => {
-                                    const isActive = activeModule === child.id;
-                                    return (
-                                      <button
-                                        key={child.id}
-                                        type="button"
-                                        onClick={() => selectModule(child.id)}
-                                        aria-current={isActive ? 'page' : undefined}
-                                        className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
-                                          isActive
-                                            ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
-                                            : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
-                                        }`}
-                                      >
-                                        {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
-                                        <span className="truncate">{child.label}</span>
-                                      </button>
-                                    );
-                                  })}
+                                  {ng.nestedFirst ? <>{renderNgNested()}{renderNgChildren()}</> : <>{renderNgChildren()}{renderNgNested()}</>}
                                 </div>
                               )}
                             </div>
@@ -578,47 +615,66 @@ export function DashboardPage() {
                             </button>
                           );
                         })}
+{/* nested groups rendered */}
                         {nested.map((ng) => {
                           const ngOpen = !!openGroups[ng.id];
-                          const ngActive = ng.children.some((c) => c.id === activeModule);
+                          const ngActive = ng.children.some((c) => c.id === activeModule) || (ng.nestedGroups || []).some((sg) => sg.children.some((c) => c.id === activeModule));
                           const NgIcon = ng.icon;
+                          const subNested = ng.nestedGroups || [];
+                          const renderNgChildren = () => ng.children.map((child) => {
+                            const isActive = activeModule === child.id;
+                            const ChildIcon = child.icon;
+                            return (
+                              <button key={child.id} type="button" onClick={() => selectModule(child.id)} aria-current={isActive ? 'page' : undefined}
+                                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                  isActive ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                }`}>
+                                <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                                <span className="truncate">{child.label}</span>
+                              </button>
+                            );
+                          });
+                          const renderNgNested = () => subNested.map((sg) => {
+                            const sgOpen = !!openGroups[sg.id];
+                            const sgActive = sg.children.some((c) => c.id === activeModule);
+                            const SgIcon = sg.icon;
+                            return (
+                              <div key={sg.id} className="space-y-1">
+                                <button type="button" onClick={() => toggleGroup(sg.id)} aria-expanded={sgOpen}
+                                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                    sgActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                  }`}>
+                                  <SgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                                  <span className="truncate flex-1">{sg.label}</span>
+                                  {sgOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                                </button>
+                                {sgOpen && (
+                                  <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
+                                    {sg.children.map((child) => { const isActive = activeModule === child.id; const ChildIcon = child.icon; return (
+                                      <button key={child.id} type="button" onClick={() => selectModule(child.id)} aria-current={isActive ? 'page' : undefined}
+                                        className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                          isActive ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                        }`}>
+                                        <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                                        <span className="truncate">{child.label}</span>
+                                      </button>
+                                    ); })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          });
                           return (
                             <div key={ng.id} className="space-y-1">
-                              <button
-                                type="button"
-                                onClick={() => toggleGroup(ng.id)}
-                                aria-expanded={ngOpen}
+                              <button type="button" onClick={() => toggleGroup(ng.id)} aria-expanded={ngOpen}
                                 className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
                                   ngActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
-                                }`}
-                              >
+                                }`}>
                                 <NgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
                                 <span className="truncate flex-1">{ng.label}</span>
                                 {ngOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                               </button>
-                              {ngOpen && (
-                                <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
-                                  {ng.children.map((child) => {
-                                    const isActive = activeModule === child.id;
-                                    return (
-                                      <button
-                                        key={child.id}
-                                        type="button"
-                                        onClick={() => selectModule(child.id)}
-                                        aria-current={isActive ? 'page' : undefined}
-                                        className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
-                                          isActive
-                                            ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
-                                            : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
-                                        }`}
-                                      >
-                                        {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
-                                        <span className="truncate">{child.label}</span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              )}
+                              {ngOpen && (<div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">{ng.nestedFirst ? <>{renderNgNested()}{renderNgChildren()}</> : <>{renderNgChildren()}{renderNgNested()}</>}</div>)}
                             </div>
                           );
                         })}
