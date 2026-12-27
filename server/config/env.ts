@@ -48,6 +48,20 @@ function resolveSessionSecret(dataDir: string): { secret: string; fromEnv: boole
     return { secret: envSecret, fromEnv: true };
   }
 
+  // On Vercel/serverless the filesystem is ephemeral and instances are multiple.
+  // A random per-instance secret invalidates sessions on cold starts/redeploys.
+  // Derive a stable fallback from configured env secrets when available.
+  const stableSeed = [
+    process.env.ADMIN_PASSWORD_HASH?.trim(),
+    process.env.ADMIN_USERNAME?.trim(),
+    process.env.GOOGLE_SHEETS_SPREADSHEET_ID?.trim(),
+    process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim(),
+  ].filter(Boolean).join('|');
+  if (stableSeed) {
+    const derived = crypto.createHash('sha256').update('acv-session-v1|' + stableSeed).digest('hex');
+    return { secret: derived, fromEnv: false };
+  }
+
   fs.mkdirSync(dataDir, { recursive: true });
   const secretFile = path.join(dataDir, '.session-secret');
   if (fs.existsSync(secretFile)) {
