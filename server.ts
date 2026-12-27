@@ -7,6 +7,7 @@ import { AuditorService } from './server/ai/auditor.service.js';
 import { AiAgentsService } from './server/ai/agents.service.js';
 import { AutomationsService } from './server/ai/automations.service.js';
 import { JuntaDirectivaService } from './server/ai/junta.service.js';
+import { JuntaProposalsService } from './server/ai/junta-proposals.service.js';
 import { AuthService, type AuthenticatedRequest } from './server/auth/auth.service.js';
 import { loadServerConfig } from './server/config/env.js';
 import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-preview.service.js';
@@ -127,6 +128,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   const aiAgentsService = new AiAgentsService(config);
   const automationsService = new AutomationsService(config, sheetsService, auditorService);
   const juntaService = new JuntaDirectivaService(config);
+  const juntaProposalsService = new JuntaProposalsService();
 
   const envAdmin = authService.getEnvAdminForSheetSync();
   if (envAdmin && sheetsService.isSheetsConfigured()) {
@@ -816,6 +818,33 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   });
 
   // Junta Directiva routes
+  adminRouter.get('/junta/proposals', (_req, res) => {
+    try {
+      res.json({ proposals: juntaProposalsService.list() });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las propuestas.' });
+    }
+  });
+
+  adminRouter.post('/junta/proposals', (req, res) => {
+    try {
+      const prompt = String(req.body?.prompt || '');
+      const proposal = juntaProposalsService.create(prompt);
+      res.status(201).json({ proposal });
+    } catch (error) {
+      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo crear la propuesta.' });
+    }
+  });
+
+  adminRouter.post('/junta/proposals/:id/vote', async (req, res) => {
+    try {
+      const proposal = await juntaProposalsService.vote(String(req.params.id || ''), juntaService);
+      res.json({ proposal });
+    } catch (error) {
+      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo votar la propuesta.' });
+    }
+  });
+
   adminRouter.get('/junta/members', (_req, res) => {
     res.json({
       members: juntaService.listMembers(),

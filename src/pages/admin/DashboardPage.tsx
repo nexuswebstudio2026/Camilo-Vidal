@@ -1,4 +1,4 @@
-import { BookOpen, BriefcaseBusiness, Camera, ChevronDown, ChevronRight, Database, FolderKanban, Landmark, LayoutDashboard, LogOut, Settings, Wallet } from 'lucide-react';
+import { BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, Users, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
@@ -40,42 +40,57 @@ type AdminModule =
   | 'base_datos';
 
 type NavLeaf = { kind: 'item'; id: AdminModule; label: string; icon: typeof LayoutDashboard };
-type NavGroup = { kind: 'group'; id: 'tesoreria' | 'vida_camilo'; label: string; icon: typeof LayoutDashboard; children: { id: AdminModule; label: string }[] };
+type NavChild = { id: AdminModule; label: string; icon: typeof LayoutDashboard };
+type NavGroup = { kind: 'group'; id: 'equipos' | 'tesoreria' | 'vida_publica' | 'configuracion'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[] };
 type NavEntry = NavLeaf | NavGroup;
+
+const TESORERIA_GROUP: NavGroup = {
+  kind: 'group',
+  id: 'tesoreria',
+  label: 'Tesorería',
+  icon: Wallet,
+  children: [
+    { id: 'tesoreria_ingresos', label: 'Ingresos', icon: TrendingUp },
+    { id: 'tesoreria_gastos', label: 'Gastos', icon: TrendingDown },
+    { id: 'tesoreria_cxc', label: 'Cuentas por Cobrar', icon: HandCoins },
+    { id: 'tesoreria_cxp', label: 'Cuentas por Pagar', icon: CreditCard },
+    { id: 'tesoreria_contabilidad', label: 'Contabilidad', icon: Calculator },
+    { id: 'tesoreria_libro_diario', label: 'Libro diario', icon: BookText },
+    { id: 'tesoreria_cuentas_contables', label: 'Cuentas contables', icon: FileText },
+    { id: 'tesoreria_estados', label: 'Estados financieros', icon: BarChart3 },
+    { id: 'tesoreria_funciones', label: 'Funciones del equipo', icon: ClipboardList },
+  ],
+};
 
 const NAV_ITEMS: NavEntry[] = [
   { kind: 'item', id: 'inicio', label: 'Inicio', icon: LayoutDashboard },
-  { kind: 'item', id: 'administracion', label: 'Administración', icon: Settings },
   {
     kind: 'group',
-    id: 'tesoreria',
-    label: 'Tesorería',
-    icon: Wallet,
-    children: [
-      { id: 'tesoreria_ingresos', label: 'Ingresos' },
-      { id: 'tesoreria_gastos', label: 'Gastos' },
-      { id: 'tesoreria_cxc', label: 'Cuentas por Cobrar' },
-      { id: 'tesoreria_cxp', label: 'Cuentas por Pagar' },
-      { id: 'tesoreria_contabilidad', label: 'Contabilidad' },
-      { id: 'tesoreria_libro_diario', label: 'Libro diario' },
-      { id: 'tesoreria_cuentas_contables', label: 'Cuentas contables' },
-      { id: 'tesoreria_estados', label: 'Estados financieros' },
-      { id: 'tesoreria_funciones', label: 'Funciones del equipo' },
-    ],
+    id: 'equipos',
+    label: 'Equipos de trabajo',
+    icon: Users,
+    children: [{ id: 'administracion', label: 'Junta Directiva', icon: Landmark }],
+    nestedGroups: [TESORERIA_GROUP],
   },
   {
     kind: 'group',
-    id: 'vida_camilo',
-    label: 'Vida de Camilo Vidal',
+    id: 'vida_publica',
+    label: 'Vida pública',
     icon: BookOpen,
     children: [
-      { id: 'vida_politica', label: 'Vida política' },
-      { id: 'vida_academica', label: 'Vida académica' },
-      { id: 'vida_laboral', label: 'Vida laboral' },
+      { id: 'vida_politica', label: 'Vida pol?tica', icon: Landmark },
+      { id: 'vida_academica', label: 'Vida acad?mica', icon: GraduationCap },
+      { id: 'vida_laboral', label: 'Vida laboral', icon: BriefcaseBusiness },
     ],
   },
   { kind: 'item', id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
-  { kind: 'item', id: 'base_datos', label: 'Base de datos', icon: Database },
+  {
+    kind: 'group',
+    id: 'configuracion',
+    label: 'Configuración',
+    icon: Database,
+    children: [{ id: 'base_datos', label: 'Base de datos', icon: Database }],
+  },
 ];
 
 function findLabel(module: AdminModule): string {
@@ -84,6 +99,10 @@ function findLabel(module: AdminModule): string {
     if (entry.kind === 'group') {
       const child = entry.children.find((c) => c.id === module);
       if (child) return `${entry.label} / ${child.label}`;
+      for (const ng of entry.nestedGroups || []) {
+        const nchild = ng.children.find((c) => c.id === module);
+        if (nchild) return `${ng.label} / ${nchild.label}`;
+      }
     }
   }
   return 'Panel';
@@ -134,7 +153,7 @@ export function DashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const isTesoreriaUser = session.kind === 'tesoreria';
-  const navItems = isTesoreriaUser ? NAV_ITEMS.filter((e) => e.kind === 'group' && e.id === 'tesoreria') : NAV_ITEMS;
+  const navItems = isTesoreriaUser ? [TESORERIA_GROUP] : NAV_ITEMS;
 
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
@@ -217,7 +236,12 @@ export function DashboardPage() {
       }
     }
   }, [isTesoreriaUser, activeModule, location.pathname, navigate]);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ tesoreria: true, vida_camilo: true });
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    equipos: true,
+    tesoreria: true,
+    vida_publica: true,
+    configuracion: false,
+  });
   const [records, setRecords] = useState<PoliticalRecord[]>([]);
   const [sheetsStatus, setSheetsStatus] = useState<SheetsStatusInfo | null>(null);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -428,7 +452,8 @@ export function DashboardPage() {
                 }
 
                 const isOpen = !!openGroups[entry.id];
-                const hasActiveChild = entry.children.some((child) => child.id === activeModule);
+                const nested = entry.nestedGroups || [];
+                const hasActiveChild = entry.children.some((child) => child.id === activeModule) || nested.some((ng) => ng.children.some((c) => c.id === activeModule));
                 return (
                   <div key={entry.id} className="space-y-1">
                     <button
@@ -475,9 +500,53 @@ export function DashboardPage() {
                                   : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                               }`}
                             >
-                              <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${isActive ? 'bg-[var(--brand-green)]' : 'bg-[var(--border-hairline)]'}`} aria-hidden="true" />
+                              {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
                               <span className="truncate">{child.label}</span>
                             </button>
+                          );
+                        })}
+                        {nested.map((ng) => {
+                          const ngOpen = !!openGroups[ng.id];
+                          const ngActive = ng.children.some((c) => c.id === activeModule);
+                          const NgIcon = ng.icon;
+                          return (
+                            <div key={ng.id} className="space-y-1">
+                              <button
+                                type="button"
+                                onClick={() => toggleGroup(ng.id)}
+                                aria-expanded={ngOpen}
+                                className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                  ngActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                }`}
+                              >
+                                <NgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+                                <span className="truncate flex-1">{ng.label}</span>
+                                {ngOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                              </button>
+                              {ngOpen && (
+                                <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
+                                  {ng.children.map((child) => {
+                                    const isActive = activeModule === child.id;
+                                    return (
+                                      <button
+                                        key={child.id}
+                                        type="button"
+                                        onClick={() => selectModule(child.id)}
+                                        aria-current={isActive ? 'page' : undefined}
+                                        className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                          isActive
+                                            ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
+                                            : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                                        }`}
+                                      >
+                                        {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
+                                        <span className="truncate">{child.label}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
                           );
                         })}
                       </div>
