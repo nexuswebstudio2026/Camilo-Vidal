@@ -56,6 +56,7 @@ export function AdminAdministrationTab() {
   const [creating, setCreating] = useState(false);
   const [votingId, setVotingId] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState('');
+  const [selectedRole, setSelectedRole] = useState<string>('');
 
   const load = async () => {
     setLoading(true);
@@ -81,6 +82,19 @@ export function AdminAdministrationTab() {
 
   const junta = useMemo(() => teams.find((t) => t.id === 'junta-directiva' || t.name.toLowerCase().includes('junta')), [teams]);
   const otherTeams = useMemo(() => teams.filter((t) => t !== junta), [teams, junta]);
+
+  const roleToTeamId: Record<string, string> = {
+    gerencia_campana: 'campana-politica',
+    comunal: 'comunal',
+    juridico: 'juridico',
+    desarrollo_web: 'desarrollo-web',
+    comunicaciones: 'comunicaciones',
+    esoterico: 'esoterico',
+    tesorero: 'financiero-contable',
+    secretario: 'secretaria',
+  };
+  const selectedMember = (junta?.members || []).find((m) => m.role === selectedRole) || null;
+  const selectedTeam = selectedMember ? teams.find((tt) => tt.id === (roleToTeamId[selectedMember.role] || '')) || null : null;
 
   const createProposal = async () => {
     const clean = prompt.trim();
@@ -177,18 +191,22 @@ export function AdminAdministrationTab() {
                   const angle = (i / Math.max(members.length, 1)) * Math.PI * 2 - Math.PI / 2;
                   const left = 50 + radius * Math.cos(angle);
                   const top = 50 + radius * Math.sin(angle);
+                  const selected = selectedRole === m.role;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={`${m.role}-${i}`}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 w-[96px] sm:w-[110px] text-center"
+                      onClick={() => setSelectedRole((prev) => (prev === m.role ? '' : m.role))}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 w-[96px] sm:w-[110px] text-center cursor-pointer"
                       style={{ left: `${left}%`, top: `${top}%` }}
+                      title={`Ver equipo de ${m.title || m.role}`}
                     >
-                      <div className="mx-auto w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[var(--bg-elevated)] border border-[var(--brand-green)]/30 flex items-center justify-center shadow-sm animate-pulse" style={{ animationDuration: `${2.2 + (i % 4) * 0.35}s` }}>
+                      <div className={`mx-auto w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[var(--bg-elevated)] border flex items-center justify-center shadow-sm animate-pulse ${selected ? "border-[var(--brand-green)] ring-2 ring-[var(--brand-green)]/20" : "border-[var(--brand-green)]/30"}`} style={{ animationDuration: `${2.2 + (i % 4) * 0.35}s` }}>
                         <span className="text-[10px] sm:text-xs font-bold text-[var(--brand-green)]">{(m.title || m.role).split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()}</span>
                       </div>
-                      <p className="mt-1 text-[10px] sm:text-[11px] leading-tight font-medium text-[var(--text-ink)] line-clamp-2">{m.title || m.role}</p>
+                      <p className={`mt-1 text-[10px] sm:text-[11px] leading-tight font-medium line-clamp-2 ${selected ? "text-[var(--brand-green)]" : "text-[var(--text-ink)]"}`}>{m.title || m.role}</p>
                       <p className="text-[9px] sm:text-[10px] text-[var(--text-muted)] line-clamp-1">{m.role}</p>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -248,6 +266,34 @@ export function AdminAdministrationTab() {
               )}
             </div>
           </div>
+
+          {selectedMember && (
+            <div className="px-5 pb-5">
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
+                  <p className="text-sm font-semibold text-[var(--text-ink)]">{selectedMember.title}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{selectedMember.role}{selectedTeam ? ` ? Equipo: ${selectedTeam.name}` : ''}</p>
+                </div>
+                {selectedTeam ? (
+                  selectedTeam.members.length === 0 ? (
+                    <p className="px-4 py-3 text-sm text-[var(--text-muted)]">Este equipo no tiene miembros registrados.</p>
+                  ) : (
+                    <div className="divide-y divide-[var(--border-hairline)]">
+                      {selectedTeam.members.map((m, idx) => (
+                        <div key={`${selectedTeam.id}-${m.role}-${idx}`} className="px-4 py-3">
+                          <p className="text-sm font-medium text-[var(--text-ink)]">{m.title}</p>
+                          <p className="text-xs text-[var(--text-muted)] font-mono mt-0.5">{m.role}</p>
+                          {m.description && <p className="text-sm text-[var(--text-muted)] mt-1">{m.description}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  )
+                ) : (
+                  <p className="px-4 py-3 text-sm text-[var(--text-muted)]">No se encontr? un equipo asociado a este miembro.</p>
+                )}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
