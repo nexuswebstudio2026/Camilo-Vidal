@@ -782,6 +782,39 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.json({ ok: true, files: result.files || [] });
   });
 
+  // Equipos (Junta Directiva + equipos)
+  adminRouter.get('/equipos', (_req, res) => {
+    try {
+      const base = path.join(process.cwd(), 'Junta Directiva - Camilo Vidal');
+      const readTeam = (filePath: string, fallbackName: string) => {
+        if (!fs.existsSync(filePath)) return null;
+        const raw = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, unknown>;
+        const members = Array.isArray(raw.members)
+          ? (raw.members as Array<Record<string, unknown>>).map((m) => ({
+              role: String(m.role || ''),
+              title: String(m.title || m.role || 'Miembro'),
+              description: String(m.description || ''),
+              responsibilities: Array.isArray(m.responsibilities) ? m.responsibilities.map((x) => String(x)) : [],
+            })).filter((m) => m.role || m.title)
+          : [];
+        return { id: String(raw.team || fallbackName), name: String(raw.team || fallbackName), mission: String(raw.mission || ''), members };
+      };
+      const teams: Array<Record<string, unknown>> = [];
+      const junta = readTeam(path.join(base, 'equipo.json'), 'Junta Directiva');
+      if (junta) teams.push({ ...junta, id: 'junta-directiva', name: 'Junta Directiva' });
+      const equiposDir = path.join(base, 'equipos');
+      if (fs.existsSync(equiposDir)) {
+        for (const dir of fs.readdirSync(equiposDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+          const team = readTeam(path.join(equiposDir, dir.name, 'equipo.json'), dir.name);
+          if (team) teams.push({ ...team, id: dir.name });
+        }
+      }
+      res.json({ teams });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar los equipos.' });
+    }
+  });
+
   // Junta Directiva routes
   adminRouter.get('/junta/members', (_req, res) => {
     res.json({
