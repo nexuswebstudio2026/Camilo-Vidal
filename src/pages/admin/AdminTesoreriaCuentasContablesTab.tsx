@@ -98,12 +98,12 @@ export function AdminTesoreriaCuentasContablesTab() {
 
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
         <div className="overflow-auto">
-          <table className="min-w-full text-sm">
+          <table className="min-w-full text-sm table-fixed">
             <thead className="bg-[var(--bg-canvas)] text-[var(--text-muted)]">
               <tr>
-                <th className="text-left px-4 py-3 font-medium">Código</th>
-                <th className="text-left px-4 py-3 font-medium">Cuenta contable</th>
-                <th className="text-left px-4 py-3 font-medium">Nivel</th>
+                <th className="text-left px-4 py-3 font-medium w-40">Código</th>
+                <th className="text-left px-4 py-3 font-medium">Nombre / Cuenta contable</th>
+                <th className="text-left px-4 py-3 font-medium w-36">Nivel</th>
               </tr>
             </thead>
             <tbody>
