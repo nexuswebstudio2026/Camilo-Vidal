@@ -42,7 +42,7 @@ type NavEntry = NavLeaf | NavGroup;
 const TESORERIA_GROUP: NavGroup = {
   kind: 'group',
   id: 'tesoreria',
-  label: 'Tesorer?a',
+  label: 'Tesorería',
   icon: Wallet,
   children: [
     { id: 'tesoreria_cuentas_contables', label: 'Cuentas contables', icon: FileText },
@@ -77,8 +77,8 @@ const NAV_ITEMS: NavEntry[] = [
     label: 'Vida pública',
     icon: BookOpen,
     children: [
-      { id: 'vida_politica', label: 'Vida pol?tica', icon: Landmark },
-      { id: 'vida_academica', label: 'Vida acad?mica', icon: GraduationCap },
+      { id: 'vida_politica', label: 'Vida política', icon: Landmark },
+      { id: 'vida_academica', label: 'Vida académica', icon: GraduationCap },
       { id: 'vida_laboral', label: 'Vida laboral', icon: BriefcaseBusiness },
     ],
   },
@@ -124,7 +124,7 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   if (normalized === '/dashboard/tesoreria/funciones') {
     return 'tesoreria_funciones';
   }
-  // rutas antiguas de tesorer?a -> Libro diario
+  // rutas antiguas de tesorería -> Libro diario
   if (normalized.startsWith('/dashboard/tesoreria/') || normalized === '/dashboard/ingresos' || normalized === '/dashboard/gastos' || normalized === '/dashboard/cuentas-por-cobrar' || normalized === '/dashboard/cuentas-por-pagar') {
     return 'tesoreria_libro_diario';
   }
@@ -437,25 +437,6 @@ export function DashboardPage() {
 
                     {sidebarOpen && isOpen && (
                       <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
-                        {entry.children.map((child) => {
-                          const isActive = activeModule === child.id;
-                          return (
-                            <button
-                              key={child.id}
-                              type="button"
-                              onClick={() => selectModule(child.id)}
-                              aria-current={isActive ? 'page' : undefined}
-                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
-                                isActive
-                                  ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
-                                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
-                              }`}
-                            >
-                              {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
-                              <span className="truncate">{child.label}</span>
-                            </button>
-                          );
-                        })}
                         {nested.map((ng) => {
                           const ngOpen = !!openGroups[ng.id];
                           const ngActive = ng.children.some((c) => c.id === activeModule);
@@ -498,6 +479,25 @@ export function DashboardPage() {
                                 </div>
                               )}
                             </div>
+                          );
+                        })}
+                        {entry.children.map((child) => {
+                          const isActive = activeModule === child.id;
+                          return (
+                            <button
+                              key={child.id}
+                              type="button"
+                              onClick={() => selectModule(child.id)}
+                              aria-current={isActive ? 'page' : undefined}
+                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                isActive
+                                  ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
+                                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
+                              }`}
+                            >
+                              {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
+                              <span className="truncate">{child.label}</span>
+                            </button>
                           );
                         })}
                       </div>

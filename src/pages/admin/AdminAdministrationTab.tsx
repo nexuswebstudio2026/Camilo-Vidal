@@ -272,7 +272,7 @@ export function AdminAdministrationTab() {
               <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
                 <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
                   <p className="text-sm font-semibold text-[var(--text-ink)]">{selectedMember.title}</p>
-                  <p className="text-xs text-[var(--text-muted)]">{selectedMember.role}{selectedTeam ? ` ? Equipo: ${selectedTeam.name}` : ''}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{selectedMember.role}{selectedTeam ? ` · Equipo: ${selectedTeam.name}` : ''}</p>
                 </div>
                 {selectedTeam ? (
                   selectedTeam.members.length === 0 ? (
@@ -289,7 +289,7 @@ export function AdminAdministrationTab() {
                     </div>
                   )
                 ) : (
-                  <p className="px-4 py-3 text-sm text-[var(--text-muted)]">No se encontr? un equipo asociado a este miembro.</p>
+                  <p className="px-4 py-3 text-sm text-[var(--text-muted)]">No se encontró un equipo asociado a este miembro.</p>
                 )}
               </div>
             </div>
