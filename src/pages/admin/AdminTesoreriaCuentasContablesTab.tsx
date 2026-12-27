@@ -1,4 +1,4 @@
-import { BookA, Search, RefreshCw } from 'lucide-react';
+import { BookA, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -28,9 +28,6 @@ export function AdminTesoreriaCuentasContablesTab() {
   const [records, setRecords] = useState<PucAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [query, setQuery] = useState('');
-  const [nivel, setNivel] = useState('');
-  const [clase, setClase] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -49,17 +46,10 @@ export function AdminTesoreriaCuentasContablesTab() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return records
-      .map((c) => ({ ...c, nivel: nivelFromCodigo(c.codigo) }))
-      .filter((c) => {
-        if (nivel && c.nivel !== nivel) return false;
-        if (clase && !c.codigo.startsWith(clase)) return false;
-        if (!q) return true;
-        return c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q);
-      });
-  }, [records, query, nivel, clase]);
+  const rows = useMemo(
+    () => records.map((c) => ({ ...c, nivel: nivelFromCodigo(c.codigo) })),
+    [records]
+  );
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -80,31 +70,6 @@ export function AdminTesoreriaCuentasContablesTab() {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <label className="block">
-            <span className="text-xs font-medium text-[var(--text-muted)]">Buscar</span>
-            <div className="relative mt-1">
-              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Código o nombre..." className="w-full pl-9 pr-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]" />
-            </div>
-          </label>
-          <label className="block">
-            <span className="text-xs font-medium text-[var(--text-muted)]">Clase</span>
-            <select value={clase} onChange={(e) => setClase(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]">
-              <option value="">Todas</option>
-              <option value="1">1 Activo</option><option value="2">2 Pasivo</option><option value="3">3 Patrimonio</option><option value="4">4 Ingresos</option><option value="5">5 Gastos</option><option value="6">6 Costos de ventas</option><option value="7">7 Costos de producción</option><option value="8">8 Cuentas de orden deudoras</option><option value="9">9 Cuentas de orden acreedoras</option>
-            </select>
-          </label>
-          <label className="block">
-            <span className="text-xs font-medium text-[var(--text-muted)]">Nivel</span>
-            <select value={nivel} onChange={(e) => setNivel(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]">
-              <option value="">Todos</option><option value="clase">Clase</option><option value="grupo">Grupo</option><option value="cuenta">Cuenta</option><option value="subcuenta">Subcuenta</option>
-            </select>
-          </label>
-        </div>
-        <p className="text-xs text-[var(--text-muted)]">Mostrando {filtered.length} de {records.length} cuentas.</p>
-      </div>
 
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
         <div className="overflow-x-auto p-2">
@@ -119,7 +84,7 @@ export function AdminTesoreriaCuentasContablesTab() {
             <tbody>
               {loading ? (
                 <tr><td className="pl-1 pr-2 py-1 text-[var(--text-muted)] whitespace-nowrap" colSpan={3}>Cargando PUC...</td></tr>
-              ) : filtered.map((c) => (
+              ) : rows.map((c) => (
                 <tr key={`${c.codigo}-${c.nombre}`} className="border-t border-[var(--border-hairline)]">
                   <td className="pl-1 pr-2 py-1 font-mono whitespace-nowrap text-[var(--text-ink)] whitespace-nowrap">{c.codigo}</td>
                   <td className={`pl-1 pr-2 py-1 text-[var(--text-ink)] ${c.nivel === 'clase' ? 'font-bold uppercase underline' : c.nivel === 'grupo' ? 'font-bold' : ''}`}>
@@ -128,7 +93,7 @@ export function AdminTesoreriaCuentasContablesTab() {
                   <td className="pl-1 pr-2 py-1 text-[var(--text-muted)] whitespace-nowrap">{NIVEL_LABEL[c.nivel] || c.nivel}</td>
                 </tr>
               ))}
-              {!loading && filtered.length === 0 && (
+              {!loading && rows.length === 0 && (
                 <tr><td className="pl-1 pr-2 py-1 text-[var(--text-muted)] whitespace-nowrap" colSpan={3}>No hay cuentas cargadas. Verifica la hoja “PUC” en Google Sheets.</td></tr>
               )}
             </tbody>
