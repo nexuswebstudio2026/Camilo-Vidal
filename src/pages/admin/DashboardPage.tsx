@@ -13,6 +13,7 @@ import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
 import { AdminAdministrationTab } from './AdminAdministrationTab';
 import { AdminTesoreriaTab } from './AdminTesoreriaTab';
 import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
+import { AdminTesoreriaLibroSectionTab } from './AdminTesoreriaLibroSectionTab';
 import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContablesTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
@@ -25,6 +26,15 @@ type AdminModule =
   | 'tesoreria_cxp'
   | 'tesoreria_contabilidad'
   | 'tesoreria_libro_diario'
+  | 'tesoreria_libro_mayor'
+  | 'tesoreria_libro_inventarios'
+  | 'tesoreria_libro_ingresos'
+  | 'tesoreria_libro_gastos'
+  | 'tesoreria_libro_caja'
+  | 'tesoreria_libro_bancos'
+  | 'tesoreria_libro_compras_ventas'
+  | 'tesoreria_libro_cxc'
+  | 'tesoreria_libro_cxp'
   | 'tesoreria_cuentas_contables'
   | 'tesoreria_estados'
   | 'tesoreria_funciones'
@@ -56,6 +66,15 @@ const TESORERIA_GROUP: NavGroup = {
       icon: BookOpen,
       children: [
         { id: 'tesoreria_libro_diario', label: 'Libro diario', icon: BookText },
+        { id: 'tesoreria_libro_mayor', label: 'Libro mayor y balances', icon: BookOpen },
+        { id: 'tesoreria_libro_inventarios', label: 'Libro de inventarios y balances', icon: BookOpen },
+        { id: 'tesoreria_libro_ingresos', label: 'Libro de ingresos', icon: BookOpen },
+        { id: 'tesoreria_libro_gastos', label: 'Libro de gastos', icon: BookOpen },
+        { id: 'tesoreria_libro_caja', label: 'Libro de caja', icon: BookOpen },
+        { id: 'tesoreria_libro_bancos', label: 'Libro de bancos', icon: BookOpen },
+        { id: 'tesoreria_libro_compras_ventas', label: 'Libro de compras y ventas', icon: BookOpen },
+        { id: 'tesoreria_libro_cxc', label: 'Libro auxiliar de clientes (CxC)', icon: BookOpen },
+        { id: 'tesoreria_libro_cxp', label: 'Libro auxiliar de proveedores (CxP)', icon: BookOpen },
       ],
     },
   ],
@@ -115,6 +134,19 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   ) {
     return 'tesoreria_libro_diario';
   }
+  if (normalized === '/dashboard/tesoreria/libros-contables/libro-mayor') {
+    return 'tesoreria_libro_mayor';
+  }
+  if (normalized === '/dashboard/tesoreria/libros-contables/inventarios-y-balances') {
+    return 'tesoreria_libro_inventarios';
+  }
+  if (normalized === '/dashboard/tesoreria/libros-contables/ingresos') return 'tesoreria_libro_ingresos';
+  if (normalized === '/dashboard/tesoreria/libros-contables/gastos') return 'tesoreria_libro_gastos';
+  if (normalized === '/dashboard/tesoreria/libros-contables/caja') return 'tesoreria_libro_caja';
+  if (normalized === '/dashboard/tesoreria/libros-contables/bancos') return 'tesoreria_libro_bancos';
+  if (normalized === '/dashboard/tesoreria/libros-contables/compras-y-ventas') return 'tesoreria_libro_compras_ventas';
+  if (normalized === '/dashboard/tesoreria/libros-contables/auxiliar-cxc') return 'tesoreria_libro_cxc';
+  if (normalized === '/dashboard/tesoreria/libros-contables/auxiliar-cxp') return 'tesoreria_libro_cxp';
   if (
     normalized === '/dashboard/tesoreria/cuentas-contables' ||
     normalized === '/dashboard/tesoreria/contabilidad/cuentas-contables'
@@ -153,7 +185,7 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      const urlMapped: AdminModule[] = ['tesoreria_libro_diario', 'tesoreria_cuentas_contables', 'tesoreria_funciones'];
+      const urlMapped: AdminModule[] = ['tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
       setActiveModule((prev) => (urlMapped.includes(prev) ? 'inicio' : prev));
     }
   }, [location.pathname]);
@@ -164,6 +196,28 @@ export function DashboardPage() {
       if (location.pathname !== '/dashboard/tesoreria/contabilidad/libro-diario') {
         navigate('/dashboard/tesoreria/contabilidad/libro-diario', { replace: true });
       }
+    } else if (next === 'tesoreria_libro_mayor') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/libro-mayor') {
+        navigate('/dashboard/tesoreria/libros-contables/libro-mayor', { replace: true });
+      }
+    } else if (next === 'tesoreria_libro_inventarios') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/inventarios-y-balances') {
+        navigate('/dashboard/tesoreria/libros-contables/inventarios-y-balances', { replace: true });
+      }
+    } else if (next === 'tesoreria_libro_ingresos') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/ingresos') navigate('/dashboard/tesoreria/libros-contables/ingresos', { replace: true });
+    } else if (next === 'tesoreria_libro_gastos') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/gastos') navigate('/dashboard/tesoreria/libros-contables/gastos', { replace: true });
+    } else if (next === 'tesoreria_libro_caja') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/caja') navigate('/dashboard/tesoreria/libros-contables/caja', { replace: true });
+    } else if (next === 'tesoreria_libro_bancos') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/bancos') navigate('/dashboard/tesoreria/libros-contables/bancos', { replace: true });
+    } else if (next === 'tesoreria_libro_compras_ventas') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/compras-y-ventas') navigate('/dashboard/tesoreria/libros-contables/compras-y-ventas', { replace: true });
+    } else if (next === 'tesoreria_libro_cxc') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/auxiliar-cxc') navigate('/dashboard/tesoreria/libros-contables/auxiliar-cxc', { replace: true });
+    } else if (next === 'tesoreria_libro_cxp') {
+      if (location.pathname !== '/dashboard/tesoreria/libros-contables/auxiliar-cxp') navigate('/dashboard/tesoreria/libros-contables/auxiliar-cxp', { replace: true });
     } else if (next === 'tesoreria_cuentas_contables') {
       if (location.pathname !== '/dashboard/tesoreria/cuentas-contables') {
         navigate('/dashboard/tesoreria/cuentas-contables', { replace: true });
@@ -635,6 +689,41 @@ export function DashboardPage() {
                 {activeModule === 'administracion' && <AdminAdministrationTab />}
 
                 {activeModule === 'tesoreria_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
+                {activeModule === 'tesoreria_libro_mayor' && (
+                  <AdminTesoreriaLibroSectionTab
+                    title="Libro mayor y balances"
+                    description="Resumen de movimientos por cuenta contable con saldos y balances."
+                    items={['Movimientos por cuenta (d?bitos y cr?ditos).', 'Saldos acumulados por cuenta.', 'Balance de comprobaci?n / mayor y balances.']}
+                  />
+                )}
+                {activeModule === 'tesoreria_libro_inventarios' && (
+                  <AdminTesoreriaLibroSectionTab
+                    title="Libro de inventarios y balances"
+                    description="Detalle de activos, pasivos, patrimonio y resultados del per?odo."
+                    items={['Inventario de activos y pasivos.', 'Detalle de patrimonio.', 'Balance general / estado de situaci?n financiera.']}
+                  />
+                )}
+                {activeModule === 'tesoreria_libro_ingresos' && (
+                  <AdminTesoreriaLibroSectionTab title="Libro de ingresos" description="Registro detallado de los ingresos recibidos." items={['Fecha y concepto del ingreso.', 'Tercero/fuente y soporte.', 'Valor y acumulado del per?odo.']} />
+                )}
+                {activeModule === 'tesoreria_libro_gastos' && (
+                  <AdminTesoreriaLibroSectionTab title="Libro de gastos" description="Registro detallado de los gastos y egresos." items={['Fecha y concepto del gasto.', 'Proveedor/tercero y soporte.', 'Valor y acumulado del per?odo.']} />
+                )}
+                {activeModule === 'tesoreria_libro_caja' && (
+                  <AdminTesoreriaLibroSectionTab title="Libro de caja" description="Control de entradas y salidas de efectivo." items={['Entradas y salidas de efectivo.', 'Saldo diario y acumulado.', 'Soportes y responsables.']} />
+                )}
+                {activeModule === 'tesoreria_libro_bancos' && (
+                  <AdminTesoreriaLibroSectionTab title="Libro de bancos" description="Control de movimientos en cuentas bancarias." items={['Movimientos por cuenta bancaria.', 'Conciliaci?n y saldos.', 'Referencias y soportes.']} />
+                )}
+                {activeModule === 'tesoreria_libro_compras_ventas' && (
+                  <AdminTesoreriaLibroSectionTab title="Libro de compras y ventas" description="Registro auxiliar de compras y ventas." items={['Registro de compras con soporte.', 'Registro de ventas/ingresos.', 'Totales para control y reporte.']} />
+                )}
+                {activeModule === 'tesoreria_libro_cxc' && (
+                  <AdminTesoreriaLibroSectionTab title="Libro auxiliar de clientes (CxC)" description="Detalle de cuentas por cobrar por cliente/tercero." items={['Saldos por cliente.', 'Abonos y vencimientos.', 'Estado de cartera.']} />
+                )}
+                {activeModule === 'tesoreria_libro_cxp' && (
+                  <AdminTesoreriaLibroSectionTab title="Libro auxiliar de proveedores (CxP)" description="Detalle de cuentas por pagar por proveedor/tercero." items={['Saldos por proveedor.', 'Pagos y vencimientos.', 'Estado de obligaciones.']} />
+                )}
                 {activeModule === 'tesoreria_cuentas_contables' && <AdminTesoreriaCuentasContablesTab />}
                 {activeModule === 'tesoreria_funciones' && <AdminTesoreriaTab />}
 

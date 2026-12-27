@@ -39,6 +39,12 @@ function statusColor(status: Proposal['status']) {
   return 'text-amber-700 bg-amber-50 border-amber-200';
 }
 
+function statusLabel(status: Proposal['status']) {
+  if (status === 'APROBADA') return 'Aprobado';
+  if (status === 'RECHAZADA') return 'No aprobado';
+  return 'Pendiente';
+}
+
 function voteLabel(v: ProposalVote['vote']) {
   if (v === 'A_FAVOR') return 'A favor';
   if (v === 'EN_CONTRA') return 'En contra';
@@ -215,7 +221,7 @@ export function AdminAdministrationTab() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-[var(--text-ink)]">Propuestas</p>
+                <p className="text-sm font-medium text-[var(--text-ink)]">Propuestas realizadas</p>
                 <button type="button" onClick={() => setModalOpen(true)} className="text-xs px-3 py-1.5 rounded-md border border-[var(--brand-green)]/30 text-[var(--brand-green)] hover:bg-[var(--brand-green-soft)] cursor-pointer">Nueva propuesta</button>
               </div>
               {actionMsg && <p className="text-xs text-[var(--text-muted)]">{actionMsg}</p>}
@@ -227,7 +233,7 @@ export function AdminAdministrationTab() {
                     <div key={p.id} className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-xs text-[var(--text-muted)]">{new Date(p.createdAt).toLocaleString('es-CO')}</p>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold ${statusColor(p.status)}`}>{p.status}</span>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold ${statusColor(p.status)}`}>{statusLabel(p.status)}</span>
                       </div>
                       <p className="text-sm text-[var(--text-ink)] whitespace-pre-wrap">{p.prompt}</p>
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
