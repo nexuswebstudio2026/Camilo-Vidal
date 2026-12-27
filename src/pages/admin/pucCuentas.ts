@@ -1817,6 +1817,26 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "cuenta"
   },
   {
+    "codigo": "1715",
+    "nombre": "Costos de exploración por amortizar*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1720",
+    "nombre": "Costos de explotación y desarrollo*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1730",
+    "nombre": "Cargos por corrección monetaria diferida*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1798",
+    "nombre": "Amortización acumulada*",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "18",
     "nombre": "Otros activos",
     "nivel": "grupo"
