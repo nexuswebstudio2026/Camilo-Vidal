@@ -1557,13 +1557,18 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "subcuenta"
   },
   {
+    "codigo": "1506",
+    "nombre": "Materiales proyectos petroleros*",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "1508",
     "nombre": "Construcciones en curso*",
     "nivel": "cuenta"
   },
   {
     "codigo": "1512",
-    "nombre": "Maquinaria y equipo en montaje*",
+    "nombre": "Maquinaria y equipos en montaje*",
     "nivel": "cuenta"
   },
   {
@@ -1648,7 +1653,7 @@ export const PUC_CUENTAS: PucAccount[] = [
   },
   {
     "codigo": "1556",
-    "nombre": "Acueducto, planta y redes*",
+    "nombre": "Acueductos, plantas y redes*",
     "nivel": "cuenta"
   },
   {
@@ -1657,8 +1662,43 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "cuenta"
   },
   {
+    "codigo": "1562",
+    "nombre": "Envases y empaques*",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "1564",
+    "nombre": "Plantaciones agrícolas y forestales*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1568",
+    "nombre": "Vías de comunicación*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1572",
+    "nombre": "Minas y canteras*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1576",
+    "nombre": "Pozos artesianos*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1580",
+    "nombre": "Yacimientos*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1584",
     "nombre": "Semovientes*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1588",
+    "nombre": "Propiedades, planta y equipo en tránsito*",
     "nivel": "cuenta"
   },
   {
@@ -1690,6 +1730,26 @@ export const PUC_CUENTAS: PucAccount[] = [
     "codigo": "159235",
     "nombre": "Flota y equipo de transporte",
     "nivel": "subcuenta"
+  },
+  {
+    "codigo": "1596",
+    "nombre": "Depreciación diferida*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1597",
+    "nombre": "Amortización acumulada*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1598",
+    "nombre": "Agotamiento acumulado*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1599",
+    "nombre": "Provisiones*",
+    "nivel": "cuenta"
   },
   {
     "codigo": "16",
