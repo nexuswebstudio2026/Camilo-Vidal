@@ -32,7 +32,7 @@ export function AdminTesoreriaCuentasContablesTab() {
         </div>
         <div>
           <h2 className="text-xl font-semibold text-[var(--text-ink)] tracking-tight">Cuentas contables (PUC)</h2>
-          <p className="text-sm text-[var(--text-muted)]">Plan Único de Cuentas de Colombia. Busca por código o nombre.</p>
+          <p className="text-sm text-[var(--text-muted)]">Plan Único de Cuentas. El catálogo se gestiona en la hoja de cálculo.</p>
         </div>
       </div>
 
@@ -103,7 +103,7 @@ export function AdminTesoreriaCuentasContablesTab() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={3}>No hay cuentas que coincidan con el filtro.</td>
+                  <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={3}>No hay cuentas cargadas en la app. El PUC se gestiona en la hoja de cálculo.</td>
                 </tr>
               )}
             </tbody>
