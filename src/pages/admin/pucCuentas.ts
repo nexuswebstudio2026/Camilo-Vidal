@@ -1772,13 +1772,33 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "cuenta"
   },
   {
+    "codigo": "1620",
+    "nombre": "Concesiones y franquicias*",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "1625",
     "nombre": "Derechos*",
     "nivel": "cuenta"
   },
   {
+    "codigo": "1630",
+    "nombre": "Know how*",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "1635",
     "nombre": "Licencias*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1698",
+    "nombre": "Depreciación y/o amortización acumulada*",
+    "nivel": "cuenta"
+  },
+  {
+    "codigo": "1699",
+    "nombre": "Provisiones*",
     "nivel": "cuenta"
   },
   {
