@@ -2180,7 +2180,7 @@ export class SheetsRepositoryService {
     const out: Array<{ codigo: string; nombre: string; nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' }> = [];
     for (const row of rows.slice(1)) {
       const codigo = read(row, 'codigo', 'código', 'code').replace(/s+/g, '');
-      const nombre = read(row, 'nombre', 'cuenta contable', 'descripcion', 'descripción', 'name');
+      const nombre = read(row, 'nombre', 'denominacion', 'denominación', 'cuenta contable', 'descripcion', 'descripción', 'name');
       const nivelRaw = read(row, 'nivel', 'tipo', 'level').toLowerCase();
       if (!codigo || !nombre) continue;
       let nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' =
