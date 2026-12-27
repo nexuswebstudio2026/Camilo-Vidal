@@ -36,7 +36,7 @@ export function AdminTesoreriaLibroDiarioTab() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [filterFecha, setFilterFecha] = useState('');
+  const [filterMes, setFilterMes] = useState('');
   const [filterTipo, setFilterTipo] = useState('');
 
   const load = useCallback(async () => {
@@ -81,7 +81,7 @@ export function AdminTesoreriaLibroDiarioTab() {
     }
   };
 
-  const filtered = useMemo(() => records.filter((r) => { if (filterFecha && r.fecha !== filterFecha) return false; if (filterTipo && !String(r.tipo||'').toLowerCase().includes(filterTipo.toLowerCase())) return false; return true; }), [records, filterFecha, filterTipo]);
+  const filtered = useMemo(() => records.filter((r) => { if (filterMes && !String(r.fecha||'').startsWith(filterMes)) return false; if (filterTipo && !String(r.tipo||'').toLowerCase().includes(filterTipo.toLowerCase())) return false; return true; }), [records, filterMes, filterTipo]);
 
   const totalDebito = filtered.reduce((s, r) => s + (Number(String(r.debito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
   const totalCredito = filtered.reduce((s, r) => s + (Number(String(r.credito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
@@ -187,8 +187,8 @@ export function AdminTesoreriaLibroDiarioTab() {
             </div>
             <div className="flex flex-wrap gap-3">
               <label className="block">
-                <span className="text-xs text-[var(--text-muted)]">Fecha</span>
-                <input className={INPUT} type="date" value={filterFecha} onChange={(e)=>setFilterFecha(e.target.value)} />
+                <span className="text-xs text-[var(--text-muted)]">Mes y año</span>
+                <input className={INPUT} type="month" value={filterMes} onChange={(e)=>setFilterMes(e.target.value)} />
               </label>
               <label className="block">
                 <span className="text-xs text-[var(--text-muted)]">Tipo</span>
