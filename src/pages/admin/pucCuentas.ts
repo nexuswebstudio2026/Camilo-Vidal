@@ -1852,6 +1852,11 @@ export const PUC_CUENTAS: PucAccount[] = [
     "nivel": "cuenta"
   },
   {
+    "codigo": "1899",
+    "nombre": "Provisiones*",
+    "nivel": "cuenta"
+  },
+  {
     "codigo": "19",
     "nombre": "Valorizaciones",
     "nivel": "grupo"
