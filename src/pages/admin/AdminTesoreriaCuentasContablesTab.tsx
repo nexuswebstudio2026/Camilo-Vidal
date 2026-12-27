@@ -15,6 +15,14 @@ const NIVEL_LABEL: Record<string, string> = {
   subcuenta: 'Subcuenta',
 };
 
+function nivelFromCodigo(codigo: string): PucAccount['nivel'] {
+  const c = (codigo || '').replace(/[^0-9]/g, '');
+  if (c.length <= 1) return 'clase';
+  if (c.length === 2) return 'grupo';
+  if (c.length <= 4) return 'cuenta';
+  return 'subcuenta';
+}
+
 export function AdminTesoreriaCuentasContablesTab() {
   const { authFetch } = useAuth();
   const [records, setRecords] = useState<PucAccount[]>([]);
@@ -43,12 +51,14 @@ export function AdminTesoreriaCuentasContablesTab() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return records.filter((c) => {
-      if (nivel && c.nivel !== nivel) return false;
-      if (clase && !c.codigo.startsWith(clase)) return false;
-      if (!q) return true;
-      return c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q);
-    });
+    return records
+      .map((c) => ({ ...c, nivel: nivelFromCodigo(c.codigo) }))
+      .filter((c) => {
+        if (nivel && c.nivel !== nivel) return false;
+        if (clase && !c.codigo.startsWith(clase)) return false;
+        if (!q) return true;
+        return c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q);
+      });
   }, [records, query, nivel, clase]);
 
   return (
