@@ -7,7 +7,6 @@ const EMPTY = {
   fecha: '',
   comprobante: '',
   descripcion: '',
-  tipo: '',
   codigo_puc: '',
   cuenta_contable: '',
   detalle: '',
@@ -37,7 +36,6 @@ export function AdminTesoreriaLibroDiarioTab() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [filterMes, setFilterMes] = useState('');
-  const [filterTipo, setFilterTipo] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -94,9 +92,8 @@ export function AdminTesoreriaLibroDiarioTab() {
       const textoMatch = mesNombre ? (raw.includes(mesNombre) && raw.includes(y)) : false;
       if (!iso && !dmy && !esMatch && !textoMatch) return false;
     }
-    if (filterTipo && !String(r.tipo||'').toLowerCase().includes(filterTipo.toLowerCase())) return false;
     return true;
-  }), [records, filterMes, filterTipo]);
+  }), [records, filterMes]);
 
   const totalDebito = filtered.reduce((s, r) => s + (Number(String(r.debito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
   const totalCredito = filtered.reduce((s, r) => s + (Number(String(r.credito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
@@ -143,9 +140,6 @@ export function AdminTesoreriaLibroDiarioTab() {
           </label>
           <label className={`${LABEL} md:col-span-2`}>Descripción / concepto *
             <textarea className={INPUT} required rows={2} placeholder="Describe el movimiento" value={form.descripcion} onChange={(e) => onChange('descripcion', e.target.value)} />
-          </label>
-          <label className={LABEL}>Tipo
-            <input className={INPUT} placeholder="Ingreso / Gasto / Traslado..." value={form.tipo} onChange={(e) => onChange('tipo', e.target.value)} />
           </label>
           <label className={LABEL}>Código PUC
             <input className={INPUT} type="text" placeholder="Ej: 1105, 4135, 2205" value={form.codigo_puc} onChange={(e) => onChange('codigo_puc', e.target.value)} />
@@ -198,16 +192,12 @@ export function AdminTesoreriaLibroDiarioTab() {
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <div>
               <h3 className="text-sm font-semibold text-[var(--text-ink)]">Movimientos</h3>
-              <p className="text-xs text-[var(--text-muted)] mt-1">Filtra por fecha y tipo.</p>
+              <p className="text-xs text-[var(--text-muted)] mt-1">Filtra por mes y año.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <label className="block">
                 <span className="text-xs text-[var(--text-muted)]">Mes y año</span>
                 <input className={INPUT} type="month" value={filterMes} onChange={(e)=>setFilterMes(e.target.value)} />
-              </label>
-              <label className="block">
-                <span className="text-xs text-[var(--text-muted)]">Tipo</span>
-                <input className={INPUT} placeholder="Filtrar por tipo" value={filterTipo} onChange={(e)=>setFilterTipo(e.target.value)} />
               </label>
             </div>
           </div>
@@ -222,7 +212,6 @@ export function AdminTesoreriaLibroDiarioTab() {
                   <th className="text-left px-4 py-3 font-medium">Fecha</th>
                   <th className="text-left px-4 py-3 font-medium">Comprobante</th>
                   <th className="text-left px-4 py-3 font-medium">Descripción</th>
-                  <th className="text-left px-4 py-3 font-medium">Tipo</th>
                   <th className="text-left px-4 py-3 font-medium">Código PUC</th>
                   <th className="text-left px-4 py-3 font-medium">Cuenta contable</th>
                   <th className="text-right px-4 py-3 font-medium">Débito</th>
@@ -232,7 +221,7 @@ export function AdminTesoreriaLibroDiarioTab() {
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={8}>{(filterMes || filterTipo) ? 'No hay movimientos para ese filtro.' : 'No hay movimientos registrados todav?a.'}</td>
+                    <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={7}>{(filterMes) ? 'No hay movimientos para ese filtro.' : 'No hay movimientos registrados todav?a.'}</td>
                   </tr>
                 ) : (
                   filtered.map((r) => (
@@ -243,7 +232,6 @@ export function AdminTesoreriaLibroDiarioTab() {
                         <div>{r.descripcion || '—'}</div>
                         <div className="text-xs text-[var(--text-muted)] mt-0.5">{[r.tercero, r.detalle].filter(Boolean).join(' · ')}</div>
                       </td>
-                      <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{r.tipo || '—'}</td>
                       <td className="px-4 py-3 text-[var(--text-ink)] whitespace-nowrap">{r.codigo_puc || '—'}</td>
                       <td className="px-4 py-3 text-[var(--text-muted)] min-w-[180px]">{r.cuenta_contable || '—'}</td>
                       <td className="px-4 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.debito)}</td>
