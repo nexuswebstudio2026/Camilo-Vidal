@@ -84,12 +84,15 @@ export function AdminTesoreriaLibroDiarioTab() {
   const filtered = useMemo(() => records.filter((r) => {
     if (filterMes) {
       const [y, m] = filterMes.split('-');
-      const raw = String(r.fecha || '').trim();
+      const raw = String(r.fecha || '').trim().toLowerCase();
       const iso = raw.startsWith(filterMes);
       const dmy = raw.includes('/' + m + '/' + y) || raw.startsWith(m + '/' + y) || raw.endsWith('/' + m + '/' + y);
       const es = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
       const esMatch = es ? (es[3] === y && es[2].padStart(2,'0') === m) : false;
-      if (!iso && !dmy && !esMatch) return false;
+      const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+      const mesNombre = meses[Number(m) - 1] || '';
+      const textoMatch = mesNombre ? (raw.includes(mesNombre) && raw.includes(y)) : false;
+      if (!iso && !dmy && !esMatch && !textoMatch) return false;
     }
     if (filterTipo && !String(r.tipo||'').toLowerCase().includes(filterTipo.toLowerCase())) return false;
     return true;
@@ -229,7 +232,7 @@ export function AdminTesoreriaLibroDiarioTab() {
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={8}>No hay movimientos registrados todavía.</td>
+                    <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={8}>{(filterMes || filterTipo) ? 'No hay movimientos para ese filtro.' : 'No hay movimientos registrados todav?a.'}</td>
                   </tr>
                 ) : (
                   filtered.map((r) => (
