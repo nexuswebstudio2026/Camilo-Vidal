@@ -98,28 +98,28 @@ export function AdminTesoreriaCuentasContablesTab() {
 
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm table-fixed">
+          <table className="text-sm">
             <thead className="bg-[var(--bg-canvas)] text-[var(--text-muted)]">
               <tr>
-                <th className="text-left px-4 py-3 font-medium w-40">Código</th>
-                <th className="text-left px-4 py-3 font-medium">Nombre / Cuenta contable</th>
-                <th className="text-left px-4 py-3 font-medium w-36">Nivel</th>
+                <th className="text-left px-2 py-2 font-medium">Código</th>
+                <th className="text-left px-2 py-2 font-medium">Nombre / Cuenta contable</th>
+                <th className="text-left px-2 py-2 font-medium">Nivel</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td className="px-4 py-4 text-[var(--text-muted)]" colSpan={3}>Cargando PUC...</td></tr>
+                <tr><td className="px-2 py-2 text-[var(--text-muted)]" colSpan={3}>Cargando PUC...</td></tr>
               ) : filtered.map((c) => (
                 <tr key={`${c.codigo}-${c.nombre}`} className="border-t border-[var(--border-hairline)]">
-                  <td className="px-4 py-3 font-mono text-[var(--text-ink)] whitespace-nowrap">{c.codigo}</td>
-                  <td className={`px-4 py-3 text-[var(--text-ink)] ${c.nivel === 'clase' ? 'font-bold uppercase underline' : c.nivel === 'grupo' ? 'font-bold' : ''}`}>
+                  <td className="px-2 py-2 font-mono text-[var(--text-ink)] whitespace-nowrap">{c.codigo}</td>
+                  <td className={`px-2 py-2 text-[var(--text-ink)] ${c.nivel === 'clase' ? 'font-bold uppercase underline' : c.nivel === 'grupo' ? 'font-bold' : ''}`}>
                     <span style={{ paddingLeft: c.nivel === 'grupo' ? 12 : c.nivel === 'cuenta' ? 24 : c.nivel === 'subcuenta' ? 36 : 0 }}>{c.nombre}</span>
                   </td>
-                  <td className="px-4 py-3 text-[var(--text-muted)]">{NIVEL_LABEL[c.nivel] || c.nivel}</td>
+                  <td className="px-2 py-2 text-[var(--text-muted)]">{NIVEL_LABEL[c.nivel] || c.nivel}</td>
                 </tr>
               ))}
               {!loading && filtered.length === 0 && (
-                <tr><td className="px-4 py-4 text-[var(--text-muted)]" colSpan={3}>No hay cuentas cargadas. Verifica la hoja “PUC” en Google Sheets.</td></tr>
+                <tr><td className="px-2 py-2 text-[var(--text-muted)]" colSpan={3}>No hay cuentas cargadas. Verifica la hoja “PUC” en Google Sheets.</td></tr>
               )}
             </tbody>
           </table>
