@@ -1,5 +1,5 @@
 import { BookOpen, Plus, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { TreasuryLedgerRecord } from '../../../shared/types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -36,6 +36,8 @@ export function AdminTesoreriaLibroDiarioTab() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [filterFecha, setFilterFecha] = useState('');
+  const [filterTipo, setFilterTipo] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -79,8 +81,10 @@ export function AdminTesoreriaLibroDiarioTab() {
     }
   };
 
-  const totalDebito = records.reduce((s, r) => s + (Number(String(r.debito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
-  const totalCredito = records.reduce((s, r) => s + (Number(String(r.credito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
+  const filtered = useMemo(() => records.filter((r) => { if (filterFecha && r.fecha !== filterFecha) return false; if (filterTipo && !String(r.tipo||'').toLowerCase().includes(filterTipo.toLowerCase())) return false; return true; }), [records, filterFecha, filterTipo]);
+
+  const totalDebito = filtered.reduce((s, r) => s + (Number(String(r.debito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
+  const totalCredito = filtered.reduce((s, r) => s + (Number(String(r.credito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -97,7 +101,7 @@ export function AdminTesoreriaLibroDiarioTab() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4">
           <p className="text-xs text-[var(--text-muted)]">Movimientos</p>
-          <p className="text-2xl font-semibold text-[var(--text-ink)]">{records.length}</p>
+          <p className="text-2xl font-semibold text-[var(--text-ink)]">{filtered.length}</p>
         </div>
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4">
           <p className="text-xs text-[var(--text-muted)]">Total débito</p>
@@ -176,7 +180,22 @@ export function AdminTesoreriaLibroDiarioTab() {
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
         <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
           <h3 className="text-sm font-semibold text-[var(--text-ink)]">Libro Diario — movimientos registrados</h3>
-          <p className="text-xs text-[var(--text-muted)] mt-1">Encabezado: Fecha, Comprobante, Descripción, Tipo, Código PUC, Cuenta contable, Débito, Crédito.</p>
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--text-ink)]">Movimientos</h3>
+              <p className="text-xs text-[var(--text-muted)] mt-1">Filtra por fecha y tipo.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <label className="block">
+                <span className="text-xs text-[var(--text-muted)]">Fecha</span>
+                <input className={INPUT} type="date" value={filterFecha} onChange={(e)=>setFilterFecha(e.target.value)} />
+              </label>
+              <label className="block">
+                <span className="text-xs text-[var(--text-muted)]">Tipo</span>
+                <input className={INPUT} placeholder="Filtrar por tipo" value={filterTipo} onChange={(e)=>setFilterTipo(e.target.value)} />
+              </label>
+            </div>
+          </div>
         </div>
         {loading ? (
           <p className="p-4 text-sm text-[var(--text-muted)]">Cargando libro diario...</p>
@@ -196,12 +215,12 @@ export function AdminTesoreriaLibroDiarioTab() {
                 </tr>
               </thead>
               <tbody>
-                {records.length === 0 ? (
+                {filtered.length === 0 ? (
                   <tr>
                     <td className="px-4 py-4 text-[var(--text-muted)]" colSpan={8}>No hay movimientos registrados todavía.</td>
                   </tr>
                 ) : (
-                  records.map((r) => (
+                  filtered.map((r) => (
                     <tr key={r.id} className="border-t border-[var(--border-hairline)] align-top">
                       <td className="px-4 py-3 text-[var(--text-ink)] whitespace-nowrap">{r.fecha || '—'}</td>
                       <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{r.comprobante || '—'}</td>
