@@ -12,11 +12,6 @@ import { AdminEmploymentCrudTab } from './AdminEmploymentCrudTab';
 import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
 import { AdminAdministrationTab } from './AdminAdministrationTab';
 import { AdminTesoreriaTab } from './AdminTesoreriaTab';
-import { AdminTesoreriaSectionTab } from './AdminTesoreriaSectionTab';
-import { AdminTesoreriaIngresosTab } from './AdminTesoreriaIngresosTab';
-import { AdminTesoreriaGastosTab } from './AdminTesoreriaGastosTab';
-import { AdminTesoreriaCuentasTab } from './AdminTesoreriaCuentasTab';
-import { AdminTesoreriaContabilidadTab } from './AdminTesoreriaContabilidadTab';
 import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
 import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContablesTab';
 import { SiteFooter } from '../../components/SiteFooter';
@@ -41,24 +36,28 @@ type AdminModule =
 
 type NavLeaf = { kind: 'item'; id: AdminModule; label: string; icon: typeof LayoutDashboard };
 type NavChild = { id: AdminModule; label: string; icon: typeof LayoutDashboard };
-type NavGroup = { kind: 'group'; id: 'equipos' | 'tesoreria' | 'vida_publica' | 'configuracion'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[] };
+type NavGroup = { kind: 'group'; id: 'equipos' | 'tesoreria' | 'vida_publica' | 'configuracion' | 'libros_contables'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[] };
 type NavEntry = NavLeaf | NavGroup;
 
 const TESORERIA_GROUP: NavGroup = {
   kind: 'group',
   id: 'tesoreria',
-  label: 'Tesorería',
+  label: 'Tesorer?a',
   icon: Wallet,
   children: [
-    { id: 'tesoreria_ingresos', label: 'Ingresos', icon: TrendingUp },
-    { id: 'tesoreria_gastos', label: 'Gastos', icon: TrendingDown },
-    { id: 'tesoreria_cxc', label: 'Cuentas por Cobrar', icon: HandCoins },
-    { id: 'tesoreria_cxp', label: 'Cuentas por Pagar', icon: CreditCard },
-    { id: 'tesoreria_contabilidad', label: 'Contabilidad', icon: Calculator },
-    { id: 'tesoreria_libro_diario', label: 'Libro diario', icon: BookText },
     { id: 'tesoreria_cuentas_contables', label: 'Cuentas contables', icon: FileText },
-    { id: 'tesoreria_estados', label: 'Estados financieros', icon: BarChart3 },
     { id: 'tesoreria_funciones', label: 'Funciones del equipo', icon: ClipboardList },
+  ],
+  nestedGroups: [
+    {
+      kind: 'group',
+      id: 'libros_contables',
+      label: 'Libros Contables',
+      icon: BookOpen,
+      children: [
+        { id: 'tesoreria_libro_diario', label: 'Libro diario', icon: BookText },
+      ],
+    },
   ],
 };
 
@@ -110,21 +109,6 @@ function findLabel(module: AdminModule): string {
 
 function resolveModuleFromPath(pathname: string): AdminModule {
   const normalized = pathname.replace(/\/+$/, '');
-  if (normalized === '/dashboard/ingresos' || normalized === '/dashboard/tesoreria/ingresos') {
-    return 'tesoreria_ingresos';
-  }
-  if (normalized === '/dashboard/gastos' || normalized === '/dashboard/tesoreria/gastos') {
-    return 'tesoreria_gastos';
-  }
-  if (normalized === '/dashboard/cuentas-por-cobrar' || normalized === '/dashboard/tesoreria/cuentas-por-cobrar') {
-    return 'tesoreria_cxc';
-  }
-  if (normalized === '/dashboard/cuentas-por-pagar' || normalized === '/dashboard/tesoreria/cuentas-por-pagar') {
-    return 'tesoreria_cxp';
-  }
-  if (normalized === '/dashboard/tesoreria/contabilidad') {
-    return 'tesoreria_contabilidad';
-  }
   if (
     normalized === '/dashboard/tesoreria/contabilidad/libro-diario' ||
     normalized === '/dashboard/tesoreria/libro-diario'
@@ -137,12 +121,12 @@ function resolveModuleFromPath(pathname: string): AdminModule {
   ) {
     return 'tesoreria_cuentas_contables';
   }
-
-  if (normalized === '/dashboard/tesoreria/estados-financieros') {
-    return 'tesoreria_estados';
-  }
   if (normalized === '/dashboard/tesoreria/funciones') {
     return 'tesoreria_funciones';
+  }
+  // rutas antiguas de tesorer?a -> Libro diario
+  if (normalized.startsWith('/dashboard/tesoreria/') || normalized === '/dashboard/ingresos' || normalized === '/dashboard/gastos' || normalized === '/dashboard/cuentas-por-cobrar' || normalized === '/dashboard/cuentas-por-pagar') {
+    return 'tesoreria_libro_diario';
   }
   return 'inicio';
 }
@@ -169,54 +153,20 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      const urlMapped: AdminModule[] = [
-        'tesoreria_ingresos',
-        'tesoreria_gastos',
-        'tesoreria_cxc',
-        'tesoreria_cxp',
-        'tesoreria_contabilidad',
-        'tesoreria_libro_diario',
-        'tesoreria_cuentas_contables',
-        'tesoreria_estados',
-        'tesoreria_funciones',
-      ];
+      const urlMapped: AdminModule[] = ['tesoreria_libro_diario', 'tesoreria_cuentas_contables', 'tesoreria_funciones'];
       setActiveModule((prev) => (urlMapped.includes(prev) ? 'inicio' : prev));
     }
   }, [location.pathname]);
 
   const selectModule = useCallback((next: AdminModule) => {
     setActiveModule(next);
-    if (next === 'tesoreria_ingresos') {
-      if (location.pathname !== '/dashboard/ingresos') {
-        navigate('/dashboard/ingresos', { replace: true });
-      }
-    } else if (next === 'tesoreria_gastos') {
-      if (location.pathname !== '/dashboard/tesoreria/gastos') {
-        navigate('/dashboard/tesoreria/gastos', { replace: true });
-      }
-    } else if (next === 'tesoreria_cxc') {
-      if (location.pathname !== '/dashboard/tesoreria/cuentas-por-cobrar') {
-        navigate('/dashboard/tesoreria/cuentas-por-cobrar', { replace: true });
-      }
-    } else if (next === 'tesoreria_cxp') {
-      if (location.pathname !== '/dashboard/tesoreria/cuentas-por-pagar') {
-        navigate('/dashboard/tesoreria/cuentas-por-pagar', { replace: true });
-      }
-    } else if (next === 'tesoreria_contabilidad') {
-      if (location.pathname !== '/dashboard/tesoreria/contabilidad') {
-        navigate('/dashboard/tesoreria/contabilidad', { replace: true });
-      }
-    } else if (next === 'tesoreria_libro_diario') {
+    if (next === 'tesoreria_libro_diario') {
       if (location.pathname !== '/dashboard/tesoreria/contabilidad/libro-diario') {
         navigate('/dashboard/tesoreria/contabilidad/libro-diario', { replace: true });
       }
     } else if (next === 'tesoreria_cuentas_contables') {
       if (location.pathname !== '/dashboard/tesoreria/cuentas-contables') {
         navigate('/dashboard/tesoreria/cuentas-contables', { replace: true });
-      }
-    } else if (next === 'tesoreria_estados') {
-      if (location.pathname !== '/dashboard/tesoreria/estados-financieros') {
-        navigate('/dashboard/tesoreria/estados-financieros', { replace: true });
       }
     } else if (next === 'tesoreria_funciones') {
       if (location.pathname !== '/dashboard/tesoreria/funciones') {
@@ -239,6 +189,7 @@ export function DashboardPage() {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     equipos: true,
     tesoreria: true,
+    libros_contables: true,
     vida_publica: true,
     configuracion: false,
   });
@@ -369,7 +320,7 @@ export function DashboardPage() {
             sidebarOpen ? 'w-72' : 'w-20'
           }`}
         >
-          <div className="p-4 space-y-6">
+          <div className="p-3 space-y-4">
             <div className="flex items-center gap-3">
               <div className="relative shrink-0">
                 <button
@@ -426,7 +377,7 @@ export function DashboardPage() {
               </p>
             )}
 
-            <nav className="space-y-1.5">
+            <nav className="space-y-1">
               {navItems.map((entry) => {
                 const Icon = entry.icon;
                 if (entry.kind === 'item') {
@@ -439,7 +390,7 @@ export function DashboardPage() {
                       aria-current={isActive ? 'page' : undefined}
                       aria-label={entry.label}
                       title={entry.label}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]'
                           : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
@@ -469,7 +420,7 @@ export function DashboardPage() {
                       aria-expanded={isOpen}
                       aria-label={entry.label}
                       title={entry.label}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                         hasActiveChild
                           ? 'bg-[var(--bg-elevated)]/60 text-[var(--text-ink)] border border-[var(--border-hairline)]'
                           : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
@@ -494,7 +445,7 @@ export function DashboardPage() {
                               type="button"
                               onClick={() => selectModule(child.id)}
                               aria-current={isActive ? 'page' : undefined}
-                              className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
                                 isActive
                                   ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
                                   : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
@@ -515,7 +466,7 @@ export function DashboardPage() {
                                 type="button"
                                 onClick={() => toggleGroup(ng.id)}
                                 aria-expanded={ngOpen}
-                                className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
                                   ngActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                                 }`}
                               >
@@ -533,7 +484,7 @@ export function DashboardPage() {
                                         type="button"
                                         onClick={() => selectModule(child.id)}
                                         aria-current={isActive ? 'page' : undefined}
-                                        className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer text-left ${
+                                        className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
                                           isActive
                                             ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium'
                                             : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
@@ -560,7 +511,7 @@ export function DashboardPage() {
                 onClick={handleLogout}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer border-t border-[var(--border-hairline)] mt-2 pt-4 ${
+                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer border-t border-[var(--border-hairline)] mt-2 pt-3 ${
                   sidebarOpen ? '' : 'justify-center'
                 }`}
               >
@@ -613,20 +564,8 @@ export function DashboardPage() {
                 )}
                 {activeModule === 'administracion' && <AdminAdministrationTab />}
 
-                {activeModule === 'tesoreria_ingresos' && <AdminTesoreriaIngresosTab />}
-                {activeModule === 'tesoreria_gastos' && <AdminTesoreriaGastosTab />}
-                {activeModule === 'tesoreria_cxc' && <AdminTesoreriaCuentasTab kind="cobrar" />}
-                {activeModule === 'tesoreria_cxp' && <AdminTesoreriaCuentasTab kind="pagar" />}
-                {activeModule === 'tesoreria_contabilidad' && <AdminTesoreriaContabilidadTab />}
                 {activeModule === 'tesoreria_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
                 {activeModule === 'tesoreria_cuentas_contables' && <AdminTesoreriaCuentasContablesTab />}
-                {activeModule === 'tesoreria_estados' && (
-                  <AdminTesoreriaSectionTab
-                    title="Estados financieros"
-                    description="Vista consolidada de la situación financiera."
-                    items={['Estado de resultados (ingresos/gastos).', 'Flujo de caja.', 'Resumen de situación y saldo disponible.']}
-                  />
-                )}
                 {activeModule === 'tesoreria_funciones' && <AdminTesoreriaTab />}
 
                 {activeModule === 'vida_politica' && (

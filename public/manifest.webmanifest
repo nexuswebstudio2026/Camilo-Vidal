@@ -1,0 +1,25 @@
+{
+  "name": "Camilo Vidal",
+  "short_name": "Camilo Vidal",
+  "description": "Sitio web y panel administrativo de Camilo Vidal.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff6f4",
+  "theme_color": "#18633a",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "/profile-photo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/profile-photo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
