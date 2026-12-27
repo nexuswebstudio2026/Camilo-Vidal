@@ -68,6 +68,7 @@ export function AdminTesoreriaPucEstudioTab() {
   const [revealed, setRevealed] = useState(false);
   const [score, setScore] = useState({ ok: 0, total: 0 });
   const [asientoText, setAsientoText] = useState('');
+  const [monto, setMonto] = useState('');
 
   const pool = useMemo(() => PUC_CUENTAS.filter((c) => (!nivel || c.nivel === nivel) && (!clase || c.codigo.startsWith(clase))), [nivel, clase]);
 
@@ -144,34 +145,69 @@ export function AdminTesoreriaPucEstudioTab() {
 
       {mode === 'asiento' ? (
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-[var(--text-ink)]">Escribe la transacción</label>
-            <p className="text-xs text-[var(--text-muted)] mt-1">Ejemplo: “venta de mercancías a crédito”, “compra de terreno de contado”.</p>
-            <div className="mt-2 relative">
-              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input value={asientoText} onChange={(e) => setAsientoText(e.target.value)} placeholder="Describe la operación..." className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]" />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label className="block md:col-span-2">
+              <span className="block text-sm font-medium text-[var(--text-ink)]">Escribe la transacción</span>
+              <p className="text-xs text-[var(--text-muted)] mt-1">Ejemplo: “venta de mercancías a crédito”, “compra de terreno de contado”.</p>
+              <div className="mt-2 relative">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input value={asientoText} onChange={(e) => setAsientoText(e.target.value)} placeholder="Describe la operación..." className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]" />
+              </div>
+            </label>
+            <label className="block">
+              <span className="block text-sm font-medium text-[var(--text-ink)]">Valor (opcional)</span>
+              <p className="text-xs text-[var(--text-muted)] mt-1">Para ver el asiento con monto.</p>
+              <input value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="Ej: 1.000.000" className="mt-2 w-full px-3 py-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]" />
+            </label>
           </div>
 
           {asientoText.trim() && asientoMatches.length === 0 && (
             <p className="text-sm text-[var(--text-muted)]">No encontré un asiento sugerido. Intenta con palabras como: venta, compra, contado, crédito, terreno, mercancía, salario, arriendo, proveedor, cliente.</p>
           )}
 
-          {asientoMatches.map((a) => (
-            <div key={a.titulo} className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-[var(--text-ink)]">{a.titulo}</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">Débito (lo que entra / gasto / costo)</p>
-                  {a.debito.map((d) => renderCuenta(d.codigo, d.nota))}
+          {asientoMatches.slice(0, 1).map((a) => {
+            const rows: { codigo: string; cuenta: string; debito: string; credito: string }[] = [];
+            const m = monto.trim();
+            a.debito.forEach((d, i) => {
+              const c = PUC_CUENTAS.find((x) => x.codigo === d.codigo);
+              rows.push({ codigo: d.codigo, cuenta: c ? c.nombre.replace(/\*$/, '') : d.nota || '', debito: m || (i === 0 ? '—' : ''), credito: '' });
+            });
+            a.credito.forEach((d, i) => {
+              const c = PUC_CUENTAS.find((x) => x.codigo === d.codigo);
+              rows.push({ codigo: d.codigo, cuenta: c ? c.nombre.replace(/\*$/, '') : d.nota || '', debito: '', credito: m || (i === 0 ? '—' : '') });
+            });
+            return (
+              <div key={a.titulo} className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
+                  <h3 className="text-sm font-semibold text-[var(--text-ink)]">{a.titulo}</h3>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">Crédito (lo que sale / ingreso / obligación)</p>
-                  {a.credito.map((d) => renderCuenta(d.codigo, d.nota))}
+                <div className="overflow-auto">
+                  <table className="min-w-full text-sm">
+                    <thead className="bg-[var(--bg-elevated)] text-[var(--text-muted)]">
+                      <tr>
+                        <th className="text-left px-4 py-3 font-medium">Código</th>
+                        <th className="text-left px-4 py-3 font-medium">Cuenta</th>
+                        <th className="text-right px-4 py-3 font-medium">Débito</th>
+                        <th className="text-right px-4 py-3 font-medium">Crédito</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r, idx) => (
+                        <tr key={r.codigo + idx} className="border-t border-[var(--border-hairline)]">
+                          <td className="px-4 py-2.5 font-mono text-[var(--text-ink)] whitespace-nowrap">
+                            <a href={`https://puc.com.co/${r.codigo}`} target="_blank" rel="noopener noreferrer" className="hover:underline text-[var(--brand-green)]">{r.codigo}</a>
+                          </td>
+                          <td className="px-4 py-2.5 text-[var(--text-ink)]">{r.cuenta}</td>
+                          <td className="px-4 py-2.5 text-right text-[var(--text-ink)] whitespace-nowrap">{r.debito || '—'}</td>
+                          <td className="px-4 py-2.5 text-right text-[var(--text-ink)] whitespace-nowrap">{r.credito || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6 space-y-5">
