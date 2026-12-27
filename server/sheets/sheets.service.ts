@@ -2160,4 +2160,38 @@ export class SheetsRepositoryService {
       headers: [...SHEET_HEADERS],
     };
   }
+  async getPucAccounts(): Promise<Array<{ codigo: string; nombre: string; nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' }>> {
+    const { spreadsheetId, pucSheetName } = this.config.googleSheets;
+    if (!spreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_SPREADSHEET_ID.');
+    const token = await this.getServiceAccountAccessToken();
+    const range = encodeURIComponent(`'${pucSheetName.replace(/'/g, "''")}'!A1:D5000`);
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`No se pudo leer la hoja PUC (HTTP ${response.status}).`);
+    const body = (await response.json()) as { values?: string[][] };
+    const rows = body.values || [];
+    const headers = (rows[0] || []).map((value) => this.normalizeHeader(String(value || '')));
+    const index = (...names: string[]) => {
+      for (const name of names) { const i = headers.indexOf(this.normalizeHeader(name)); if (i >= 0) return i; }
+      return -1;
+    };
+    const read = (row: string[], ...names: string[]) => { const i = index(...names); return i >= 0 ? String(row[i] ?? '').trim() : ''; };
+    const out: Array<{ codigo: string; nombre: string; nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' }> = [];
+    for (const row of rows.slice(1)) {
+      const codigo = read(row, 'codigo', 'código', 'code').replace(/s+/g, '');
+      const nombre = read(row, 'nombre', 'cuenta contable', 'descripcion', 'descripción', 'name');
+      const nivelRaw = read(row, 'nivel', 'tipo', 'level').toLowerCase();
+      if (!codigo || !nombre) continue;
+      let nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' =
+        nivelRaw.includes('clase') ? 'clase'
+        : nivelRaw.includes('grupo') ? 'grupo'
+        : nivelRaw.includes('sub') ? 'subcuenta'
+        : nivelRaw.includes('cuenta') ? 'cuenta'
+        : (codigo.length === 1 ? 'clase' : codigo.length === 2 ? 'grupo' : codigo.length <= 4 ? 'cuenta' : 'subcuenta');
+      out.push({ codigo, nombre, nivel });
+    }
+    return out;
+  }
+
 }

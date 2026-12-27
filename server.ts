@@ -985,6 +985,15 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+
+  adminRouter.get('/tesoreria/puc', async (_req, res) => {
+    try {
+      const records = await sheetsService.getPucAccounts();
+      res.json({ records });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar el PUC.' });
+    }
+  });
   adminRouter.get('/tesoreria/libro-diario', async (_req, res) => {
     try {
       const records = await sheetsService.getTreasuryLibroDiario();
