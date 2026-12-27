@@ -63,12 +63,22 @@ export class JuntaDirectivaService {
   }
 
   private readEquipo(): EquipoJson {
-    if (!fs.existsSync(this.equipoPath)) return { members: [] };
-    try {
-      return JSON.parse(fs.readFileSync(this.equipoPath, 'utf8')) as EquipoJson;
-    } catch {
-      return { members: [] };
+    const candidates = [
+      this.equipoPath,
+      path.join(this.rootDir, 'Junta Directiva - Camilo Vidal', 'equipo.json'),
+      path.join(process.cwd(), 'Junta Directiva - Camilo Vidal', 'equipo.json'),
+      path.resolve(process.cwd(), 'public', 'Junta Directiva - Camilo Vidal', 'equipo.json'),
+    ];
+    for (const candidate of candidates) {
+      try {
+        if (candidate && fs.existsSync(candidate)) {
+          return JSON.parse(fs.readFileSync(candidate, 'utf8')) as EquipoJson;
+        }
+      } catch {
+        // try next
+      }
     }
+    return { members: [] };
   }
 
   listMembers(): JuntaMember[] {

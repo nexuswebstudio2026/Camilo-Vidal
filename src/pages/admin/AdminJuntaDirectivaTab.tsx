@@ -113,7 +113,8 @@ export function AdminJuntaDirectivaTab() {
       {loading && <p className="text-sm text-[var(--text-muted)]">Cargando miembros de la Junta Directiva...</p>}
       {error && <p className="text-sm text-[var(--status-error)]">{error}</p>}
 
-      {!loading && !error && (
+      {!loading && !error && members.length === 0 && (<p className="text-sm text-[var(--text-muted)]">No se encontraron miembros de la Junta Directiva. Verifica el archivo <span className="font-mono text-xs">Junta Directiva - Camilo Vidal/equipo.json</span>.</p>)}
+      {!loading && !error && members.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <aside className="lg:col-span-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
             <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center gap-2">
