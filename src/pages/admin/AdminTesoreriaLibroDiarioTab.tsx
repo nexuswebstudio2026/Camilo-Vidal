@@ -81,7 +81,19 @@ export function AdminTesoreriaLibroDiarioTab() {
     }
   };
 
-  const filtered = useMemo(() => records.filter((r) => { if (filterMes && !String(r.fecha||'').startsWith(filterMes)) return false; if (filterTipo && !String(r.tipo||'').toLowerCase().includes(filterTipo.toLowerCase())) return false; return true; }), [records, filterMes, filterTipo]);
+  const filtered = useMemo(() => records.filter((r) => {
+    if (filterMes) {
+      const [y, m] = filterMes.split('-');
+      const raw = String(r.fecha || '').trim();
+      const iso = raw.startsWith(filterMes);
+      const dmy = raw.includes('/' + m + '/' + y) || raw.startsWith(m + '/' + y) || raw.endsWith('/' + m + '/' + y);
+      const es = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      const esMatch = es ? (es[3] === y && es[2].padStart(2,'0') === m) : false;
+      if (!iso && !dmy && !esMatch) return false;
+    }
+    if (filterTipo && !String(r.tipo||'').toLowerCase().includes(filterTipo.toLowerCase())) return false;
+    return true;
+  }), [records, filterMes, filterTipo]);
 
   const totalDebito = filtered.reduce((s, r) => s + (Number(String(r.debito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
   const totalCredito = filtered.reduce((s, r) => s + (Number(String(r.credito || '').replace(/[^0-9.-]/g, '')) || 0), 0);
