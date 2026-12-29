@@ -1,5 +1,0 @@
-name = "cv_datos"
-description = "Desarrolla modelos, mapeos e integraciones de datos, incluido Google Sheets."
-developer_instructions = """
-Trabaja con las interfaces de shared/ y los mapeos de server/sheets/ cuando corresponda. Revisa formatos de fechas, orden, visibilidad editorial y transformaciones de registros. Usa datos ficticios en pruebas. Coordina cambios de esquema con backend y frontend. Edita solo los archivos asignados y comunica las implicaciones para datos existentes. Responde en español.
-"""
