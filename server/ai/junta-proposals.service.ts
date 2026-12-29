@@ -9,15 +9,18 @@ export interface JuntaProposalVote {
   reason: string;
 }
 
+export type JuntaProposalStatus = 'PENDIENTE' | 'APROBADA' | 'APROBADA_EJECUTADA' | 'RECHAZADA' | 'RECHAZADA_ARCHIVADA';
+
 export interface JuntaProposal {
   id: string;
   createdAt: string;
   prompt: string;
   instructionFile: string;
-  status: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
+  status: JuntaProposalStatus;
   votes: JuntaProposalVote[];
   tally: { favor: number; contra: number; abstencion: number; total: number };
   decisionNote: string;
+  actaUpdatedAt?: string;
 }
 
 function slugId() {
@@ -92,7 +95,6 @@ export class JuntaProposalsService {
     let vote: JuntaProposalVote['vote'] = 'ABSTENCION';
     if (/\bA\s*FAVOR\b|\bA_FAVOR\b|\bAPRUEBO\b|\bAPROBAR\b/.test(upper)) vote = 'A_FAVOR';
     if (/\bEN\s*CONTRA\b|\bEN_CONTRA\b|\bRECHAZO\b|\bRECHAZAR\b/.test(upper)) vote = 'EN_CONTRA';
-    // if both appear, prefer explicit "VOTO:" line
     const m = upper.match(/VOTO\s*[:\-]\s*(A\s*FAVOR|A_FAVOR|EN\s*CONTRA|EN_CONTRA|ABSTENCION|ABSTENCIÓN)/);
     if (m) {
       const v = m[1].replace(/\s+/g, '_').replace('ABSTENCIÓN', 'ABSTENCION');
@@ -133,7 +135,7 @@ export class JuntaProposalsService {
     const favor = votes.filter((v) => v.vote === 'A_FAVOR').length;
     const contra = votes.filter((v) => v.vote === 'EN_CONTRA').length;
     const abstencion = votes.filter((v) => v.vote === 'ABSTENCION').length;
-    const status: JuntaProposal['status'] = favor > contra ? 'APROBADA' : contra > favor ? 'RECHAZADA' : 'RECHAZADA';
+    const status: JuntaProposalStatus = favor > contra ? 'APROBADA' : 'RECHAZADA';
     const decisionNote = favor === contra
       ? 'Empate: la propuesta no alcanza mayoría a favor.'
       : status === 'APROBADA'
@@ -146,10 +148,10 @@ export class JuntaProposalsService {
       votes,
       tally: { favor, contra, abstencion, total: votes.length },
       decisionNote,
+      actaUpdatedAt: new Date().toISOString(),
     };
     fs.writeFileSync(file, JSON.stringify(updated, null, 2), 'utf8');
 
-    // append result to instruction md
     const mdPath = this.instructionFor(id);
     if (fs.existsSync(mdPath)) {
       const lines = [
@@ -162,12 +164,28 @@ export class JuntaProposalsService {
         `- Decisión: ${decisionNote}`,
         '',
         '## Votos',
-        ...votes.map((v) => `- ${v.title} (${v.role}): ${v.vote} — ${v.reason}`),
+        ...votes.map((v) => `- ${v.title} (${v.role}): ${v.vote} - ${v.reason}`),
         '',
       ];
       fs.appendFileSync(mdPath, lines.join('\n'), 'utf8');
     }
 
+    return updated;
+  }
+
+  updateStatus(id: string, status: JuntaProposalStatus): JuntaProposal {
+    this.ensureDir();
+    const allowed: JuntaProposalStatus[] = ['PENDIENTE', 'APROBADA', 'APROBADA_EJECUTADA', 'RECHAZADA', 'RECHAZADA_ARCHIVADA'];
+    if (!allowed.includes(status)) throw new Error('Estado no válido.');
+    const file = this.fileFor(id);
+    if (!fs.existsSync(file)) throw new Error('Propuesta no encontrada.');
+    const proposal = JSON.parse(fs.readFileSync(file, 'utf8')) as JuntaProposal;
+    const updated: JuntaProposal = { ...proposal, status, actaUpdatedAt: new Date().toISOString() };
+    fs.writeFileSync(file, JSON.stringify(updated, null, 2), 'utf8');
+    const mdPath = this.instructionFor(id);
+    if (fs.existsSync(mdPath)) {
+      fs.appendFileSync(mdPath, `\n## Actualización de estado\n- Estado: ${status}\n- Fecha: ${updated.actaUpdatedAt}\n`, 'utf8');
+    }
     return updated;
   }
 }

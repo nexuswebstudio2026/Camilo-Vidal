@@ -394,19 +394,17 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   app.get('/api/auth/tesoreria-members', (_req, res) => {
     try {
-      const equipoPath = path.join(process.cwd(), 'Junta Directiva - Camilo Vidal', 'equipos', 'financiero-contable', 'equipo.json');
-      const raw = fs.existsSync(equipoPath) ? JSON.parse(fs.readFileSync(equipoPath, 'utf8')) as Record<string, unknown> : null;
-      const members = Array.isArray(raw?.members)
-        ? (raw!.members as Array<Record<string, unknown>>).map((m) => ({ role: String(m.role || ''), title: String(m.title || '') }))
-        : [];
+      const juntaTesorero = juntaService.listMembers().find((m) => m.role === 'tesorero');
       const users = authService.listTesoreriaUsers();
       const enabledSet = new Set(users.filter((u) => u.enabled && u.hasPassword).map((u) => u.role));
       res.json({
-        team: String(raw?.team || 'Tesorería'),
-        members: members.map((m) => ({ ...m, enabled: enabledSet.has(m.role) })),
+        team: 'Tesorería',
+        members: juntaTesorero
+          ? [{ role: juntaTesorero.role, title: juntaTesorero.title, enabled: enabledSet.has(juntaTesorero.role) }]
+          : [],
       });
     } catch {
-      res.status(500).json({ error: 'No se pudo cargar el equipo de tesorería.' });
+      res.status(500).json({ error: 'No se pudo cargar la configuración de tesorería.' });
     }
   });
 
@@ -784,39 +782,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.json({ ok: true, files: result.files || [] });
   });
 
-  // Equipos (Junta Directiva + equipos)
-  adminRouter.get('/equipos', (_req, res) => {
-    try {
-      const base = path.join(process.cwd(), 'Junta Directiva - Camilo Vidal');
-      const readTeam = (filePath: string, fallbackName: string) => {
-        if (!fs.existsSync(filePath)) return null;
-        const raw = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, unknown>;
-        const members = Array.isArray(raw.members)
-          ? (raw.members as Array<Record<string, unknown>>).map((m) => ({
-              role: String(m.role || ''),
-              title: String(m.title || m.role || 'Miembro'),
-              description: String(m.description || ''),
-              responsibilities: Array.isArray(m.responsibilities) ? m.responsibilities.map((x) => String(x)) : [],
-            })).filter((m) => m.role || m.title)
-          : [];
-        return { id: String(raw.team || fallbackName), name: String(raw.team || fallbackName), mission: String(raw.mission || ''), members };
-      };
-      const teams: Array<Record<string, unknown>> = [];
-      const junta = readTeam(path.join(base, 'equipo.json'), 'Junta Directiva');
-      if (junta) teams.push({ ...junta, id: 'junta-directiva', name: 'Junta Directiva' });
-      const equiposDir = path.join(base, 'equipos');
-      if (fs.existsSync(equiposDir)) {
-        for (const dir of fs.readdirSync(equiposDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
-          const team = readTeam(path.join(equiposDir, dir.name, 'equipo.json'), dir.name);
-          if (team) teams.push({ ...team, id: dir.name });
-        }
-      }
-      res.json({ teams });
-    } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar los equipos.' });
-    }
-  });
-
   // Junta Directiva routes
   adminRouter.get('/junta/proposals', (_req, res) => {
     try {
@@ -845,6 +810,16 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+  adminRouter.patch('/junta/proposals/:id/status', (req, res) => {
+    try {
+      const status = String(req.body?.status || '') as any;
+      const proposal = juntaProposalsService.updateStatus(String(req.params.id || ''), status);
+      res.json({ proposal });
+    } catch (error) {
+      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo actualizar el estado.' });
+    }
+  });
+
   adminRouter.get('/junta/members', (_req, res) => {
     res.json({
       members: juntaService.listMembers(),
@@ -864,31 +839,23 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
-  // Tesorería (equipo financiero-contable) routes
+  // Tesorería (miembro de la Junta Directiva)
   adminRouter.get('/tesoreria/members', (_req, res) => {
     try {
-      const equipoPath = path.join(process.cwd(), 'Junta Directiva - Camilo Vidal', 'equipos', 'financiero-contable', 'equipo.json');
-      const raw = fs.existsSync(equipoPath) ? JSON.parse(fs.readFileSync(equipoPath, 'utf8')) as Record<string, unknown> : null;
-      if (!raw) {
-        res.status(404).json({ error: 'No se encontró la configuración del equipo de tesorería.' });
+      const juntaTesorero = juntaService.listMembers().find((m) => m.role === 'tesorero');
+      if (!juntaTesorero) {
+        res.status(404).json({ error: 'No se encontró el cargo de Tesorero en la Junta Directiva.' });
         return;
       }
-      const members = Array.isArray(raw.members)
-        ? (raw.members as Array<Record<string, unknown>>).map((member) => ({
-            role: String(member.role || ''),
-            title: String(member.title || ''),
-            responsibilities: Array.isArray(member.responsibilities) ? member.responsibilities.map((item) => String(item)) : [],
-          }))
-        : [];
       res.json({
-        team: String(raw.team || 'Tesorería'),
-        leaderRole: String(raw.leaderRole || ''),
-        leaderTitle: String(raw.leaderTitle || ''),
-        rules: Array.isArray(raw.rules) ? (raw.rules as unknown[]).map((item) => String(item)) : [],
-        members,
+        team: 'Tesorería',
+        leaderRole: juntaTesorero.role,
+        leaderTitle: juntaTesorero.title,
+        rules: [],
+        members: [{ role: juntaTesorero.role, title: juntaTesorero.title, responsibilities: [] }],
       });
     } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar el equipo de tesorería.' });
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar la configuración de tesorería.' });
     }
   });
 

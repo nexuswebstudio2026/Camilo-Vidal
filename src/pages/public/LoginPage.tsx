@@ -193,7 +193,7 @@ export function LoginPage() {
           </h1>
           <p className="text-sm text-[var(--text-muted)]">
             {isTesoreria
-              ? 'Tu sesión del equipo de tesorería está activa. Puedes ingresar al módulo de tesorería o cerrar sesión.'
+              ? 'Tu sesión de tesorería está activa. Puedes ingresar al módulo de tesorería o cerrar sesión.'
               : 'Tu sesión administrativa está activa mediante cookie segura HttpOnly. Puedes ingresar al panel privado o cerrar sesión.'}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -278,14 +278,14 @@ export function LoginPage() {
         <>
         <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
           <button type="button" onClick={() => { setMode('admin'); setError(null); }} className={`px-3 py-2 text-sm rounded-md transition-colors ${mode === 'admin' ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]' : 'text-[var(--text-muted)]'}`}>Administrador</button>
-          <button type="button" onClick={() => { setMode('tesoreria'); setError(null); }} className={`px-3 py-2 text-sm rounded-md transition-colors ${mode === 'tesoreria' ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]' : 'text-[var(--text-muted)]'}`}>Equipo Tesorería</button>
+          <button type="button" onClick={() => { setMode('tesoreria'); setError(null); }} className={`px-3 py-2 text-sm rounded-md transition-colors ${mode === 'tesoreria' ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] border border-[var(--border-hairline)]' : 'text-[var(--text-muted)]'}`}>Tesorería</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {mode === 'tesoreria' ? (
             <div className="space-y-1.5">
               <label htmlFor="login-tesoreria-role" className="block text-xs font-semibold text-[var(--text-ink)]">
-                Miembro del equipo
+                Responsable de tesorería
               </label>
               <select
                 id="login-tesoreria-role"

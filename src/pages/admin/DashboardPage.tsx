@@ -46,7 +46,7 @@ type AdminModule =
 
 type NavLeaf = { kind: 'item'; id: AdminModule; label: string; icon: typeof LayoutDashboard };
 type NavChild = { id: AdminModule; label: string; icon: typeof LayoutDashboard };
-type NavGroup = { kind: 'group'; id: 'equipos' | 'tesoreria' | 'vida_publica' | 'configuracion' | 'libros_contables'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[]; nestedFirst?: boolean };
+type NavGroup = { kind: 'group'; id: 'junta' | 'tesoreria' | 'vida_publica' | 'configuracion' | 'libros_contables'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[]; nestedFirst?: boolean };
 type NavEntry = NavLeaf | NavGroup;
 
 const TESORERIA_GROUP: NavGroup = {
@@ -56,7 +56,7 @@ const TESORERIA_GROUP: NavGroup = {
   icon: Wallet,
   children: [
     { id: 'tesoreria_cuentas_contables', label: 'Cuentas contables', icon: FileText },
-    { id: 'tesoreria_funciones', label: 'Funciones del equipo', icon: ClipboardList },
+    { id: 'tesoreria_funciones', label: 'Accesos y permisos', icon: ClipboardList },
   ],
   nestedGroups: [
     {
@@ -84,10 +84,10 @@ const NAV_ITEMS: NavEntry[] = [
   { kind: 'item', id: 'inicio', label: 'Inicio', icon: LayoutDashboard },
   {
     kind: 'group',
-    id: 'equipos',
-    label: 'Equipos de trabajo',
+    id: 'junta',
+    label: 'Junta Directiva',
     icon: Users,
-    children: [{ id: 'administracion', label: 'Junta Directiva', icon: Landmark }],
+    children: [{ id: 'administracion', label: 'Sala y propuestas', icon: Landmark }],
     nestedGroups: [TESORERIA_GROUP],
   },
   {
@@ -241,7 +241,7 @@ export function DashboardPage() {
     }
   }, [isTesoreriaUser, activeModule, location.pathname, navigate]);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    equipos: true,
+    junta: true,
     tesoreria: true,
     libros_contables: true,
     vida_publica: true,

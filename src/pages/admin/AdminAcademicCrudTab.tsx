@@ -1,4 +1,4 @@
-import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { AcademicRecord, AcademicRecordType, RecordVisibility } from '../../../shared/types';
 import { useAuth } from '../../context/AuthContext';
@@ -15,6 +15,7 @@ export function AdminAcademicCrudTab() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [showForm, setShowForm] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -76,7 +77,16 @@ export function AdminAcademicCrudTab() {
     {error && <p role="alert" className="p-4 rounded-lg border border-[var(--status-error)] text-sm text-[var(--status-error)]">{error}</p>}
     {message && <p role="status" className="p-4 rounded-lg border border-[var(--border-hairline)] text-sm">{message}</p>}
     <form onSubmit={submit} className="p-5 sm:p-7 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] space-y-5">
-      <h2 className="font-editorial text-2xl font-semibold">{editingId ? 'Editar registro' : 'Nuevo registro académico'}</h2>
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setShowForm((v) => !v)} className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer" aria-label={showForm ? 'Ocultar formulario' : 'Mostrar formulario'} title={showForm ? 'Ocultar formulario' : 'Mostrar formulario'}>
+            {showForm ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+          <h2 className="font-editorial text-2xl font-semibold">{editingId ? 'Editar registro académico' : 'Nuevo registro académico'}</h2>
+        </div>
+        {editingId && <button type="button" onClick={() => { setEditingId(null); setForm(EMPTY as any); setShowForm(false); }} className="text-xs font-semibold text-[var(--text-muted)] cursor-pointer">Cancelar edición</button>}
+      </div>
+      {showForm && (<>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="block space-y-1 text-xs font-medium">Tipo<select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as AcademicRecordType })} className="w-full px-3 py-2 text-sm rounded-md border bg-[var(--bg-canvas)]">{TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
         {field('title', 'Título o programa')}{field('institution', 'Institución')}{field('chronology_start', 'Inicio')}{field('chronology_end', 'Finalización')}{field('status', 'Estado')}{field('sort_order', 'Orden de visualización', 'number')}
@@ -85,6 +95,7 @@ export function AdminAcademicCrudTab() {
         <label className="md:col-span-2 block space-y-1 text-xs font-medium">Detalles<textarea required minLength={5} rows={4} value={form.detail} onChange={(e) => setForm({ ...form, detail: e.target.value })} className="w-full px-3 py-2 text-sm rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]" /></label>
       </div>
       <div className="flex gap-3 justify-end"><button disabled={saving} className="inline-flex items-center gap-2 rounded-md bg-[var(--brand-green)] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"><Plus className="w-4 h-4"/>{saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear registro'}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); setForm(EMPTY); }} className="rounded-md border px-4 py-2 text-sm">Cancelar</button>}</div>
+      </>)}
     </form>
     <section className="space-y-4"><h2 className="font-editorial text-2xl font-semibold">Registros almacenados ({records.length})</h2>{loading ? <p className="text-sm text-[var(--text-muted)]">Cargando registros de Google Sheets…</p> : records.length === 0 ? <p className="p-6 rounded-xl border text-sm text-[var(--text-muted)]">No hay registros académicos.</p> : <ul className="space-y-3">{records.map((record) => <li key={record.id} className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] flex flex-col sm:flex-row justify-between gap-4"><div className="space-y-1"><p className="text-xs text-[var(--accent-gold)]">#{record.id} · {record.type} · {record.status} · {record.visibility} · Orden {record.sort_order}</p><h3 className="font-editorial text-xl font-semibold">{record.title}</h3><p className="text-sm text-[var(--text-muted)]">{record.institution} {[record.chronology_start, record.chronology_end].filter(Boolean).join(' – ')}</p><p className="text-sm text-[var(--text-muted)]">{record.detail}</p>{record.support_url && <a href={record.support_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-medium text-[var(--brand-green)] underline underline-offset-4">Abrir soporte en Google Drive</a>}</div><div className="flex gap-2 shrink-0"><button type="button" onClick={() => edit(record)} className="inline-flex items-center gap-1 rounded-md border px-3 py-2 text-xs"><Pencil className="w-3.5 h-3.5"/>Editar</button><button type="button" onClick={() => void remove(record)} className="inline-flex items-center gap-1 rounded-md border border-[var(--status-error)] px-3 py-2 text-xs text-[var(--status-error)]"><Trash2 className="w-3.5 h-3.5"/>Eliminar</button></div></li>)}</ul>}</section>
   </div>;

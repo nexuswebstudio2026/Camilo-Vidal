@@ -1,4 +1,5 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import React, { useState } from 'react';
 import type { PoliticalRecord, RecordVisibility } from '../../../shared/types';
 import { formatRecordChronology } from '../../../shared/records';
@@ -48,6 +49,7 @@ export function AdminPoliticalCrudTab({ records, onRefreshAll }: Props) {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [confirmDeleteRecord, setConfirmDeleteRecord] = useState<PoliticalRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showForm, setShowForm] = useState(false);
   const nextSortOrder = records.reduce((max, record) => Math.max(max, record.sort_order), 0) + 10;
 
   const validateClient = (): boolean => {
@@ -173,13 +175,10 @@ export function AdminPoliticalCrudTab({ records, onRefreshAll }: Props) {
 
   return (
     <div className="space-y-8">
-      <header className="space-y-1">
-        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-ink)]">
-          Vida política — Gestión CRUD
-        </h1>
-        <p className="text-sm text-[var(--text-muted)]">
-          Crea, edita o elimina registros de trayectoria comunitaria y proyectos. Solo los registros con visibilidad pública aparecen en el sitio.
-        </p>
+      <header className="space-y-2">
+        <p className="text-xs uppercase tracking-widest text-[var(--accent-gold)]">Google Sheets · Vida política</p>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-ink)]">Gestión política</h1>
+        <p className="text-sm text-[var(--text-muted)]">Crea, edita o elimina registros de trayectoria comunitaria y proyectos. Solo los registros con visibilidad pública aparecen en el sitio.</p>
       </header>
 
       {feedback && (
@@ -201,21 +200,23 @@ export function AdminPoliticalCrudTab({ records, onRefreshAll }: Props) {
         noValidate
         className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5"
       >
-        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
-          <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
-            {editingId ? 'Editar registro existente' : 'Nuevo registro comunitario o político'}
-          </h2>
+        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4 gap-3">
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setShowForm((v) => !v)} className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer" aria-label={showForm ? 'Ocultar formulario' : 'Mostrar formulario'} title={showForm ? 'Ocultar formulario' : 'Mostrar formulario'}>
+              {showForm ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+            <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">
+              {editingId ? 'Editar registro existente' : 'Nuevo registro comunitario o político'}
+            </h2>
+          </div>
           {editingId && (
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer"
-            >
+            <button type="button" onClick={() => { handleCancelEdit(); setShowForm(false); }} className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-ink)] cursor-pointer">
               Cancelar edición
             </button>
           )}
         </div>
 
+        {showForm && (<>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label htmlFor="rec-title" className="block text-xs font-semibold text-[var(--text-ink)]">
@@ -363,6 +364,8 @@ export function AdminPoliticalCrudTab({ records, onRefreshAll }: Props) {
             </span>
           </button>
         </div>
+        </>
+        )}
       </form>
 
       {/* Records list */}

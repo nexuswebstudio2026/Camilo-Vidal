@@ -8,7 +8,7 @@ interface TesoreriaMember {
   responsibilities: string[];
 }
 
-interface TesoreriaTeam {
+interface TesoreriaInfo {
   team: string;
   leaderRole: string;
   leaderTitle: string;
@@ -33,7 +33,7 @@ function normalizePerms(perms: Partial<CrudPerms> | undefined): CrudPerms {
 
 export function AdminTesoreriaTab() {
   const { authFetch } = useAuth();
-  const [team, setTeam] = useState<TesoreriaTeam | null>(null);
+  const [team, setTeam] = useState<TesoreriaInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedRole, setSelectedRole] = useState('');
@@ -57,11 +57,11 @@ export function AdminTesoreriaTab() {
           authFetch('/api/admin/tesoreria/users'),
         ]);
         const teamData = await teamRes.json();
-        if (!teamRes.ok) throw new Error(teamData.error || 'No se pudo cargar el equipo de tesorería.');
+        if (!teamRes.ok) throw new Error(teamData.error || 'No se pudo cargar la configuración de tesorería.');
         const permsData = permsRes.ok ? await permsRes.json() : { members: {} };
         const usersData = usersRes.ok ? await usersRes.json() : { members: [] };
         if (!active) return;
-        const nextTeam = teamData as TesoreriaTeam;
+        const nextTeam = teamData as TesoreriaInfo;
         const rawPerms = ((permsData || {}).members || {}) as Record<string, Partial<CrudPerms>>;
         const merged: PermsMap = {};
         for (const m of nextTeam.members) {
@@ -74,7 +74,7 @@ export function AdminTesoreriaTab() {
         setUsers(userMap);
         setSelectedRole((prev) => prev || nextTeam.members[0]?.role || '');
       } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : 'Error cargando el equipo de tesorería.');
+        if (active) setError(err instanceof Error ? err.message : 'Error cargando la configuración de tesorería.');
       } finally {
         if (active) setLoading(false);
       }
@@ -142,17 +142,17 @@ export function AdminTesoreriaTab() {
         </div>
         <div>
           <h2 className="text-xl font-semibold text-[var(--text-ink)] tracking-tight">Tesorería</h2>
-          <p className="text-sm text-[var(--text-muted)]">Equipo financiero, contable y de inversión.</p>
+          <p className="text-sm text-[var(--text-muted)]">Finanzas, contabilidad e inversión.</p>
         </div>
       </div>
 
-      {loading && <p className="text-sm text-[var(--text-muted)]">Cargando equipo...</p>}
+      {loading && <p className="text-sm text-[var(--text-muted)]">Cargando tesorería...</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {!loading && !error && team && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 sm:p-5">
-            <p className="text-xs font-semibold tracking-wide uppercase text-[var(--text-muted)] mb-1">Equipo</p>
+            <p className="text-xs font-semibold tracking-wide uppercase text-[var(--text-muted)] mb-1">Responsable</p>
             <h3 className="text-base font-semibold text-[var(--text-ink)]">{team.team}</h3>
             {team.leaderTitle && (
               <p className="text-sm text-[var(--text-muted)] mt-2">
@@ -164,8 +164,8 @@ export function AdminTesoreriaTab() {
           <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
             <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-[var(--text-ink)]">Permisos por miembro (CRUD)</h3>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">El gerente especifica qué puede hacer cada miembro del equipo de Tesorería/Contable/Financiero e Inversión.</p>
+                <h3 className="text-sm font-semibold text-[var(--text-ink)]">Permisos de tesorería (CRUD)</h3>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">Permisos del cargo de Tesorero para las operaciones de tesorería.</p>
               </div>
               <button type="button" onClick={savePerms} disabled={permsSaving} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--brand-green)] text-white text-sm font-medium hover:opacity-90 disabled:opacity-60">
                 <Save className="w-4 h-4" /> {permsSaving ? 'Guardando...' : 'Guardar permisos'}
@@ -176,7 +176,7 @@ export function AdminTesoreriaTab() {
               <table className="min-w-full text-sm">
                 <thead className="bg-[var(--bg-canvas)] text-[var(--text-muted)]">
                   <tr>
-                    <th className="text-left px-4 py-3 font-medium">Miembro</th>
+                    <th className="text-left px-4 py-3 font-medium">Responsable</th>
                     <th className="text-center px-3 py-3 font-medium">Crear</th>
                     <th className="text-center px-3 py-3 font-medium">Leer</th>
                     <th className="text-center px-3 py-3 font-medium">Actualizar</th>
@@ -215,7 +215,7 @@ export function AdminTesoreriaTab() {
             <aside className="lg:col-span-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
               <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center gap-2">
                 <Users className="w-4 h-4 text-[var(--brand-green)]" aria-hidden="true" />
-                <h3 className="text-sm font-semibold text-[var(--text-ink)]">Miembros ({team.members.length})</h3>
+                <h3 className="text-sm font-semibold text-[var(--text-ink)]">Responsable ({team.members.length})</h3>
               </div>
               <ul className="max-h-[520px] overflow-auto p-2 space-y-1">
                 {team.members.map((member) => {
@@ -244,7 +244,7 @@ export function AdminTesoreriaTab() {
               <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
                 {selected ? (
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold tracking-wide uppercase text-[var(--text-muted)]">Miembro seleccionado</p>
+                    <p className="text-xs font-semibold tracking-wide uppercase text-[var(--text-muted)]">Responsable seleccionado</p>
                     <h3 className="text-base font-semibold text-[var(--text-ink)]">{selected.title}</h3>
                     <p className="text-xs text-[var(--text-muted)] font-mono">{selected.role}</p>
                   </div>
@@ -277,7 +277,7 @@ export function AdminTesoreriaTab() {
                 {selected && (
                   <div className="border-t border-[var(--border-hairline)] pt-4 space-y-3">
                     <h4 className="text-sm font-semibold text-[var(--text-ink)]">Acceso al panel</h4>
-                    <p className="text-xs text-[var(--text-muted)]">Habilita el acceso de este miembro a <span className="font-mono">/tesoreria</span> y asigna una contraseña.</p>
+                    <p className="text-xs text-[var(--text-muted)]">Habilita el acceso de este cargo a <span className="font-mono">/tesoreria</span> y asigna una contraseña.</p>
                     <div className="flex flex-wrap items-center gap-3">
                       <label className="inline-flex items-center gap-2 text-sm text-[var(--text-ink)]">
                         <input
@@ -295,7 +295,7 @@ export function AdminTesoreriaTab() {
                         type="password"
                         value={accessPassword}
                         onChange={(e) => setAccessPassword(e.target.value)}
-                        placeholder="Nueva contraseña del miembro"
+                        placeholder="Nueva contraseña del cargo"
                         className="flex-1 px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm text-[var(--text-ink)]"
                       />
                       <button
@@ -315,7 +315,7 @@ export function AdminTesoreriaTab() {
                   <div className="border-t border-[var(--border-hairline)] pt-4">
                     <div className="flex items-center gap-2 mb-3">
                       <ShieldCheck className="w-4 h-4 text-[var(--brand-green)]" aria-hidden="true" />
-                      <h4 className="text-sm font-semibold text-[var(--text-ink)]">Reglas del equipo</h4>
+                      <h4 className="text-sm font-semibold text-[var(--text-ink)]">Reglas de tesorería</h4>
                     </div>
                     <ul className="space-y-2">
                       {team.rules.map((rule, index) => (
