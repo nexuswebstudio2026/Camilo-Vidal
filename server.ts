@@ -6,8 +6,6 @@ import path from 'node:path';
 import { AuditorService } from './server/ai/auditor.service.js';
 import { AiAgentsService } from './server/ai/agents.service.js';
 import { AutomationsService } from './server/ai/automations.service.js';
-import { JuntaDirectivaService } from './server/ai/junta.service.js';
-import { JuntaProposalsService } from './server/ai/junta-proposals.service.js';
 import { AuthService, type AuthenticatedRequest } from './server/auth/auth.service.js';
 import { loadServerConfig } from './server/config/env.js';
 import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-preview.service.js';
@@ -127,8 +125,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   const auditorService = new AuditorService(config);
   const aiAgentsService = new AiAgentsService(config);
   const automationsService = new AutomationsService(config, sheetsService, auditorService);
-  const juntaService = new JuntaDirectivaService(config);
-  const juntaProposalsService = new JuntaProposalsService();
 
   const envAdmin = authService.getEnvAdminForSheetSync();
   if (envAdmin && sheetsService.isSheetsConfigured()) {
@@ -394,14 +390,11 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   app.get('/api/auth/tesoreria-members', (_req, res) => {
     try {
-      const juntaTesorero = juntaService.listMembers().find((m) => m.role === 'tesorero');
       const users = authService.listTesoreriaUsers();
       const enabledSet = new Set(users.filter((u) => u.enabled && u.hasPassword).map((u) => u.role));
       res.json({
         team: 'Tesorería',
-        members: juntaTesorero
-          ? [{ role: juntaTesorero.role, title: juntaTesorero.title, enabled: enabledSet.has(juntaTesorero.role) }]
-          : [],
+        members: [{ role: 'tesorero', title: 'Tesorero', enabled: enabledSet.has('tesorero') }],
       });
     } catch {
       res.status(500).json({ error: 'No se pudo cargar la configuración de tesorería.' });
@@ -782,81 +775,15 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.json({ ok: true, files: result.files || [] });
   });
 
-  // Junta Directiva routes
-  adminRouter.get('/junta/proposals', (_req, res) => {
-    try {
-      res.json({ proposals: juntaProposalsService.list() });
-    } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las propuestas.' });
-    }
-  });
-
-  adminRouter.post('/junta/proposals', (req, res) => {
-    try {
-      const prompt = String(req.body?.prompt || '');
-      const proposal = juntaProposalsService.create(prompt);
-      res.status(201).json({ proposal });
-    } catch (error) {
-      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo crear la propuesta.' });
-    }
-  });
-
-  adminRouter.post('/junta/proposals/:id/vote', async (req, res) => {
-    try {
-      const proposal = await juntaProposalsService.vote(String(req.params.id || ''), juntaService);
-      res.json({ proposal });
-    } catch (error) {
-      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo votar la propuesta.' });
-    }
-  });
-
-  adminRouter.patch('/junta/proposals/:id/status', (req, res) => {
-    try {
-      const status = String(req.body?.status || '') as any;
-      const proposal = juntaProposalsService.updateStatus(String(req.params.id || ''), status);
-      res.json({ proposal });
-    } catch (error) {
-      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo actualizar el estado.' });
-    }
-  });
-
-  adminRouter.get('/junta/members', (_req, res) => {
-    res.json({
-      members: juntaService.listMembers(),
-      provider: juntaService.getProviderStatus(),
-    });
-  });
-
-  adminRouter.post('/junta/chat', async (req, res) => {
-    try {
-      const role = String(req.body?.role || '').trim();
-      const message = String(req.body?.message || '');
-      const history = Array.isArray(req.body?.history) ? req.body.history : [];
-      const result = await juntaService.chat(role, message, history);
-      res.json(result);
-    } catch (error) {
-      res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo obtener respuesta de la Junta Directiva.' });
-    }
-  });
-
-  // Tesorería (miembro de la Junta Directiva)
+  // Tesorería
   adminRouter.get('/tesoreria/members', (_req, res) => {
-    try {
-      const juntaTesorero = juntaService.listMembers().find((m) => m.role === 'tesorero');
-      if (!juntaTesorero) {
-        res.status(404).json({ error: 'No se encontró el cargo de Tesorero en la Junta Directiva.' });
-        return;
-      }
-      res.json({
-        team: 'Tesorería',
-        leaderRole: juntaTesorero.role,
-        leaderTitle: juntaTesorero.title,
-        rules: [],
-        members: [{ role: juntaTesorero.role, title: juntaTesorero.title, responsibilities: [] }],
-      });
-    } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar la configuración de tesorería.' });
-    }
+    res.json({
+      team: 'Tesorería',
+      leaderRole: 'tesorero',
+      leaderTitle: 'Tesorero',
+      rules: [],
+      members: [{ role: 'tesorero', title: 'Tesorero', responsibilities: [] }],
+    });
   });
 
   const tesoreriaPermsPath = path.join(config.dataDir, 'tesoreria-permissions.json');

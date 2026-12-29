@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, Users, Wallet } from 'lucide-react';
+import { BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
@@ -10,7 +10,6 @@ import { AdminPoliticalCrudTab } from './AdminPoliticalCrudTab';
 import { AdminAcademicCrudTab } from './AdminAcademicCrudTab';
 import { AdminEmploymentCrudTab } from './AdminEmploymentCrudTab';
 import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
-import { AdminAdministrationTab } from './AdminAdministrationTab';
 import { AdminTesoreriaTab } from './AdminTesoreriaTab';
 import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
 import { AdminTesoreriaLibroSectionTab } from './AdminTesoreriaLibroSectionTab';
@@ -19,7 +18,6 @@ import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
   | 'inicio'
-  | 'administracion'
   | 'tesoreria_ingresos'
   | 'tesoreria_gastos'
   | 'tesoreria_cxc'
@@ -46,7 +44,7 @@ type AdminModule =
 
 type NavLeaf = { kind: 'item'; id: AdminModule; label: string; icon: typeof LayoutDashboard };
 type NavChild = { id: AdminModule; label: string; icon: typeof LayoutDashboard };
-type NavGroup = { kind: 'group'; id: 'junta' | 'tesoreria' | 'vida_publica' | 'configuracion' | 'libros_contables'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[]; nestedFirst?: boolean };
+type NavGroup = { kind: 'group'; id: 'tesoreria' | 'vida_publica' | 'configuracion' | 'libros_contables'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[]; nestedFirst?: boolean };
 type NavEntry = NavLeaf | NavGroup;
 
 const TESORERIA_GROUP: NavGroup = {
@@ -82,14 +80,7 @@ const TESORERIA_GROUP: NavGroup = {
 
 const NAV_ITEMS: NavEntry[] = [
   { kind: 'item', id: 'inicio', label: 'Inicio', icon: LayoutDashboard },
-  {
-    kind: 'group',
-    id: 'junta',
-    label: 'Junta Directiva',
-    icon: Users,
-    children: [{ id: 'administracion', label: 'Sala y propuestas', icon: Landmark }],
-    nestedGroups: [TESORERIA_GROUP],
-  },
+  TESORERIA_GROUP,
   {
     kind: 'group',
     id: 'vida_publica',
@@ -241,7 +232,6 @@ export function DashboardPage() {
     }
   }, [isTesoreriaUser, activeModule, location.pathname, navigate]);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    junta: true,
     tesoreria: true,
     libros_contables: true,
     vida_publica: true,
@@ -742,8 +732,6 @@ export function DashboardPage() {
                     onSettingsSaved={handleSettingsSaved}
                   />
                 )}
-                {activeModule === 'administracion' && <AdminAdministrationTab />}
-
                 {activeModule === 'tesoreria_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
                 {activeModule === 'tesoreria_libro_mayor' && (
                   <AdminTesoreriaLibroSectionTab
