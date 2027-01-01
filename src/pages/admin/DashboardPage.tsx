@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { Bell, BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
@@ -16,9 +16,11 @@ import { AdminTesoreriaLibroSectionTab } from './AdminTesoreriaLibroSectionTab';
 import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContablesTab';
 import { SiteFooter } from '../../components/SiteFooter';
 import { MobilePanelNavigation } from './MobilePanelNavigation';
+import { AdminNotificationsTab } from './AdminNotificationsTab';
 
 type AdminModule =
   | 'inicio'
+  | 'notificaciones'
   | 'tesoreria_ingresos'
   | 'tesoreria_gastos'
   | 'tesoreria_cxc'
@@ -79,8 +81,11 @@ const TESORERIA_GROUP: NavGroup = {
   ],
 };
 
+const NOTIFICATIONS_ITEM: NavLeaf = { kind: 'item', id: 'notificaciones', label: 'Notificaciones', icon: Bell };
+
 const NAV_ITEMS: NavEntry[] = [
   { kind: 'item', id: 'inicio', label: 'Inicio', icon: LayoutDashboard },
+  NOTIFICATIONS_ITEM,
   TESORERIA_GROUP,
   {
     kind: 'group',
@@ -120,6 +125,7 @@ function findLabel(module: AdminModule): string {
 
 function resolveModuleFromPath(pathname: string): AdminModule {
   const normalized = pathname.replace(/\/+$/, '');
+  if (normalized === '/dashboard/notificaciones') return 'notificaciones';
   if (
     normalized === '/dashboard/tesoreria/contabilidad/libro-diario' ||
     normalized === '/dashboard/tesoreria/libro-diario'
@@ -161,7 +167,8 @@ export function DashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const isTesoreriaUser = session.kind === 'tesoreria';
-  const navItems = isTesoreriaUser ? [TESORERIA_GROUP] : NAV_ITEMS;
+  const canReadNotifications = !isTesoreriaUser || session.permissions?.canRead === true;
+  const navItems = isTesoreriaUser ? [TESORERIA_GROUP, ...(canReadNotifications ? [NOTIFICATIONS_ITEM] : [])] : NAV_ITEMS;
 
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
@@ -177,14 +184,16 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      const urlMapped: AdminModule[] = ['tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
+      const urlMapped: AdminModule[] = ['notificaciones','tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
       setActiveModule((prev) => (urlMapped.includes(prev) ? 'inicio' : prev));
     }
   }, [location.pathname]);
 
   const selectModule = useCallback((next: AdminModule) => {
     setActiveModule(next);
-    if (next === 'tesoreria_libro_diario') {
+    if (next === 'notificaciones') {
+      if (location.pathname !== '/dashboard/notificaciones') navigate('/dashboard/notificaciones');
+    } else if (next === 'tesoreria_libro_diario') {
       if (location.pathname !== '/dashboard/tesoreria/contabilidad/libro-diario') {
         navigate('/dashboard/tesoreria/contabilidad/libro-diario', { replace: true });
       }
@@ -225,13 +234,14 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (!isTesoreriaUser) return;
+    if (activeModule === 'notificaciones' && canReadNotifications) return;
     if (!String(activeModule).startsWith('tesoreria_')) {
       setActiveModule('tesoreria_funciones');
       if (location.pathname !== '/dashboard/tesoreria/funciones') {
         navigate('/dashboard/tesoreria/funciones', { replace: true });
       }
     }
-  }, [isTesoreriaUser, activeModule, location.pathname, navigate]);
+  }, [isTesoreriaUser, canReadNotifications, activeModule, location.pathname, navigate]);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     tesoreria: true,
     libros_contables: true,
@@ -698,23 +708,31 @@ export function DashboardPage() {
             <p className="text-xs font-mono-tabular text-[var(--text-muted)] truncate">
               Panel privado / {findLabel(activeModule)}
             </p>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="text-xs font-semibold text-[var(--text-ink)] hover:text-[var(--brand-green)] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Cerrar sesión
-            </button>
+            <div className="flex shrink-0 items-center gap-3">
+              {canReadNotifications && <button type="button" onClick={() => selectModule('notificaciones')}
+                aria-label="Notificaciones" title="Notificaciones" aria-current={activeModule === 'notificaciones' ? 'page' : undefined}
+                className="inline-flex size-10 items-center justify-center rounded-lg text-[var(--text-ink)] hover:bg-[var(--bg-elevated)]">
+                <Bell className="size-5" aria-hidden="true" />
+              </button>}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="text-xs font-semibold text-[var(--text-ink)] hover:text-[var(--brand-green)] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Cerrar sesión
+              </button>
+            </div>
           </header>
 
           <main className="max-w-6xl mx-auto p-6 sm:p-8">
-            {loadingData && (
+            {activeModule === 'notificaciones' && canReadNotifications && <AdminNotificationsTab />}
+            {loadingData && activeModule !== 'notificaciones' && (
               <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-sm text-[var(--text-muted)]">
                 Cargando información administrativa...
               </div>
             )}
 
-            {dataError && (
+            {dataError && activeModule !== 'notificaciones' && (
               <div
                 role="alert"
                 className="p-6 rounded-xl border border-[var(--status-error)] bg-[var(--bg-elevated)] text-sm text-[var(--status-error)]"

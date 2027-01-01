@@ -442,7 +442,8 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const role = String(auth.role || '');
       const perms = authService.getTesoreriaPermissions(role);
       const method = req.method.toUpperCase();
-      const needs = method === 'GET' ? 'canRead' : method === 'POST' ? 'canCreate' : (method === 'PUT' || method === 'PATCH') ? 'canUpdate' : method === 'DELETE' ? 'canDelete' : null;
+      const notificationUpdate = method === 'POST' && /^\/tesoreria\/notifications\/[^/]+\/status$/.test(path);
+      const needs = notificationUpdate ? 'canUpdate' : method === 'GET' ? 'canRead' : method === 'POST' ? 'canCreate' : (method === 'PUT' || method === 'PATCH') ? 'canUpdate' : method === 'DELETE' ? 'canDelete' : null;
       // Allow permissions endpoint read for self? manager config is PUT; block updates by members.
       if (path === '/tesoreria/permissions' && method !== 'GET') {
         res.status(403).json({ error: 'Solo el administrador/gerente puede configurar permisos.' });
@@ -458,6 +459,39 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       }
     }
     next();
+  });
+
+  adminRouter.get('/tesoreria/notifications', async (_req, res) => {
+    if (!config.googleSheets.tesoreriaSpreadsheetId) {
+      res.status(503).json({ error: 'Google Sheets de Tesorería no está configurado.' });
+      return;
+    }
+    try {
+      const notifications = await sheetsService.listTreasuryNotifications();
+      res.json({ notifications });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las notificaciones.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/notifications/check', async (_req, res) => {
+    try {
+      res.json(await sheetsService.runTreasuryDailyVerification());
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo verificar Tesorería.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/notifications/:id/status', async (req, res) => {
+    const estado = req.body?.estado === 'aprobado' || req.body?.estado === 'rechazado' ? req.body.estado : null;
+    if (!estado) { res.status(400).json({ error: 'Estado inválido.' }); return; }
+    try {
+      const notification = await sheetsService.setTreasuryNotificationStatus(req.params.id, estado);
+      if (!notification) { res.status(404).json({ error: 'Notificación no encontrada.' }); return; }
+      res.json({ notification });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo actualizar la notificación.' });
+    }
   });
 
   adminRouter.get('/records', async (req, res) => {
