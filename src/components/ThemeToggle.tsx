@@ -7,7 +7,7 @@ export function ThemeToggle() {
   const isDark = mode === 'dark';
 
   return (
-    <div className="fixed right-5 bottom-5 z-50 flex items-center gap-2">
+    <div className="theme-toggle fixed right-5 bottom-5 z-50 flex items-center gap-2">
       {isManual && (
         <button
           type="button"

@@ -289,3 +289,35 @@ export interface AuthSessionState {
     canDelete: boolean;
   } | null;
 }
+
+export interface TreasuryRoutingProposal {
+  id: string;
+  ledgerId: string;
+  fecha: string;
+  descripcion: string;
+  monto: string;
+  cuenta_contable: string;
+  codigo_puc: string;
+  tercero: string;
+  soporte_url: string;
+  observaciones: string;
+  suggestedTarget: 'ingresos' | 'gastos';
+  reason: string;
+  status: 'pendiente' | 'aprobado' | 'rechazado';
+  createdAt: string;
+  approvedAt?: string | null;
+  approvedBy?: string | null;
+  targetRecordId?: string | null;
+}
+
+export interface TreasuryNotification {
+  id: string;
+  fecha_revision: string;
+  modulo: string;
+  hoja: string;
+  fecha_movimiento: string;
+  detalle: string;
+  estado: 'notificacion' | 'aprobado' | 'rechazado';
+  creado_en: string;
+  resuelto_en: string;
+}

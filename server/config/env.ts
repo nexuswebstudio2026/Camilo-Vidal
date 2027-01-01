@@ -35,7 +35,8 @@ export interface ServerConfig {
     cuentasPorCobrarSheetName: string;
     cuentasPorPagarSheetName: string;
     libroDiarioSheetName: string;
-  pucSheetName: string;
+    pucSheetName: string;
+    tesoreriaNotificationsSheetName: string;
     serviceAccountEmail: string | null;
     privateKey: string | null;
   };
@@ -163,7 +164,8 @@ export function loadServerConfig(): ServerConfig {
       cuentasPorCobrarSheetName: process.env.GOOGLE_SHEETS_CXC_SHEET_NAME?.trim() || 'Cuentas por Cobrar',
       cuentasPorPagarSheetName: process.env.GOOGLE_SHEETS_CXP_SHEET_NAME?.trim() || 'Cuentas por Pagar',
       libroDiarioSheetName: process.env.GOOGLE_SHEETS_LIBRO_DIARIO_SHEET_NAME?.trim() || 'Libro Diario',
-    pucSheetName: process.env.GOOGLE_SHEETS_PUC_SHEET_NAME?.trim() || 'PUC',
+      pucSheetName: process.env.GOOGLE_SHEETS_PUC_SHEET_NAME?.trim() || 'PUC',
+      tesoreriaNotificationsSheetName: process.env.GOOGLE_SHEETS_NOTIFICACIONES_SHEET_NAME?.trim() || 'Notificaciones',
       serviceAccountEmail,
       privateKey: privateKey ? privateKey.replace(/\\n/g, '\n') : null,
     },

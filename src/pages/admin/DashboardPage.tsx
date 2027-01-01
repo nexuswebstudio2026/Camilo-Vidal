@@ -15,6 +15,7 @@ import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
 import { AdminTesoreriaLibroSectionTab } from './AdminTesoreriaLibroSectionTab';
 import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContablesTab';
 import { SiteFooter } from '../../components/SiteFooter';
+import { MobilePanelNavigation } from './MobilePanelNavigation';
 
 type AdminModule =
   | 'inicio'
@@ -356,11 +357,11 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-20 md:pb-0">
       <div className="flex">
         <aside
           aria-label="Navegación del panel privado"
-          className={`shrink-0 self-start h-fit border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col transition-[width] duration-200 ${
+          className={`hidden md:flex shrink-0 self-start h-fit border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] flex-col transition-[width] duration-200 ${
             sidebarOpen ? 'w-72' : 'w-20'
           }`}
         >
@@ -784,6 +785,7 @@ export function DashboardPage() {
         </div>
       </div>
       <SiteFooter session={session} settings={settings} loading={loadingData} error={dataError} />
+      <MobilePanelNavigation<AdminModule> items={navItems} active={activeModule} home={isTesoreriaUser ? 'tesoreria_funciones' : 'inicio'} onSelect={selectModule} />
     </div>
   );
 }
