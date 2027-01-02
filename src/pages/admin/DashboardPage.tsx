@@ -1,4 +1,4 @@
-import { Bell, BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { Bell, BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CodeXml, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, User, UserCog, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
@@ -20,6 +20,21 @@ import { AdminNotificationsTab } from './AdminNotificationsTab';
 
 type AdminModule =
   | 'inicio'
+  | 'ecf_agente_gerente'
+  | 'ecf_agente_auxiliar'
+  | 'ecf_libro_diario'
+  | 'ecf_libro_mayor'
+  | 'ecf_libro_inventarios'
+  | 'ecf_libro_caja'
+  | 'ecf_libro_bancos'
+  | 'ecf_libro_compras'
+  | 'ecf_libro_ventas'
+  | 'ecf_libro_ingresos'
+  | 'ecf_libro_gastos'
+  | 'eit_agente_gerente'
+  | 'eit_agente_auxiliar'
+  | 'edw_agente_gerente'
+  | 'edw_agente_auxiliar'
   | 'notificaciones'
   | 'tesoreria_ingresos'
   | 'tesoreria_gastos'
@@ -47,7 +62,7 @@ type AdminModule =
 
 type NavLeaf = { kind: 'item'; id: AdminModule; label: string; icon: typeof LayoutDashboard };
 type NavChild = { id: AdminModule; label: string; icon: typeof LayoutDashboard };
-type NavGroup = { kind: 'group'; id: 'tesoreria' | 'vida_publica' | 'configuracion' | 'libros_contables'; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[]; nestedFirst?: boolean };
+type NavGroup = { kind: 'group'; id: string; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[]; nestedFirst?: boolean };
 type NavEntry = NavLeaf | NavGroup;
 
 const TESORERIA_GROUP: NavGroup = {
@@ -106,25 +121,134 @@ const NAV_ITEMS: NavEntry[] = [
     icon: Database,
     children: [{ id: 'base_datos', label: 'Base de datos', icon: Database }],
   },
+  {
+    kind: 'group',
+    id: 'equipos_trabajo',
+    label: 'Equipos de Trabajo',
+    icon: BriefcaseBusiness,
+    children: [],
+    nestedFirst: true,
+    nestedGroups: [
+      {
+        kind: 'group',
+        id: 'equipo_contable_financiero',
+        label: 'Equipo Contable y Financiero',
+        icon: Calculator,
+        children: [],
+        nestedFirst: true,
+        nestedGroups: [
+          {
+            kind: 'group',
+            id: 'ecf_agentes',
+            label: 'Agentes',
+            icon: UserCog,
+            children: [
+              { id: 'ecf_agente_gerente', label: 'Gerente del Equipo Contable y Financiero', icon: User },
+              { id: 'ecf_agente_auxiliar', label: 'Auxiliar', icon: User },
+            ],
+          },
+          {
+            kind: 'group',
+            id: 'ecf_libros_contables',
+            label: 'Libros contables',
+            icon: BookOpen,
+            children: [
+              { id: 'ecf_libro_diario', label: 'Libro diario columnario', icon: BookText },
+              { id: 'ecf_libro_mayor', label: 'Libro mayor y de balances', icon: BookOpen },
+              { id: 'ecf_libro_inventarios', label: 'Libro de inventarios', icon: BookOpen },
+              { id: 'ecf_libro_caja', label: 'Libro de caja', icon: BookOpen },
+              { id: 'ecf_libro_bancos', label: 'Libro de bancos', icon: BookOpen },
+              { id: 'ecf_libro_compras', label: 'Libro de compras', icon: BookOpen },
+              { id: 'ecf_libro_ventas', label: 'Libro de ventas', icon: BookOpen },
+              { id: 'ecf_libro_ingresos', label: 'Libro de ingresos', icon: BookOpen },
+              { id: 'ecf_libro_gastos', label: 'Libro de gastos', icon: BookOpen },
+            ],
+          },
+        ],
+      },
+      {
+        kind: 'group',
+        id: 'equipo_inversion_trading',
+        label: 'Equipo de Inversión y Trading',
+        icon: TrendingUp,
+        children: [],
+        nestedFirst: true,
+        nestedGroups: [
+          {
+            kind: 'group',
+            id: 'eit_agentes',
+            label: 'Agentes',
+            icon: UserCog,
+            children: [
+              { id: 'eit_agente_gerente', label: 'Gerente del Equipo de Inversión y Trading', icon: User },
+              { id: 'eit_agente_auxiliar', label: 'Auxiliar', icon: User },
+            ],
+          },
+        ],
+      },
+      {
+        kind: 'group',
+        id: 'equipo_desarrollo_web',
+        label: 'Equipo de Desarrollo Web',
+        icon: CodeXml,
+        children: [],
+        nestedFirst: true,
+        nestedGroups: [
+          {
+            kind: 'group',
+            id: 'edw_agentes',
+            label: 'Agentes',
+            icon: UserCog,
+            children: [
+              { id: 'edw_agente_gerente', label: 'Gerente del Equipo de Desarrollo Web', icon: User },
+              { id: 'edw_agente_auxiliar', label: 'Auxiliar', icon: User },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
+const TEAM_PATHS: Partial<Record<AdminModule, string>> = {
+  ecf_agente_gerente: '/dashboard/equipos/contable-financiero/agentes/gerente',
+  ecf_agente_auxiliar: '/dashboard/equipos/contable-financiero/agentes/auxiliar',
+  ecf_libro_diario: '/dashboard/equipos/contable-financiero/libros-contables/libro-diario',
+  ecf_libro_mayor: '/dashboard/equipos/contable-financiero/libros-contables/libro-mayor',
+  ecf_libro_inventarios: '/dashboard/equipos/contable-financiero/libros-contables/inventarios',
+  ecf_libro_caja: '/dashboard/equipos/contable-financiero/libros-contables/caja',
+  ecf_libro_bancos: '/dashboard/equipos/contable-financiero/libros-contables/bancos',
+  ecf_libro_compras: '/dashboard/equipos/contable-financiero/libros-contables/compras',
+  ecf_libro_ventas: '/dashboard/equipos/contable-financiero/libros-contables/ventas',
+  ecf_libro_ingresos: '/dashboard/equipos/contable-financiero/libros-contables/ingresos',
+  ecf_libro_gastos: '/dashboard/equipos/contable-financiero/libros-contables/gastos',
+  eit_agente_gerente: '/dashboard/equipos/inversion-trading/agentes/gerente',
+  eit_agente_auxiliar: '/dashboard/equipos/inversion-trading/agentes/auxiliar',
+  edw_agente_gerente: '/dashboard/equipos/desarrollo-web/agentes/gerente',
+  edw_agente_auxiliar: '/dashboard/equipos/desarrollo-web/agentes/auxiliar',
+};
+
 function findLabel(module: AdminModule): string {
-  for (const entry of NAV_ITEMS) {
-    if (entry.kind === 'item' && entry.id === module) return entry.label;
-    if (entry.kind === 'group') {
-      const child = entry.children.find((c) => c.id === module);
-      if (child) return `${entry.label} / ${child.label}`;
-      for (const ng of entry.nestedGroups || []) {
-        const nchild = ng.children.find((c) => c.id === module);
-        if (nchild) return `${ng.label} / ${nchild.label}`;
+  function find(entries: NavEntry[], parents: string[]): string | undefined {
+    for (const entry of entries) {
+      if (entry.kind === 'item') {
+        if (entry.id === module) return [...parents, entry.label].join(' / ');
+      } else {
+        const child = entry.children.find((item) => item.id === module);
+        if (child) return [...parents, entry.label, child.label].join(' / ');
+        const nested = find(entry.nestedGroups || [], [...parents, entry.label]);
+        if (nested) return nested;
       }
     }
+    return undefined;
   }
-  return 'Panel';
+  return find(NAV_ITEMS, []) || 'Panel';
 }
 
 function resolveModuleFromPath(pathname: string): AdminModule {
   const normalized = pathname.replace(/\/+$/, '');
+  const teamModule = (Object.keys(TEAM_PATHS) as AdminModule[]).find((id) => TEAM_PATHS[id] === normalized);
+  if (teamModule) return teamModule;
   if (normalized === '/dashboard/notificaciones') return 'notificaciones';
   if (
     normalized === '/dashboard/tesoreria/contabilidad/libro-diario' ||
@@ -184,14 +308,17 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      const urlMapped: AdminModule[] = ['notificaciones','tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
+      const urlMapped: AdminModule[] = [...Object.keys(TEAM_PATHS) as AdminModule[], 'notificaciones','tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
       setActiveModule((prev) => (urlMapped.includes(prev) ? 'inicio' : prev));
     }
   }, [location.pathname]);
 
   const selectModule = useCallback((next: AdminModule) => {
     setActiveModule(next);
-    if (next === 'notificaciones') {
+    const teamPath = TEAM_PATHS[next];
+    if (teamPath) {
+      if (location.pathname !== teamPath) navigate(teamPath);
+    } else if (next === 'notificaciones') {
       if (location.pathname !== '/dashboard/notificaciones') navigate('/dashboard/notificaciones');
     } else if (next === 'tesoreria_libro_diario') {
       if (location.pathname !== '/dashboard/tesoreria/contabilidad/libro-diario') {
@@ -789,6 +916,38 @@ export function DashboardPage() {
                 )}
                 {activeModule === 'tesoreria_cuentas_contables' && <AdminTesoreriaCuentasContablesTab />}
                 {activeModule === 'tesoreria_funciones' && <AdminTesoreriaTab />}
+
+                {activeModule.startsWith('ecf_agente_') || activeModule.startsWith('eit_agente_') || activeModule.startsWith('edw_agente_') ? (
+                  <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+                    <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">{findLabel(activeModule).split(' / ').at(-1)}</h2>
+                    <p className="text-sm text-[var(--text-muted)] mt-2">{activeModule.endsWith('gerente') ? 'Dirección y coordinación del equipo.' : 'Apoyo operativo del equipo.'}</p>
+                  </div>
+                ) : null}
+                {activeModule === 'ecf_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
+                {activeModule === 'ecf_libro_mayor' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro mayor y balances' description='Sección de consulta del libro contable.' items={['Movimientos por cuenta.', 'Saldos acumulados por cuenta.']} />
+                )}
+                {activeModule === 'ecf_libro_inventarios' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro de inventarios' description='Sección de consulta del libro contable.' items={['Inventarios y balances.', 'Detalle de existencias y valores.']} />
+                )}
+                {activeModule === 'ecf_libro_caja' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro de caja' description='Sección de consulta del libro contable.' items={['Entradas y salidas de efectivo.', 'Saldo y soportes.']} />
+                )}
+                {activeModule === 'ecf_libro_bancos' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro de bancos' description='Sección de consulta del libro contable.' items={['Movimientos por cuenta bancaria.', 'Conciliación y saldos.']} />
+                )}
+                {activeModule === 'ecf_libro_compras' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro de compras' description='Sección de consulta del libro contable.' items={['Registro de compras con soporte.', 'Proveedores y valores.']} />
+                )}
+                {activeModule === 'ecf_libro_ventas' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro de ventas' description='Sección de consulta del libro contable.' items={['Registro de ventas.', 'Clientes y valores.']} />
+                )}
+                {activeModule === 'ecf_libro_ingresos' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro de ingresos' description='Sección de consulta del libro contable.' items={['Fecha y concepto del ingreso.', 'Valor y acumulado del período.']} />
+                )}
+                {activeModule === 'ecf_libro_gastos' && (
+                  <AdminTesoreriaLibroSectionTab title='Libro de gastos' description='Sección de consulta del libro contable.' items={['Fecha y concepto del gasto.', 'Valor y acumulado del período.']} />
+                )}
 
                 {activeModule === 'vida_politica' && (
                   <AdminPoliticalCrudTab records={records} onRefreshAll={handleRefreshAll} />
