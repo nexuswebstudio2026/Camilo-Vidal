@@ -1,4 +1,4 @@
-import { TEAM_AI_ROLES } from './ai-team-roster';
+import { TEAM_AI_ROLES } from './ai-team-roster.js';
 
 export const BOARD_ROLE_IDS = ['agent-presidente-junta', 'agent-secretaria-junta', 'agent-tesorero', 'agent-asistente-virtual'] as const;
 export const BOARD_ROLES = BOARD_ROLE_IDS.map((id) => TEAM_AI_ROLES.find((role) => role.id === id)!);
