@@ -2005,7 +2005,7 @@ export class SheetsRepositoryService {
       const id = read(row, 'id');
       const fecha = read(row, 'fecha');
       const descripcion = read(row, 'descripcion', 'descripción', 'concepto');
-      if (!id && !fecha && !descripcion) return [];
+      if (!row.some(value => String(value ?? '').trim())) return [];
       return [{
         id: id || `fila-${rowIndex + 2}`,
         fecha,
@@ -2681,7 +2681,7 @@ export class SheetsRepositoryService {
     const { spreadsheetId, pucSheetName } = this.config.googleSheets;
     if (!spreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_SPREADSHEET_ID.');
     const token = await this.getServiceAccountAccessToken();
-    const range = encodeURIComponent(`'${pucSheetName.replace(/'/g, "''")}'!A1:D5000`);
+    const range = encodeURIComponent(`'${pucSheetName.replace(/'/g, "''")}'!A:D`);
     const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}`, {
       headers: { Authorization: `Bearer ${token}` },
     });

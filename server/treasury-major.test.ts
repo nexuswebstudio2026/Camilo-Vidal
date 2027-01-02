@@ -11,6 +11,18 @@ function entry(overrides: Partial<TreasuryLedgerRecord> = {}): TreasuryLedgerRec
   };
 }
 
+test('vincula fechas escritas por Sheets en español y movimientos confirmados', () => {
+  const report = buildTreasuryMajor([
+    entry({ fecha: 'sábado, 2 de enero de 2027', estado: 'Confirmado' }),
+    entry({ id: '2', fecha: 'sábado, 2 de enero de 2027', codigo_puc: '3105', cuenta_contable: 'Capital', debito: '', credito: '100' }),
+  ]);
+  assert.deepEqual(report.periods, ['2027-01']);
+  assert.equal(report.rows.length, 2);
+  assert.equal(report.rows.find(row => row.codigo_puc === '1105')?.movimientos_debito, 100);
+  assert.equal(report.rows.find(row => row.codigo_puc === '3105')?.nuevo_saldo_credito, 100);
+  assert.equal(report.issues.length, 0);
+});
+
 test('arrastra saldos por cuenta a través de meses sin movimientos', () => {
   const report = buildTreasuryMajor([
     entry(),

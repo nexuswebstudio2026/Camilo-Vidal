@@ -5,10 +5,13 @@ function normalizeDate(raw: string): string | null {
   const value = String(raw || '').trim();
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   const local = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(value);
-  if (!iso && !local) return null;
+  const written = /^(?:(?:lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo),?\s+)?(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})$/i.exec(value);
+  const months: Record<string, number> = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 };
+  if (!iso && !local && !written) return null;
   const [year, month, day] = iso
     ? [Number(iso[1]), Number(iso[2]), Number(iso[3])]
-    : [Number(local![3]), Number(local![2]), Number(local![1])];
+    : local ? [Number(local[3]), Number(local[2]), Number(local[1])]
+    : [Number(written![3]), months[written![2].toLowerCase()] || 0, Number(written![1])];
   if (year < 1000 || month < 1 || month > 12 || day < 1) return null;
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
@@ -42,7 +45,7 @@ export function buildTreasuryMajor(records: TreasuryLedgerRecord[], catalog?: Re
   });
   for (const record of records) {
     const state = String(record.estado || '').trim().toLowerCase();
-    if (!['registrado', 'registrada', 'aprobado', 'aprobada', 'contabilizado', 'contabilizada'].includes(state)) {
+    if (!['registrado', 'registrada', 'confirmado', 'confirmada', 'aprobado', 'aprobada', 'contabilizado', 'contabilizada'].includes(state)) {
       issue(record, 'Estado no contabilizado: ' + (record.estado || 'sin estado') + '. Excluido.');
       continue;
     }
@@ -67,7 +70,7 @@ export function buildTreasuryMajor(records: TreasuryLedgerRecord[], catalog?: Re
   valid.sort((a, b) => a.date.localeCompare(b.date) || a.record.id.localeCompare(b.record.id));
   if (!valid.length) return { rows: [], periods: [], issues };
   const first = valid[0].date.slice(0, 7);
-  const last = valid[valid.length - 1].date.slice(0, 7);
+  const last = valid.filter(entry => !entry.opening || entry.date.slice(0, 7) === first).at(-1)!.date.slice(0, 7);
   const periods: string[] = [];
   let [year, month] = first.split('-').map(Number);
   while (true) {

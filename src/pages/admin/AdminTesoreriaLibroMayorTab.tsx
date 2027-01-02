@@ -107,7 +107,7 @@ export function AdminTesoreriaLibroMayorTab() {
         {[['Saldo final débito', totals[4]], ['Saldo final crédito', totals[5]], ['Diferencia débito − crédito', difference]].map(([label, value]) => (
           <div className={panel + ' p-4'} key={String(label)}>
             <p className="text-xs text-[var(--text-muted)]">{label}</p>
-            <p className="text-xl font-semibold text-[var(--text-ink)]">{money(Number(value))}</p>
+            <p className="text-xl font-semibold text-[var(--text-ink)]">{Number(value) === 0 ? '$ 0' : money(Number(value))}</p>
           </div>
         ))}
       </div>
