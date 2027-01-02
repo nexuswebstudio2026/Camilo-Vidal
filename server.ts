@@ -1,3 +1,6 @@
+import { buildTreasuryReport } from './server/treasury-reports.js';
+import { TREASURY_REPORT_TYPES, type TreasuryReportType } from './shared/treasury-reports.js';
+import { validBudget, type TreasuryBudget, type TreasuryBudgetView } from './shared/treasury-budget.js';
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import express from 'express';
@@ -434,6 +437,10 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   adminRouter.use((req: any, res, next) => {
     const auth = req.auth;
     if (auth?.kind === 'tesoreria') {
+      if (/^\/tesoreria\/(presupuesto|informes)(?:\/|$)/.test(String(req.path || ''))) {
+        res.status(403).json({ error: 'Solo el administrador puede acceder a esta sección de Junta Directiva.' });
+        return;
+      }
       const path = String(req.path || '');
       if (!path.startsWith('/tesoreria')) {
         res.status(403).json({ error: 'No autorizado para este módulo.' });
@@ -984,6 +991,71 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar el PUC.' });
     }
   });
+  adminRouter.get('/tesoreria/presupuesto', async (req, res) => {
+    const year = typeof req.query.anio === 'string' ? req.query.anio : '';
+    if (!/^(19|20|21)\d{2}$/.test(year)) {
+      res.status(400).json({ error: 'Año inválido.' });
+      return;
+    }
+    if (!sheetsService.isSheetsConfigured()) {
+      res.status(503).json({ error: 'Google Sheets no está configurado para guardar presupuestos.' });
+      return;
+    }
+    try {
+      const saved = await sheetsService.readSystemJson<TreasuryBudget>(`tesoreria_presupuesto_${year}`);
+      if (saved && (!validBudget(saved) || saved.year !== year)) throw new Error('El presupuesto guardado es inválido.');
+      const view: TreasuryBudgetView = { budget: saved, actual: null };
+      try {
+        const records = await sheetsService.getTreasuryLibroDiarioReadOnly();
+        const report = buildTreasuryReport('estado-resultados', records, year);
+        if (report.rows.length) {
+          const total = (label: string) => report.totals.find((item) => item.label === label)?.value || 0;
+          view.actual = { income: total('Ingresos'), expenses: total('Gastos') + total('Costos de ventas') + total('Costos de producción') };
+        }
+        view.warning = 'La ejecución se calcula con ingresos, gastos y costos contables del diario. Revisa cierres y ajustes.';
+      } catch {
+        view.warning = 'No se pudo consultar el diario para calcular la ejecución.';
+      }
+      res.json(view);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo consultar el presupuesto.' });
+    }
+  });
+
+  adminRouter.put('/tesoreria/presupuesto', async (req, res) => {
+    if (!validBudget(req.body)) {
+      res.status(400).json({ error: 'Indica un año y valores monetarios válidos.' });
+      return;
+    }
+    if (!sheetsService.isSheetsConfigured()) {
+      res.status(503).json({ error: 'Google Sheets no está configurado para guardar presupuestos.' });
+      return;
+    }
+    const { year, income, expenses } = req.body as TreasuryBudget;
+    try {
+      const budget = { year, income, expenses };
+      await sheetsService.writeSystemJson(`tesoreria_presupuesto_${year}`, budget);
+      res.json({ budget });
+    } catch {
+      res.status(500).json({ error: 'No se pudo guardar el presupuesto.' });
+    }
+  });
+
+  adminRouter.get('/tesoreria/informes', async (req, res) => {
+    const tipo = typeof req.query.tipo === 'string' ? req.query.tipo : '';
+    const year = typeof req.query.anio === 'string' ? req.query.anio : '';
+    if (!TREASURY_REPORT_TYPES.includes(tipo as TreasuryReportType) || (year && !/^(19|20|21)\d{2}$/.test(year))) {
+      res.status(400).json({ error: 'Tipo de informe o año inválido.' });
+      return;
+    }
+    try {
+      const records = await sheetsService.getTreasuryLibroDiarioReadOnly();
+      res.json(buildTreasuryReport(tipo as TreasuryReportType, records, year || undefined));
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo consultar el informe.' });
+    }
+  });
+
   adminRouter.get('/tesoreria/libro-diario', async (_req, res) => {
     try {
       const records = await sheetsService.getTreasuryLibroDiario();

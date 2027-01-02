@@ -194,7 +194,7 @@ export class SheetsRepositoryService {
     try {
       return JSON.parse(String(row[1])) as T;
     } catch {
-      return null;
+      throw new Error('El registro de configuración almacenado contiene JSON inválido.');
     }
   }
 
@@ -1949,12 +1949,23 @@ export class SheetsRepositoryService {
     return libroDiarioSheetName;
   }
 
-  private async readLibroDiarioRecords(): Promise<TreasuryLedgerRecord[]> {
-    const { tesoreriaSpreadsheetId } = this.config.googleSheets;
+  private async readLibroDiarioRecords(readOnly = false): Promise<TreasuryLedgerRecord[]> {
+    const { tesoreriaSpreadsheetId, libroDiarioSheetName } = this.config.googleSheets;
     if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
     const token = await this.getServiceAccountAccessToken();
-    const sheetName = await this.ensureLibroDiarioSheet(token);
-    const range = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!A1:M2000`);
+    let sheetName: string;
+    if (readOnly) {
+      const metadata = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}?fields=sheets.properties(title)`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!metadata.ok) throw new Error(`No se pudieron consultar las hojas de tesorería (HTTP ${metadata.status}).`);
+      const body = await metadata.json() as { sheets?: Array<{ properties?: { title?: string } }> };
+      if (!body.sheets?.some((sheet) => sheet.properties?.title === libroDiarioSheetName)) return [];
+      sheetName = libroDiarioSheetName;
+    } else {
+      sheetName = await this.ensureLibroDiarioSheet(token);
+    }
+    const range = encodeURIComponent(`'${sheetName.replace(/'/g, "''")}'!${readOnly ? 'A:M' : 'A1:M2000'}`);
     const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}/values/${range}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -1999,6 +2010,10 @@ export class SheetsRepositoryService {
 
   async getTreasuryLibroDiario(): Promise<TreasuryLedgerRecord[]> {
     return this.readLibroDiarioRecords();
+  }
+
+  async getTreasuryLibroDiarioReadOnly(): Promise<TreasuryLedgerRecord[]> {
+    return this.readLibroDiarioRecords(true);
   }
 
   async createTreasuryLibroDiario(input: Omit<TreasuryLedgerRecord, 'id'>): Promise<TreasuryLedgerRecord> {

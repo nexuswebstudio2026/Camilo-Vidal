@@ -11,6 +11,8 @@ import { AdminAcademicCrudTab } from './AdminAcademicCrudTab';
 import { AdminEmploymentCrudTab } from './AdminEmploymentCrudTab';
 import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
 import { AdminTesoreriaTab } from './AdminTesoreriaTab';
+import { AdminTesoreriaInformeTab } from './AdminTesoreriaInformeTab';
+import { AdminTesoreriaPresupuestoTab } from './AdminTesoreriaPresupuestoTab';
 import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
 import { AdminTesoreriaLibroSectionTab } from './AdminTesoreriaLibroSectionTab';
 import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContablesTab';
@@ -20,6 +22,15 @@ import { AdminNotificationsTab } from './AdminNotificationsTab';
 
 type AdminModule =
   | 'inicio'
+  | 'jd_tesoreria_resumen'
+  | 'jd_tesoreria_presupuesto'
+  | 'jd_tesoreria_ingresos'
+  | 'jd_tesoreria_gastos'
+  | 'jd_tesoreria_auditoria'
+  | 'jd_tesoreria_reporte_balance'
+  | 'jd_tesoreria_reporte_resultados'
+  | 'jd_tesoreria_agente_tesorera'
+  | 'jd_tesoreria_agente_auxiliar'
   | 'ecf_agente_gerente'
   | 'ecf_agente_auxiliar'
   | 'ecf_libro_diario'
@@ -123,6 +134,51 @@ const NAV_ITEMS: NavEntry[] = [
   },
   {
     kind: 'group',
+    id: 'junta_directiva',
+    label: 'Junta directiva',
+    icon: Landmark,
+    children: [],
+    nestedFirst: true,
+    nestedGroups: [
+      {
+        kind: 'group',
+        id: 'jd_tesoreria',
+        label: 'Tesorería',
+        icon: Wallet,
+        children: [
+          { id: 'jd_tesoreria_resumen', label: 'Resumen Ejecutivo *', icon: BarChart3 },
+          { id: 'jd_tesoreria_presupuesto', label: 'Presupuesto', icon: Calculator },
+          { id: 'jd_tesoreria_ingresos', label: 'Ingresos', icon: TrendingUp },
+          { id: 'jd_tesoreria_gastos', label: 'Gastos', icon: TrendingDown },
+          { id: 'jd_tesoreria_auditoria', label: 'Auditoría', icon: ClipboardList },
+        ],
+        nestedGroups: [
+          {
+            kind: 'group',
+            id: 'jd_tesoreria_reportes',
+            label: 'Reportes',
+            icon: FileText,
+            children: [
+              { id: 'jd_tesoreria_reporte_balance', label: 'Estado de Situación Financiera', icon: FileText },
+              { id: 'jd_tesoreria_reporte_resultados', label: 'Estado de Resultado Integral o Estado de Resultados', icon: FileText },
+            ],
+          },
+          {
+            kind: 'group',
+            id: 'jd_tesoreria_agentes',
+            label: 'Agentes *',
+            icon: UserCog,
+            children: [
+              { id: 'jd_tesoreria_agente_tesorera', label: 'Tesorera *', icon: User },
+              { id: 'jd_tesoreria_agente_auxiliar', label: 'Auxiliar *', icon: User },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    kind: 'group',
     id: 'equipos_trabajo',
     label: 'Equipos de Trabajo',
     icon: BriefcaseBusiness,
@@ -210,6 +266,18 @@ const NAV_ITEMS: NavEntry[] = [
   },
 ];
 
+const BOARD_PATHS: Partial<Record<AdminModule, string>> = {
+  jd_tesoreria_resumen: '/dashboard/junta-directiva/tesoreria/resumen',
+  jd_tesoreria_presupuesto: '/dashboard/junta-directiva/tesoreria/presupuesto',
+  jd_tesoreria_ingresos: '/dashboard/junta-directiva/tesoreria/ingresos',
+  jd_tesoreria_gastos: '/dashboard/junta-directiva/tesoreria/gastos',
+  jd_tesoreria_auditoria: '/dashboard/junta-directiva/tesoreria/auditoria',
+  jd_tesoreria_reporte_balance: '/dashboard/junta-directiva/tesoreria/reportes/balance-general',
+  jd_tesoreria_reporte_resultados: '/dashboard/junta-directiva/tesoreria/reportes/estado-resultados',
+  jd_tesoreria_agente_tesorera: '/dashboard/junta-directiva/tesoreria/agentes/tesorera',
+  jd_tesoreria_agente_auxiliar: '/dashboard/junta-directiva/tesoreria/agentes/auxiliar',
+};
+
 const TEAM_PATHS: Partial<Record<AdminModule, string>> = {
   ecf_agente_gerente: '/dashboard/equipos/contable-financiero/agentes/gerente',
   ecf_agente_auxiliar: '/dashboard/equipos/contable-financiero/agentes/auxiliar',
@@ -247,6 +315,8 @@ function findLabel(module: AdminModule): string {
 
 function resolveModuleFromPath(pathname: string): AdminModule {
   const normalized = pathname.replace(/\/+$/, '');
+  const boardModule = (Object.keys(BOARD_PATHS) as AdminModule[]).find((id) => BOARD_PATHS[id] === normalized);
+  if (boardModule) return boardModule;
   const teamModule = (Object.keys(TEAM_PATHS) as AdminModule[]).find((id) => TEAM_PATHS[id] === normalized);
   if (teamModule) return teamModule;
   if (normalized === '/dashboard/notificaciones') return 'notificaciones';
@@ -308,14 +378,14 @@ export function DashboardPage() {
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      const urlMapped: AdminModule[] = [...Object.keys(TEAM_PATHS) as AdminModule[], 'notificaciones','tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
+      const urlMapped: AdminModule[] = [...Object.keys(BOARD_PATHS) as AdminModule[], ...Object.keys(TEAM_PATHS) as AdminModule[], 'notificaciones','tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
       setActiveModule((prev) => (urlMapped.includes(prev) ? 'inicio' : prev));
     }
   }, [location.pathname]);
 
   const selectModule = useCallback((next: AdminModule) => {
     setActiveModule(next);
-    const teamPath = TEAM_PATHS[next];
+    const teamPath = BOARD_PATHS[next] || TEAM_PATHS[next];
     if (teamPath) {
       if (location.pathname !== teamPath) navigate(teamPath);
     } else if (next === 'notificaciones') {
@@ -916,6 +986,42 @@ export function DashboardPage() {
                 )}
                 {activeModule === 'tesoreria_cuentas_contables' && <AdminTesoreriaCuentasContablesTab />}
                 {activeModule === 'tesoreria_funciones' && <AdminTesoreriaTab />}
+
+                {!isTesoreriaUser && <>
+                {activeModule === 'jd_tesoreria_resumen' && <AdminTesoreriaTab />}
+                {activeModule === 'jd_tesoreria_presupuesto' && (
+                  <AdminTesoreriaPresupuestoTab />
+                )}
+                {activeModule === 'jd_tesoreria_ingresos' && (
+                  <AdminTesoreriaInformeTab tipo="ingresos" titulo="Ingresos" />
+                )}
+                {activeModule === 'jd_tesoreria_gastos' && (
+                  <AdminTesoreriaInformeTab tipo="gastos" titulo="Gastos" />
+                )}
+                {activeModule === 'jd_tesoreria_auditoria' && (
+                  <AdminTesoreriaInformeTab tipo="auditoria" titulo="Revisión contable" />
+                )}
+                {activeModule === 'jd_tesoreria_reporte_balance' && (
+                  <AdminTesoreriaInformeTab tipo="situacion-financiera" titulo="Estado de Situación Financiera" />
+                )}
+                {activeModule === 'jd_tesoreria_reporte_resultados' && (
+                  <AdminTesoreriaInformeTab tipo="estado-resultados" titulo="Estado de Resultado Integral o Estado de Resultados" />
+                )}
+
+                {activeModule === 'jd_tesoreria_agente_tesorera' && (
+                  <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+                    <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">Tesorera</h2>
+                    <p className="text-sm text-[var(--text-muted)] mt-2">Agente responsable de la tesorería de la Junta Directiva.</p>
+                  </div>
+                )}
+                {activeModule === 'jd_tesoreria_agente_auxiliar' && (
+                  <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+                    <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">Auxiliar de Tesorería</h2>
+                    <p className="text-sm text-[var(--text-muted)] mt-2">Auxiliar de apoyo para la gestión de tesorería.</p>
+                  </div>
+                )}
+
+                </>}
 
                 {activeModule.startsWith('ecf_agente_') || activeModule.startsWith('eit_agente_') || activeModule.startsWith('edw_agente_') ? (
                   <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
