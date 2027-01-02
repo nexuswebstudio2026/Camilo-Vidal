@@ -178,14 +178,14 @@ export class AiAgentsService {
     return true;
   }
 
-  async runAgent(id: string, task: string): Promise<{ text: string; model: string; proposalId?: string; proposalPatch?: string }> {
+  async runAgent(id: string, task: string, options?: { includeSource?: boolean }): Promise<{ text: string; model: string; proposalId?: string; proposalPatch?: string }> {
     const agent = (await this.team.list()).find((item) => item.id === id);
     if (!agent) throw new Error('No se encontró el agente seleccionado.');
     if (!this.config.openAiApiKey) throw new Error('OPENAI_API_KEY no está configurada en el servidor. Puedes guardar agentes, pero para generar respuestas debes configurar la API de OpenAI.');
     const prompt = task.trim().slice(0, 6000);
     if (prompt.length < 3) throw new Error('Escribe una instrucción para probar el agente.');
 
-    const isFullstackAgent = agent.id === FULLSTACK_AGENT.id;
+    const isFullstackAgent = agent.id === FULLSTACK_AGENT.id && options?.includeSource !== false;
     const sourceFiles = isFullstackAgent
       ? collectAuditAllowlistedFiles(process.cwd(), 100_000).files
       : [];

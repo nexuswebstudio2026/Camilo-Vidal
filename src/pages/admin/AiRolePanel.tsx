@@ -3,10 +3,53 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { AiAgentProfile } from '../../../shared/types';
 import { AI_ROLE_BY_MODULE } from '../../../shared/ai-team-roster';
 import { useAuth } from '../../context/AuthContext';
+import { Link } from 'react-router-dom';
+import type { TeamWorkOrder } from '../../../shared/team-governance';
+import { TeamGovernance } from './TeamGovernance';
+
+const MANAGER_TEAMS = {
+  'agent-gerente-contable-financiero': 'contable',
+  'agent-gerente-inversion': 'inversion',
+  'agent-gerente-desarrollo-web': 'desarrollo',
+} as const;
+
+function ManagerWorkOrders({ agentId }: { agentId: string }) {
+  const { authFetch } = useAuth();
+  const [orders, setOrders] = useState<TeamWorkOrder[]>([]);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const response = await authFetch(`/api/admin/ai/board/governance/work-orders/${encodeURIComponent(agentId)}`, { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las tareas.');
+        if (active) setOrders(data.orders || []);
+      } catch (e) { if (active) setError(e instanceof Error ? e.message : 'Error de consulta.'); }
+    })();
+    return () => { active = false; };
+  }, [authFetch, agentId]);
+  return <div className="space-y-3 border-t border-[var(--border-hairline)] pt-4">
+    <h3 className="font-semibold text-[var(--text-ink)]">Tareas de la Junta Directiva</h3>
+    {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
+    {orders.map((order) => <article key={order.id} className="space-y-2 rounded-lg border border-[var(--border-hairline)] p-3 text-sm text-[var(--text-ink)]">
+      <strong>{order.title}</strong><p>Estado · {order.status === 'implementada' ? 'Implementada' : 'Asignada'}</p>
+      {order.completedBy === 'sistema' && <p className="text-[var(--text-muted)]">Ejecución confirmada por el sistema.</p>}
+      {order.completedBy === 'asistente' && <p className="text-[var(--text-muted)]">Implementación realizada por el asistente de desarrollo.</p>}
+      <p>{order.instructions}</p>
+      {order.evidence && <ul className="list-disc pl-5">{order.evidence.map((item) => <li key={item}>{item}</li>)}</ul>}
+      <div className="flex flex-wrap gap-3">
+        <Link className="text-[var(--brand-green)] underline" to="/dashboard/equipos/autonomia">Ver autonomía de equipos</Link>
+        <Link className="text-[var(--brand-green)] underline" to={`/dashboard/junta-directiva/agentes/mesa-redonda?reunion=${order.sessionId}`}>Ver acuerdo de origen</Link>
+      </div>
+    </article>)}
+  </div>;
+}
 
 export function AiRolePanel({ module }: { module: string }) {
   const { authFetch } = useAuth();
   const id = AI_ROLE_BY_MODULE[module];
+  const teamId = MANAGER_TEAMS[id as keyof typeof MANAGER_TEAMS];
   const [agent, setAgent] = useState<AiAgentProfile | null>(null);
   const [available, setAvailable] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -59,6 +102,8 @@ export function AiRolePanel({ module }: { module: string }) {
         <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)]">{agent.name}</h2>
         <p className="text-sm text-[var(--text-muted)]">{agent.description}</p>
       </header>
+      {id === 'agent-gerente-desarrollo-web' && <ManagerWorkOrders agentId={id} />}
+      {teamId && <TeamGovernance key={teamId} fixedTeamId={teamId} />}
       {!available && <p role="alert">OpenAI no está configurado en este servidor.</p>}
       <form onSubmit={run} className="space-y-3">
         <label className="block space-y-1 text-sm text-[var(--text-ink)]">Tarea para el agente

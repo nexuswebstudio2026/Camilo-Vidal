@@ -19,12 +19,14 @@ import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContab
 import { SiteFooter } from '../../components/SiteFooter';
 import { MobilePanelNavigation } from './MobilePanelNavigation';
 import { AiRolePanel } from './AiRolePanel';
+import { BoardRoundtable } from './BoardRoundtable';
+import { TeamGovernance } from './TeamGovernance';
 import { AI_ROLE_BY_MODULE } from '../../../shared/ai-team-roster';
 import { AdminNotificationsTab } from './AdminNotificationsTab';
 
 type AdminModule =
   | 'inicio'
-  | 'jd_agente_ceo'
+  | 'jd_agente_presidente' | 'jd_mesa_redonda' | 'team_gobernanza'
   | 'jd_agente_tesorera'
   | 'jd_agente_secretaria'
   | 'jd_agente_asistente'
@@ -144,21 +146,20 @@ const NAV_ITEMS: NavEntry[] = [
   {
     kind: 'group',
     id: 'junta_directiva',
-    label: 'Junta directiva',
+    label: 'Junta Directiva Virtual',
     icon: Landmark,
-    children: [],
+    children: [
+      { id: 'jd_agente_presidente', label: 'Presidencia', icon: Landmark },
+      { id: 'jd_agente_secretaria', label: 'Secretaría', icon: ClipboardList },
+      { id: 'jd_agente_asistente', label: 'Asistente Virtual', icon: User },
+    ],
     nestedFirst: true,
     nestedGroups: [
       {
         kind: 'group', id: 'jd_agentes_ia', label: 'Agentes de IA', icon: UserCog,
         children: [
-          { id: 'jd_agente_ceo', label: 'CEO', icon: User },
+          { id: 'jd_mesa_redonda', label: 'Mesa redonda', icon: UserCog },
           { id: 'jd_agente_tesorera', label: 'Tesorera', icon: User },
-          { id: 'jd_agente_secretaria', label: 'Secretaria de Junta Directiva', icon: User },
-          { id: 'jd_agente_asistente', label: 'Asistente Virtual', icon: User },
-          { id: 'jd_agente_contable', label: 'Gerente Contable y Financiero', icon: User },
-          { id: 'jd_agente_inversion', label: 'Gerente de Inversión', icon: User },
-          { id: 'jd_agente_desarrollo', label: 'Gerente de Desarrollo Web', icon: User },
         ],
       },
       {
@@ -203,7 +204,7 @@ const NAV_ITEMS: NavEntry[] = [
     id: 'equipos_trabajo',
     label: 'Equipos de Trabajo',
     icon: BriefcaseBusiness,
-    children: [],
+    children: [{ id: 'team_gobernanza', label: 'Autonomía de equipos', icon: Landmark }],
     nestedFirst: true,
     nestedGroups: [
       {
@@ -288,7 +289,8 @@ const NAV_ITEMS: NavEntry[] = [
 ];
 
 const BOARD_PATHS: Partial<Record<AdminModule, string>> = {
-  jd_agente_ceo: '/dashboard/junta-directiva/agentes/ceo',
+  jd_agente_presidente: '/dashboard/junta-directiva/agentes/presidencia',
+  jd_mesa_redonda: '/dashboard/junta-directiva/agentes/mesa-redonda',
   jd_agente_tesorera: '/dashboard/junta-directiva/agentes/tesorera',
   jd_agente_secretaria: '/dashboard/junta-directiva/agentes/secretaria',
   jd_agente_asistente: '/dashboard/junta-directiva/agentes/asistente-virtual',
@@ -307,6 +309,7 @@ const BOARD_PATHS: Partial<Record<AdminModule, string>> = {
 };
 
 const TEAM_PATHS: Partial<Record<AdminModule, string>> = {
+  team_gobernanza: '/dashboard/equipos/autonomia',
   ecf_agente_gerente: '/dashboard/equipos/contable-financiero/agentes/gerente',
   ecf_agente_auxiliar: '/dashboard/equipos/contable-financiero/agentes/auxiliar',
   ecf_libro_diario: '/dashboard/equipos/contable-financiero/libros-contables/libro-diario',
@@ -1038,6 +1041,8 @@ export function DashboardPage() {
 
                 </>}
 
+                {!isTesoreriaUser && activeModule === 'jd_mesa_redonda' && <BoardRoundtable />}
+                {!isTesoreriaUser && activeModule === 'team_gobernanza' && <TeamGovernance />}
                 {!isTesoreriaUser && AI_ROLE_BY_MODULE[activeModule] && (
                   <AiRolePanel key={activeModule} module={activeModule} />
                 )}

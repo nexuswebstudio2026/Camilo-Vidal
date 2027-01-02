@@ -8,6 +8,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AuditorService } from './server/ai/auditor.service.js';
 import { AiAgentsService } from './server/ai/agents.service.js';
+import { BoardDeliberationService } from './server/ai/board-deliberation.js';
+import { BoardExecutionService } from './server/ai/board-execution.js';
+import { boardResult } from './shared/board-deliberation.js';
+import { LocalTeamStore } from './server/ai/local-team-store.js';
 import { AutomationsService } from './server/ai/automations.service.js';
 import { AuthService, type AuthenticatedRequest } from './server/auth/auth.service.js';
 import { loadServerConfig } from './server/config/env.js';
@@ -127,6 +131,11 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   );
   const auditorService = new AuditorService(config);
   const aiAgentsService = new AiAgentsService(config, sheetsService);
+  const boardStore = sheetsService.isSheetsConfigured() || process.env.VERCEL
+    ? sheetsService : new LocalTeamStore(config.dataDir);
+  const boardService = new BoardDeliberationService(boardStore, (id, task) => aiAgentsService.runAgent(id, task, { includeSource: false }),
+    () => aiAgentsService.listAgents());
+  const boardExecution = new BoardExecutionService(boardStore, boardService, sheetsService);
   const automationsService = new AutomationsService(config, sheetsService, auditorService);
 
   const envAdmin = authService.getEnvAdminForSheetSync();
@@ -766,6 +775,94 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       return;
     }
     res.status(201).json({ report: result.report });
+  });
+
+  adminRouter.get('/ai/board/members', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(await boardService.membership()); }
+    catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar los integrantes.' }); }
+  });
+
+  adminRouter.put('/ai/board/members', async (req, res) => {
+    try { res.json(await boardService.setMembership(req.body?.extraIds)); }
+    catch (error) { res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo guardar la junta.' }); }
+  });
+
+  adminRouter.get('/ai/board/sessions', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json({ sessions: await boardService.list() }); }
+    catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las reuniones.' }); }
+  });
+
+  adminRouter.get('/ai/board/execution', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(await boardExecution.status()); }
+    catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo consultar el seguimiento.' }); }
+  });
+
+  adminRouter.get('/ai/board/governance', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(await boardExecution.governance.get()); }
+    catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo consultar la autonomía.' }); }
+  });
+
+  adminRouter.get('/ai/board/governance/work-orders/:agentId', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json({ orders: (await boardExecution.governance.workOrders()).filter((order) => order.assignee === req.params.agentId) }); }
+    catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudieron consultar las tareas.' }); }
+  });
+
+  adminRouter.post('/ai/board/governance/decisions', async (req, res) => {
+    try { res.status(201).json({ decision: await boardExecution.governance.register(req.body || {}) }); }
+    catch (error) { res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo registrar la decisión.' }); }
+  });
+
+  adminRouter.post('/ai/board/execution', async (_req, res) => {
+    try { res.json(await boardExecution.execute()); }
+    catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudieron ejecutar los acuerdos.' }); }
+  });
+
+  adminRouter.get('/ai/board/minutes/:id/pdf', async (req, res) => {
+    try {
+      const pdf = await boardExecution.pdf(req.params.id);
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'attachment; filename="acta-junta.pdf"');
+      res.send(pdf);
+    } catch (error) { res.status(404).json({ error: error instanceof Error ? error.message : 'No se encontró el acta.' }); }
+  });
+
+  adminRouter.post('/ai/board/sessions', async (req, res) => {
+    try {
+      if (req.body?.consent !== true) { res.status(400).json({ error: 'Autoriza el envío a OpenAI y el guardado de la reunión.' }); return; }
+      res.status(201).json({ session: await boardService.create(String(req.body?.proposal || '')) });
+    } catch (error) { res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo crear la reunión.' }); }
+  });
+
+  adminRouter.get('/ai/board/sessions/:id', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json({ session: await boardService.get(req.params.id) }); }
+    catch (error) { res.status(404).json({ error: error instanceof Error ? error.message : 'No se encontró la reunión.' }); }
+  });
+
+  adminRouter.post('/ai/board/sessions/:id/next', async (req, res) => {
+    try {
+      if (req.body?.consent !== true || !Number.isInteger(req.body?.round) || !Number.isInteger(req.body?.index)) {
+        res.status(400).json({ error: 'Autoriza la deliberación e indica la intervención.' }); return;
+      }
+      const session = await boardService.next(req.params.id, req.body.round, req.body.index);
+      if (boardResult(session).complete) {
+        try { await boardExecution.execute(); } catch { /* El voto queda guardado; el seguimiento permite reintentar. */ }
+      }
+      res.json({ session });
+    } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo completar la intervención.' }); }
+  });
+
+  adminRouter.post('/ai/board/sessions/:id/round', async (req, res) => {
+    try {
+      if (req.body?.consent !== true) { res.status(400).json({ error: 'Autoriza el envío a OpenAI y el guardado de la ronda.' }); return; }
+      res.json({ session: await boardService.addRound(req.params.id, String(req.body?.prompt || '')) });
+    } catch (error) { res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo abrir la ronda.' }); }
   });
 
   adminRouter.get('/ai/agents', async (_req, res) => {
