@@ -23,6 +23,7 @@ import { ADDITIONAL_WORK_TEAMS, type AdditionalTeamModule } from '../../../share
 import { TEAM_SPECIALISTS, type TeamSpecialistModule } from '../../../shared/work-team-specialists';
 import { AI_ROLE_BY_MODULE } from '../../../shared/ai-team-roster';
 import { AdminTesoreriaLibroMayorTab } from './AdminTesoreriaLibroMayorTab';
+import { AdminTreasuryBookTab } from './AdminTreasuryBookTab';
 import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
@@ -1021,10 +1022,10 @@ export function DashboardPage() {
                 {activeModule === 'ecf_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
                 {activeModule === 'ecf_libro_mayor' && <AdminTesoreriaLibroMayorTab />}
                 {activeModule === 'ecf_libro_inventarios' && (
-                  <AdminTesoreriaInformeTab tipo="inventarios" titulo="Libro de inventarios" />
+                  <AdminTreasuryBookTab tipo="inventarios" />
                 )}
                 {activeModule === 'ecf_libro_caja' && (
-                  <AdminTesoreriaInformeTab tipo="caja" titulo="Libro de caja" />
+                  <AdminTreasuryBookTab tipo="caja" />
                 )}
                 {activeModule === 'ecf_libro_bancos' && (
                   <AdminTesoreriaInformeTab tipo="bancos" titulo="Libro de bancos" />

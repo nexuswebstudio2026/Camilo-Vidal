@@ -18,6 +18,7 @@ import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import { ServiceCatalog } from './server/sheets/service-catalog.js';
 import { buildTreasuryReport } from './server/treasury-reports.js';
+import { buildTreasuryBook } from './server/treasury-books.js';
 import { TREASURY_REPORT_TYPES, type TreasuryReportType } from './shared/treasury-reports.js';
 import { validBudget, type TreasuryBudget, type TreasuryBudgetView } from './shared/treasury-budget.js';
 import { isExcludedProjectPath, seoForPath, seoHtmlFile } from './src/lib/seo-config.js';
@@ -1109,6 +1110,20 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.json({ ...report, respaldo });
     } catch (error) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo generar el libro mayor.' });
+    }
+  });
+
+  adminRouter.get('/tesoreria/libros/:tipo', async (req, res) => {
+    const tipo = req.params.tipo;
+    if (tipo !== 'caja' && tipo !== 'inventarios') {
+      res.status(400).json({ error: 'Libro contable inválido.' });
+      return;
+    }
+    try {
+      const major = await sheetsService.getTreasuryLibroMayor();
+      res.json(buildTreasuryBook(major, tipo));
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo consultar el libro.' });
     }
   });
 

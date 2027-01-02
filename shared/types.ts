@@ -215,13 +215,20 @@ export interface TreasuryMajorRow {
   movimientos_credito: number;
   nuevo_saldo_debito: number;
   nuevo_saldo_credito: number;
-  comprobantes: Array<{ id: string; fecha: string; comprobante: string; descripcion: string; debito: number; credito: number; inicial: boolean }>;
+  comprobantes: Array<{ id: string; fecha: string; comprobante: string; descripcion: string; debito: number; credito: number; inicial: boolean; soporte_url?: string }>;
 }
 
 export interface TreasuryMajorReport {
   rows: TreasuryMajorRow[];
   periods: string[];
-  issues: Array<{ id: string; comprobante: string; fecha: string; motivo: string }>;
+  issues: Array<{ id: string; comprobante: string; fecha: string; motivo: string; codigo_puc?: string }>;
+}
+
+export type TreasuryBookKind = 'caja' | 'inventarios';
+
+export interface TreasuryBookReport extends TreasuryMajorReport {
+  tipo: TreasuryBookKind;
+  pendingClassification: TreasuryMajorReport['issues'];
 }
 
 export interface SocialLinkItem {

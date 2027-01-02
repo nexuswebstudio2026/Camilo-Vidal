@@ -51,7 +51,7 @@ export function buildTreasuryMajor(
   const issues: TreasuryMajorReport['issues'] = [];
   const valid: Array<{ record: TreasuryLedgerRecord; date: string; code: string; name: string; debit: number; credit: number; opening: boolean }> = [];
   const issue = (r: TreasuryLedgerRecord, motivo: string) => issues.push({
-    id: r.id, comprobante: r.comprobante, fecha: r.fecha, motivo,
+    id: r.id, comprobante: r.comprobante, fecha: r.fecha, motivo, codigo_puc: r.codigo_puc,
   });
   for (const record of records) {
     const state = String(record.estado || '').trim().toLowerCase();
@@ -151,7 +151,8 @@ export function buildTreasuryMajor(
         movimientos_debito: debit / 100, movimientos_credito: credit / 100,
         nuevo_saldo_debito: Math.max(0, closing) / 100, nuevo_saldo_credito: Math.max(0, -closing) / 100,
         comprobantes: entries.map(e => ({ id: e.record.id, fecha: e.date, comprobante: e.record.comprobante,
-          descripcion: e.record.descripcion, debito: e.debit / 100, credito: e.credit / 100, inicial: e.opening })),
+          descripcion: e.record.descripcion, debito: e.debit / 100, credito: e.credit / 100, inicial: e.opening,
+          soporte_url: e.record.soporte_url || undefined })),
       });
     }
   }
