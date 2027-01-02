@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { TreasuryLedgerRecord } from '../shared/types.js';
-import { buildTreasuryMajor } from './treasury-major.js';
+import { buildTreasuryMajor, normalizePucCode } from './treasury-major.js';
 
 function entry(overrides: Partial<TreasuryLedgerRecord> = {}): TreasuryLedgerRecord {
   return {
@@ -83,8 +83,28 @@ test('señala comprobantes desbalanceados y unifica cuentas por código', () => 
   assert.ok(report.issues.some(i => i.motivo.includes('Comprobante con')));
 });
 
-test('excluye códigos que no existen en el catálogo disponible', () => {
-  const report = buildTreasuryMajor([entry(), entry({ id: '2', codigo_puc: '9999' })], new Set(['1105']));
-  assert.equal(report.rows.length, 1);
-  assert.ok(report.issues.some(i => i.motivo.includes('ausente del catálogo')));
+test('normaliza códigos formateados y conserva contrapartidas sin coincidencia exacta', () => {
+  assert.equal(normalizePucCode('111.005'), '111005');
+  assert.equal(normalizePucCode('111,005'), '111005');
+  assert.equal(normalizePucCode('01 10'), '0110');
+  assert.equal(normalizePucCode('1e+6'), null);
+  const report = buildTreasuryMajor([
+    entry({ codigo_puc: '111.005' }),
+    entry({ id: '2', codigo_puc: '429505', cuenta_contable: 'Ingreso', debito: '', credito: '100' }),
+  ], new Set(['111005', '4295']));
+  assert.equal(report.rows.length, 2);
+  assert.equal(report.rows.reduce((sum, r) => sum + r.nuevo_saldo_credito, 0), 100);
+  assert.ok(report.issues.some(i => i.motivo.includes('429505') && i.motivo.includes('provisionalmente')));
+  assert.ok(!report.issues.some(i => i.motivo.includes('Comprobante con')));
+});
+
+test('usa el nombre del catálogo y señala diferencias de clasificación sin eliminar partidas', () => {
+  const report = buildTreasuryMajor([
+    entry({ codigo_puc: '111005', cuenta_contable: 'Bancos' }),
+    entry({ id: '2', codigo_puc: '429505', cuenta_contable: 'Sueldo', debito: '', credito: '100' }),
+  ], new Set(['111005', '429505']), new Map([['111005', 'MONEDA NACIONAL'], ['429505', 'APROVECHAMIENTOS']]));
+  assert.equal(report.rows.length, 2);
+  assert.equal(report.rows[0].cuenta_contable, 'MONEDA NACIONAL');
+  assert.equal(report.issues.filter(i => i.motivo.includes('Revisa la clasificación')).length, 2);
+  assert.ok(!report.issues.some(i => i.motivo.includes('Comprobante con')));
 });

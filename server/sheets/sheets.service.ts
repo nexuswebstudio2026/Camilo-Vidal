@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { buildTreasuryMajor } from '../treasury-major.js';
+import { buildTreasuryMajor, normalizePucCode } from '../treasury-major.js';
 import type { TreasuryMajorReport } from '../../shared/types';
 import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryAccountRecord, TreasuryExpenseRecord, TreasuryIncomeRecord, TreasuryLedgerRecord } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
@@ -2012,7 +2012,7 @@ export class SheetsRepositoryService {
         comprobante: read(row, 'comprobante', 'nro_comprobante', 'numero_comprobante'),
         descripcion,
         tipo: read(row, 'tipo'),
-        codigo_puc: read(row, 'codigo_puc', 'codigo puc', 'código puc', 'puc'),
+        codigo_puc: read(row, 'codigo_puc', 'codigo puc', 'código puc', 'puc', 'codigo de cuenta', 'codigo cuenta', 'cuenta puc', 'codigo'),
         cuenta_contable: read(row, 'cuenta_contable', 'cuenta contable', 'cuenta'),
         detalle: read(row, 'detalle'),
         debito: read(row, 'debito', 'débito', 'debito_cop', 'débito (cop)'),
@@ -2605,15 +2605,19 @@ export class SheetsRepositoryService {
   async getTreasuryLibroMayor(): Promise<TreasuryMajorReport> {
     const diario = await this.getTreasuryLibroDiarioReadOnly();
     let catalog: Set<string> | undefined;
+    let catalogNames: Map<string, string> | undefined;
     if (this.config.googleSheets.spreadsheetId) {
       try {
         const accounts = await this.getPucAccounts();
-        if (accounts.length) catalog = new Set(accounts.map(account => account.codigo));
+        if (accounts.length) {
+          catalog = new Set(accounts.map(account => account.codigo));
+          catalogNames = new Map(accounts.map(account => [account.codigo, account.nombre]));
+        }
       } catch {
         // La consulta sigue disponible con validación estructural y un aviso visible.
       }
     }
-    const report = buildTreasuryMajor(diario, catalog);
+    const report = buildTreasuryMajor(diario, catalog, catalogNames);
     if (!catalog) report.issues.unshift({
       id: 'PUC', fecha: '', comprobante: '',
       motivo: 'Catálogo PUC no disponible. Se validaron únicamente el formato y la consistencia de las cuentas.',
@@ -2696,8 +2700,9 @@ export class SheetsRepositoryService {
     const read = (row: string[], ...names: string[]) => { const i = index(...names); return i >= 0 ? String(row[i] ?? '').trim() : ''; };
     const out: Array<{ codigo: string; nombre: string; nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' }> = [];
     for (const row of rows.slice(1)) {
-      const codigo = read(row, 'codigo', 'código', 'code').replace(/\s+/g, '');
-      const nombre = read(row, 'nombre', 'denominacion', 'denominación', 'cuenta contable', 'descripcion', 'descripción', 'name');
+      const rawCode = read(row, 'codigo', 'código', 'code', 'codigo puc', 'codigo cuenta', 'codigo de cuenta').replace(/\s+/g, '');
+      const codigo = /^\d$/.test(rawCode) ? rawCode : normalizePucCode(rawCode);
+      const nombre = read(row, 'nombre', 'denominacion', 'denominación', 'cuenta contable', 'descripcion', 'descripción', 'name', 'nombre cuenta');
       const nivelRaw = read(row, 'nivel', 'tipo', 'level').toLowerCase();
       if (!codigo || !nombre) continue;
       let nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' =

@@ -8,7 +8,9 @@ La respuesta contiene filas por cuenta y mes, períodos y hallazgos. Cada fila i
 
 - Se contabilizan los estados Registrado, Confirmado, Aprobado y Contabilizado, incluidas sus variantes femeninas.
 - Se aceptan fechas ISO, numéricas día/mes/año y fechas escritas en español como «sábado, 2 de enero de 2027».
-- Se excluyen fechas imposibles, códigos o nombres ausentes, importes inválidos y registros sin comprobante. Si está disponible el catálogo PUC, se exige que el código exista en él. Sin catálogo se muestra un aviso.
+- Se excluyen fechas imposibles, códigos o nombres ausentes, importes inválidos y registros sin comprobante. Los códigos admiten separadores de miles y conservan ceros iniciales.
+- Si un código válido no coincide exactamente con el catálogo PUC, la partida se incluye provisionalmente y se señala para revisión. Así se conservan las contrapartidas del Diario. Sin catálogo se muestra un aviso.
+- Cuando existe coincidencia, el Mayor usa el nombre del catálogo y señala diferencias con el nombre del Diario para revisar la clasificación. Los importes y códigos originales se conservan.
 - Cada línea debe tener un débito o un crédito positivo. Los comprobantes desbalanceados se incluyen y se señalan para revisión.
 - Para documentar la apertura del primer mes, el comprobante debe comenzar por `SALDO INICIAL`, tener fecha del primer día del mes y enlace de soporte. Estas líneas forman el saldo inicial y se muestran en el detalle. Las aperturas posteriores se excluyen para evitar duplicación.
 - El saldo final de cada cuenta se arrastra al mes siguiente, incluso sin movimientos. El balance muestra diferencias de saldo inicial, movimientos y saldo final.

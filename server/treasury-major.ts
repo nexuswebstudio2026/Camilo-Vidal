@@ -1,6 +1,14 @@
 import type { TreasuryLedgerRecord, TreasuryMajorReport, TreasuryMajorRow } from '../shared/types.js';
 import { parseCopAmount } from './treasury-reports.js';
 
+/** Conserva los ceros y admite separadores de miles usados al mostrar códigos en Sheets. */
+export function normalizePucCode(raw: string): string | null {
+  const value = String(raw ?? '').trim().replace(/\s+/g, '');
+  const digits = /^\d+$/.test(value) ? value
+    : /^\d{1,3}(?:[.,]\d{3})+$/.test(value) ? value.replace(/[.,]/g, '') : '';
+  return /^\d{2,20}$/.test(digits) ? digits : null;
+}
+
 function normalizeDate(raw: string): string | null {
   const value = String(raw || '').trim();
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -37,7 +45,9 @@ function add(a: number, b: number): number {
 }
 
 /** Los comprobantes de apertura se identifican explícitamente con "SALDO INICIAL" y soporte. */
-export function buildTreasuryMajor(records: TreasuryLedgerRecord[], catalog?: ReadonlySet<string>): TreasuryMajorReport {
+export function buildTreasuryMajor(
+  records: TreasuryLedgerRecord[], catalog?: ReadonlySet<string>, catalogNames?: ReadonlyMap<string, string>
+): TreasuryMajorReport {
   const issues: TreasuryMajorReport['issues'] = [];
   const valid: Array<{ record: TreasuryLedgerRecord; date: string; code: string; name: string; debit: number; credit: number; opening: boolean }> = [];
   const issue = (r: TreasuryLedgerRecord, motivo: string) => issues.push({
@@ -50,14 +60,16 @@ export function buildTreasuryMajor(records: TreasuryLedgerRecord[], catalog?: Re
       continue;
     }
     const date = normalizeDate(record.fecha);
-    const code = String(record.codigo_puc || '').trim();
+    const code = normalizePucCode(record.codigo_puc);
     const name = String(record.cuenta_contable || '').trim();
     const debit = cents(record.debito);
     const credit = cents(record.credito);
     const opening = /^SALDO INICIAL(?:\s|:|$)/i.test(String(record.comprobante || '').trim());
     if (!date) { issue(record, 'Fecha inválida. Excluido.'); continue; }
-    if (!/^\d{2,10}$/.test(code) || !name) { issue(record, 'Código PUC o nombre de cuenta inválido. Excluido.'); continue; }
-    if (catalog && !catalog.has(code)) { issue(record, 'Código ausente del catálogo PUC. Excluido.'); continue; }
+    if (!code || !name) { issue(record, 'Código PUC o nombre de cuenta inválido. Excluido.'); continue; }
+    if (catalog && !catalog.has(code)) {
+      issue(record, 'Código ' + code + ' sin coincidencia en el catálogo PUC. Incluido provisionalmente; revisa el catálogo.');
+    }
     if (!String(record.comprobante || '').trim()) { issue(record, 'Falta comprobante. Excluido.'); continue; }
     if (debit === null || credit === null || (debit > 0) === (credit > 0)) {
       issue(record, 'Indica un importe válido en débito o crédito. Excluido.'); continue;
@@ -81,6 +93,7 @@ export function buildTreasuryMajor(records: TreasuryLedgerRecord[], catalog?: Re
     if (++month === 13) { month = 1; year++; }
   }
   const accounts = new Map<string, string>();
+  const reviewedNames = new Set<string>();
   const movements = new Map<string, typeof valid>();
   const vouchers = new Map<string, { debit: number; credit: number; record: TreasuryLedgerRecord }>();
   for (const entry of valid) {
@@ -89,10 +102,20 @@ export function buildTreasuryMajor(records: TreasuryLedgerRecord[], catalog?: Re
       issue(entry.record, 'Apertura posterior al primer período. Excluida para evitar duplicar saldos.');
       continue;
     }
+    const catalogName = catalogNames?.get(entry.code);
+    if (catalogName && !reviewedNames.has(entry.code)) {
+      const normalizeName = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+      const journalName = normalizeName(entry.name);
+      const officialName = normalizeName(catalogName);
+      if (journalName !== officialName && !journalName.startsWith(officialName + ' - ')) {
+        reviewedNames.add(entry.code);
+        issue(entry.record, 'Nombre del Diario distinto al catálogo para ' + entry.code + ' (' + catalogName + '). Revisa la clasificación.');
+      }
+    }
     const existing = accounts.get(entry.code);
-    if (existing && existing.toLocaleLowerCase('es') !== entry.name.toLocaleLowerCase('es')) {
+    if (!catalogName && existing && existing.toLocaleLowerCase('es') !== entry.name.toLocaleLowerCase('es')) {
       issue(entry.record, 'Nombre distinto para el mismo código PUC. Se usa el primer nombre.');
-    } else if (!existing) accounts.set(entry.code, entry.name);
+    } else if (!existing) accounts.set(entry.code, catalogName || entry.name);
     const key = period + ':' + entry.code;
     const group = movements.get(key) || [];
     group.push(entry);
