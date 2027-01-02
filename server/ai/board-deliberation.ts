@@ -54,7 +54,7 @@ export class BoardDeliberationService {
 
   async setMembership(extraIds: unknown): Promise<{ members: BoardMember[]; available: AvailableAgent[] }> {
     if (!Array.isArray(extraIds) || extraIds.length > 0) {
-      throw new Error('La Junta tiene cuatro cargos fijos. Los gerentes pertenecen a sus equipos.');
+      throw new Error('La Junta tiene cinco cargos fijos. Los gerentes pertenecen a sus equipos.');
     }
     return this.membership();
   }

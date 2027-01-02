@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import { usePublicData } from '../context/PublicDataContext.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
+import { ChristmasAnimation } from './ChristmasAnimation';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Inicio' },
@@ -65,7 +66,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   }, [mobileMenuOpen]);
 
   const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `shrink-0 whitespace-nowrap border-b py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] transition-colors xl:text-[0.78rem] ${
+    `shrink-0 whitespace-nowrap border-b py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.08em] transition-colors 2xl:text-[0.76rem] ${
       isActive
         ? 'border-[var(--accent-gold)] text-[var(--text-ink)]'
         : 'border-transparent text-[var(--text-muted)] hover:border-[var(--border-hairline)] hover:text-[var(--text-ink)]'
@@ -92,10 +93,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         className="sticky top-0 z-40 border-b hairline bg-[var(--bg-surface)] shadow-[var(--shadow-soft)]"
       >
         <div className="page-container flex h-[4.5rem] items-center justify-between gap-4 xl:gap-6">
-          <Link to="/" onClick={closeMenu} className="flex min-w-0 items-center gap-3" aria-label="Andrés Camilo Vidal — inicio">
-            <span aria-hidden="true" className="rule-gold shrink-0" />
-            <span className="min-w-0 max-w-[12rem] xl:max-w-none">
-              <span className="block truncate font-editorial text-lg font-semibold leading-tight tracking-tight text-[var(--text-ink)] xl:text-xl">
+          <Link to="/" onClick={closeMenu} className="flex min-w-0 items-center gap-2" aria-label="Andrés Camilo Vidal — inicio">
+            <span aria-hidden="true" className="rule-gold hidden shrink-0 xl:block" />
+            <span className="min-w-0">
+              <span className="block font-editorial text-lg font-semibold leading-tight tracking-tight text-[var(--text-ink)] xl:text-xl">
                 Andrés Camilo Vidal
               </span>
               <span className="hidden text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-[var(--accent-gold)] sm:block">
@@ -104,7 +105,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <nav aria-label="Navegación principal" className="hidden items-center gap-3 lg:flex xl:gap-4">
+          <nav aria-label="Navegación principal" className="hidden items-center gap-2 xl:flex 2xl:gap-4">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} className={desktopLinkClass}>
                 {item.label}
@@ -129,7 +130,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               aria-expanded={mobileMenuOpen}
               aria-controls="menu-movil"
               aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-              className="btn btn-ghost size-11 shrink-0 rounded-full border hairline p-0 lg:hidden"
+              className="btn btn-ghost size-11 shrink-0 rounded-full border hairline p-0 xl:hidden"
             >
               {mobileMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
             </button>
@@ -139,7 +140,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <nav
           id="menu-movil"
           aria-label="Navegación móvil"
-          className={`${mobileMenuOpen ? 'block' : 'hidden'} border-t hairline bg-[var(--bg-surface)] lg:hidden`}
+          className={`${mobileMenuOpen ? 'block' : 'hidden'} max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t hairline bg-[var(--bg-surface)] xl:hidden`}
         >
           <div className="page-container flex flex-col gap-1 py-4">
             {NAV_ITEMS.map((item) => (
@@ -181,6 +182,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </main>
 
       <SiteFooter session={session} settings={settings} loading={loading} error={error} />
+      <ChristmasAnimation />
     </div>
   );
 }

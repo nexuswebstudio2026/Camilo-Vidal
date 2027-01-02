@@ -1,11 +1,11 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { AuditReport } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { collectAuditAllowlistedFiles, EXCLUDED_PATTERNS } from './audit-allowlist.js';
 import { formatAiErrorSpanish, isTransientAiError } from './auditor-helpers.js';
+
+type SystemStore = { readSystemJson<T>(key: string): Promise<T | null>; writeSystemJson(key: string, value: unknown): Promise<void>; };
 
 const PRIMARY_MODEL = 'gemini-4-hydrogen';
 const FALLBACK_MODEL = 'gemini-3.1-flash-lite';
@@ -15,13 +15,22 @@ function sleep(ms: number): Promise<void> {
 }
 
 export class AuditorService {
-  private readonly reportsPath: string;
   private readonly rootDir: string;
+  private reports: AuditReport[] = [];
 
-  constructor(private readonly config: ServerConfig) {
-    fs.mkdirSync(config.dataDir, { recursive: true });
-    this.reportsPath = path.join(config.dataDir, 'audit-reports.json');
+  constructor(private readonly config: ServerConfig, private readonly systemStore?: SystemStore) {
     this.rootDir = process.cwd();
+    void this.load();
+  }
+
+  private async load(): Promise<void> {
+    if (!this.systemStore) return;
+    try {
+      const saved = await this.systemStore.readSystemJson<AuditReport[]>('audit_reports');
+      if (Array.isArray(saved)) this.reports = saved;
+    } catch {
+      // keep memory
+    }
   }
 
   getManifestPreview(): {
@@ -47,19 +56,12 @@ export class AuditorService {
   }
 
   listReports(): AuditReport[] {
-    if (!fs.existsSync(this.reportsPath)) return [];
-    try {
-      const parsed = JSON.parse(fs.readFileSync(this.reportsPath, 'utf8')) as AuditReport[];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
+    return this.reports;
   }
 
   private saveReport(report: AuditReport): void {
-    const existing = this.listReports();
-    const next = [report, ...existing].slice(0, 25);
-    fs.writeFileSync(this.reportsPath, JSON.stringify(next, null, 2), 'utf8');
+    this.reports = [report, ...this.reports].slice(0, 25);
+    if (this.systemStore) void this.systemStore.writeSystemJson('audit_reports', this.reports).catch(() => undefined);
   }
 
   async runReadOnlyAudit(): Promise<{ ok: boolean; report?: AuditReport; error?: string }> {

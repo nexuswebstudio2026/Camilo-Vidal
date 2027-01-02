@@ -49,7 +49,7 @@ test('votos inválidos no se guardan y la mayoría exige tres votos', async () =
   assert.equal(boardResult(complete).result, 'sin_mayoria');
 });
 
-test('la junta tiene cuatro cargos fijos y conserva la composición histórica', async () => {
+test('la junta tiene cinco cargos fijos y conserva la composición histórica', async () => {
   const store = new MemoryStore();
   const extra = { id: 'agent-gerente-desarrollo-web', name: 'Gerente', description: 'Dirige desarrollo' };
   const service = new BoardDeliberationService(store, async () => ({

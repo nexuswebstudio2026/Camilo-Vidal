@@ -1,7 +1,5 @@
 import crypto from 'node:crypto';
 import type { CookieOptions, NextFunction, Request, Response } from 'express';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { AuthSessionState } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import {
@@ -14,6 +12,11 @@ import {
   verifySessionToken,
 } from './session-token.js';
 import type { SessionPayload } from './session-token.js';
+
+type SystemStore = {
+  readSystemJson<T>(key: string): Promise<T | null>;
+  writeSystemJson(key: string, value: unknown): Promise<void>;
+};
 
 interface StoredAdminAuth {
   username: string;
@@ -29,23 +32,28 @@ export interface TesoreriaUserRecord {
   updatedAt: string;
 }
 
+type TesoreriaPermissions = { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean };
+
+function isSafeRole(role: string): boolean {
+  return Boolean(role) && !Object.prototype.hasOwnProperty.call(Object.prototype, role) && role !== 'prototype';
+}
+
 export interface AuthenticatedRequest extends Request {
   adminUser?: string;
   auth?: SessionPayload;
 }
 
 export class AuthService {
-  private readonly authFile: string;
-  private readonly recoveryFile: string;
-  private readonly tesoreriaUsersFile: string;
   private envPasswordHash: string | null = null;
+  private localAuth: StoredAdminAuth | null = null;
+  private recovery: { codeHash?: string; expiresAt?: number; attempts?: number } | null = null;
+  private tesoreriaUsers: Record<string, TesoreriaUserRecord> = {};
+  private tesoreriaPerms: Record<string, TesoreriaPermissions> = {};
+  private loaded = false;
+  private storageFailed = false;
+  private pendingWrites: Promise<void> = Promise.resolve();
 
-  constructor(private readonly config: ServerConfig) {
-    fs.mkdirSync(config.dataDir, { recursive: true });
-    this.authFile = path.join(config.dataDir, 'admin-auth.json');
-    this.recoveryFile = path.join(config.dataDir, 'admin-recovery.json');
-    this.tesoreriaUsersFile = path.join(config.dataDir, 'tesoreria-users.json');
-
+  constructor(private readonly config: ServerConfig, private readonly systemStore?: SystemStore) {
     const isScryptHash =
       Boolean(config.adminPasswordHash) &&
       /^[0-9a-f]{32}:[0-9a-f]{128}$/i.test(config.adminPasswordHash!);
@@ -56,17 +64,59 @@ export class AuthService {
       // Hash at startup in memory so plaintext never sits in comparisons
       this.envPasswordHash = hashPassword(config.adminPasswordPlainEnv);
     }
+
+    void this.loadFromStore();
+  }
+
+  private async loadFromStore(): Promise<void> {
+    if (!this.systemStore) { this.loaded = true; return; }
+    try {
+      const [auth, recovery, users, perms] = await Promise.all([
+        this.systemStore.readSystemJson<StoredAdminAuth>('admin_auth'),
+        this.systemStore.readSystemJson<{ codeHash?: string; expiresAt?: number; attempts?: number }>('admin_recovery'),
+        this.systemStore.readSystemJson<{ members?: Record<string, TesoreriaUserRecord> } | Record<string, TesoreriaUserRecord>>('tesoreria_users'),
+        this.systemStore.readSystemJson<{ members?: Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> }>('tesoreria_permissions'),
+      ]);
+      if (auth?.username && auth?.passwordHash) this.localAuth = auth;
+      if (recovery) this.recovery = recovery;
+      if (users && typeof users === 'object') {
+        const raw = ('members' in (users as any)) ? (users as any).members : users;
+        if (raw && typeof raw === 'object') this.tesoreriaUsers = raw as Record<string, TesoreriaUserRecord>;
+      }
+      if (perms?.members && typeof perms.members === 'object') this.tesoreriaPerms = perms.members;
+      this.loaded = true;
+    } catch {
+      // No se puede distinguir una instalación nueva de datos existentes sin leer.
+      this.storageFailed = true;
+    }
+  }
+
+  private storageError(): string | null {
+    if (this.storageFailed) return 'No se pudo acceder al almacenamiento de seguridad. Revisa Google Sheets y reinicia el servidor.';
+    if (!this.loaded) return 'La configuración de seguridad todavía se está cargando. Intenta de nuevo.';
+    return null;
+  }
+
+  private persist(key: string, value: unknown): void {
+    if (!this.systemStore) return;
+    // Serializa escrituras para evitar que una actualización anterior termine última.
+    const snapshot = structuredClone(value);
+    this.pendingWrites = this.pendingWrites.then(async () => {
+      if (this.storageFailed) return;
+      await this.systemStore!.writeSystemJson(key, snapshot);
+    }).catch(() => {
+      this.storageFailed = true;
+    });
+  }
+
+  async flushPersistence(): Promise<void> {
+    await this.pendingWrites;
+    const error = this.storageError();
+    if (error) throw new Error(error);
   }
 
   private readLocalAuth(): StoredAdminAuth | null {
-    if (!fs.existsSync(this.authFile)) return null;
-    try {
-      const parsed = JSON.parse(fs.readFileSync(this.authFile, 'utf8')) as StoredAdminAuth;
-      if (parsed?.username && parsed?.passwordHash) return parsed;
-      return null;
-    } catch {
-      return null;
-    }
+    return this.localAuth;
   }
 
   isEnvConfigured(): boolean {
@@ -80,6 +130,7 @@ export class AuthService {
 
   needsInitialSetup(): boolean {
     if (this.isEnvConfigured()) return false;
+    if (this.storageError()) return false;
     return this.readLocalAuth() === null;
   }
 
@@ -96,33 +147,54 @@ export class AuthService {
     return null;
   }
 
-  private readTesoreriaPerms(): Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> {
-    const p = path.join(this.config.dataDir, 'tesoreria-permissions.json');
-    if (!fs.existsSync(p)) return {};
-    try {
-      const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as { members?: Record<string, any> };
-      return (parsed && parsed.members && typeof parsed.members === 'object') ? parsed.members : {};
-    } catch {
-      return {};
-    }
+  getTesoreriaPermissions(role: string): TesoreriaPermissions {
+    const p = isSafeRole(role) && Object.prototype.hasOwnProperty.call(this.tesoreriaPerms, role)
+      ? this.tesoreriaPerms[role]
+      : null;
+    // Los miembros de Tesorería solo reciben permisos concedidos explícitamente.
+    return {
+      canCreate: p?.canCreate === true,
+      canRead: p?.canRead === true,
+      canUpdate: p?.canUpdate === true,
+      canDelete: p?.canDelete === true,
+    };
   }
 
-  getTesoreriaPermissions(role: string): { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean } {
-    const perms = this.readTesoreriaPerms();
-    const p = perms[role];
-    // Default: full access when not explicitly configured.
-    if (!p) return { canCreate: true, canRead: true, canUpdate: true, canDelete: true };
-    return {
-      canCreate: Boolean(p.canCreate),
-      canRead: Boolean(p.canRead),
-      canUpdate: Boolean(p.canUpdate),
-      canDelete: Boolean(p.canDelete),
-    };
+  getTesoreriaPermissionsMap(): Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> {
+    return { ...this.tesoreriaPerms };
+  }
+
+  setTesoreriaPermissions(members: Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }>): void {
+    const error = this.storageError();
+    if (error) throw new Error(error);
+    const clean: Record<string, TesoreriaPermissions> = {};
+    for (const [role, p] of Object.entries(members)) {
+      if (!isSafeRole(role)) continue;
+      clean[role] = {
+        canCreate: p?.canCreate === true,
+        canRead: p?.canRead === true,
+        canUpdate: p?.canUpdate === true,
+        canDelete: p?.canDelete === true,
+      };
+    }
+    this.tesoreriaPerms = clean;
+    this.persist('tesoreria_permissions', { members: clean });
+  }
+
+  private isUsableSession(payload: SessionPayload): boolean {
+    if (this.storageError()) return payload.kind !== 'tesoreria' && this.isEnvConfigured();
+    if (payload.kind !== 'tesoreria') return true;
+    const role = payload.role;
+    if (!role || payload.sub !== role || !isSafeRole(role) ||
+      !Object.prototype.hasOwnProperty.call(this.tesoreriaUsers, role)) return false;
+    const member = this.tesoreriaUsers[role];
+    return member?.enabled === true && member.role === role && Boolean(member.passwordHash);
   }
 
   getSessionState(req: Request): AuthSessionState {
     const token = this.extractRequestToken(req);
-    const payload = token ? verifySessionToken(token, this.config.sessionSecret) : null;
+    const verified = token ? verifySessionToken(token, this.config.sessionSecret) : null;
+    const payload = verified && this.isUsableSession(verified) ? verified : null;
     const kind = payload?.kind === 'tesoreria' ? 'tesoreria' : 'admin';
     const role = payload?.role ?? null;
     const permissions = payload && kind === 'tesoreria' && role ? this.getTesoreriaPermissions(role) : null;
@@ -139,6 +211,8 @@ export class AuthService {
   }
 
   setupInitialAdmin(username: string, password: string): { ok: boolean; error?: string; username?: string } {
+    const error = this.storageError();
+    if (error) return { ok: false, error };
     if (this.isEnvConfigured()) {
       return { ok: false, error: 'Las credenciales administrativas ya están configuradas por variables de entorno.' };
     }
@@ -157,13 +231,16 @@ export class AuthService {
       passwordHash: hashPassword(password),
       createdAt: new Date().toISOString(),
     };
-    fs.writeFileSync(this.authFile, JSON.stringify(record, null, 2), { mode: 0o600 });
+    this.localAuth = record;
+    this.persist('admin_auth', record);
     return { ok: true, username: cleanUser };
   }
 
   createLocalPasswordRecovery(remoteAddress: string | undefined): {
     ok: boolean; error?: string; code?: string; username?: string;
   } {
+    const storageError = this.storageError();
+    if (storageError) return { ok: false, error: storageError };
     const isLoopback = remoteAddress === '::1' || remoteAddress === '127.0.0.1' || remoteAddress === '::ffff:127.0.0.1';
     if (this.config.isProd || !isLoopback) {
       return { ok: false, error: 'La recuperación solo está disponible desde este equipo en modo local.' };
@@ -180,13 +257,16 @@ export class AuthService {
       expiresAt: Date.now() + 10 * 60 * 1000,
       attempts: 0,
     };
-    fs.writeFileSync(this.recoveryFile, JSON.stringify(recovery), { mode: 0o600 });
+    this.recovery = recovery;
+    this.persist('admin_recovery', recovery);
     return { ok: true, code, username: stored.username };
   }
 
   resetLocalPassword(remoteAddress: string | undefined, code: string, newPassword: string): {
     ok: boolean; error?: string; username?: string;
   } {
+    const storageError = this.storageError();
+    if (storageError) return { ok: false, error: storageError };
     const isLoopback = remoteAddress === '::1' || remoteAddress === '127.0.0.1' || remoteAddress === '::ffff:127.0.0.1';
     if (this.config.isProd || !isLoopback) {
       return { ok: false, error: 'La recuperación solo está disponible desde este equipo en modo local.' };
@@ -197,48 +277,41 @@ export class AuthService {
     if (newPassword.length < 8 || newPassword.length > 128) {
       return { ok: false, error: 'La nueva contraseña debe tener entre 8 y 128 caracteres.' };
     }
-    let recovery: { codeHash?: string; expiresAt?: number; attempts?: number };
-    try {
-      recovery = JSON.parse(fs.readFileSync(this.recoveryFile, 'utf8'));
-    } catch {
-      return { ok: false, error: 'Genera un código de recuperación nuevo.' };
-    }
-    if (!recovery.codeHash || !recovery.expiresAt || recovery.expiresAt < Date.now() || (recovery.attempts || 0) >= 5) {
-      fs.rmSync(this.recoveryFile, { force: true });
+    const recovery = this.recovery;
+    if (!recovery?.codeHash || !recovery.expiresAt || recovery.expiresAt < Date.now() || (recovery.attempts || 0) >= 5) {
+      this.recovery = null;
+      this.persist('admin_recovery', null);
       return { ok: false, error: 'El código expiró o fue bloqueado. Genera uno nuevo.' };
     }
     const providedHash = crypto.createHash('sha256').update(code).digest();
     const expectedHash = Buffer.from(recovery.codeHash, 'hex');
     if (providedHash.length !== expectedHash.length || !crypto.timingSafeEqual(providedHash, expectedHash)) {
       recovery.attempts = (recovery.attempts || 0) + 1;
-      fs.writeFileSync(this.recoveryFile, JSON.stringify(recovery), { mode: 0o600 });
+      this.recovery = recovery;
+      this.persist('admin_recovery', recovery);
       return { ok: false, error: 'El código de recuperación no es válido.' };
     }
     const stored = this.readLocalAuth();
     if (!stored) return { ok: false, error: 'No hay una cuenta local configurada para recuperar.' };
-    fs.writeFileSync(this.authFile, JSON.stringify({
+    const next: StoredAdminAuth = {
       username: stored.username,
       passwordHash: hashPassword(newPassword),
       createdAt: new Date().toISOString(),
-    }, null, 2), { mode: 0o600 });
-    fs.rmSync(this.recoveryFile, { force: true });
+    };
+    this.localAuth = next;
+    this.persist('admin_auth', next);
+    this.recovery = null;
+    this.persist('admin_recovery', null);
     return { ok: true, username: stored.username };
   }
 
   private readTesoreriaUsers(): Record<string, TesoreriaUserRecord> {
-    if (!fs.existsSync(this.tesoreriaUsersFile)) return {};
-    try {
-      const parsed = JSON.parse(fs.readFileSync(this.tesoreriaUsersFile, 'utf8')) as { members?: Record<string, TesoreriaUserRecord> } | Record<string, TesoreriaUserRecord>;
-      const raw = (parsed && typeof parsed === 'object' && 'members' in parsed) ? (parsed as any).members : parsed;
-      if (!raw || typeof raw !== 'object') return {};
-      return raw as Record<string, TesoreriaUserRecord>;
-    } catch {
-      return {};
-    }
+    return this.tesoreriaUsers;
   }
 
   private writeTesoreriaUsers(members: Record<string, TesoreriaUserRecord>): void {
-    fs.writeFileSync(this.tesoreriaUsersFile, JSON.stringify({ members }, null, 2), { mode: 0o600 });
+    this.tesoreriaUsers = members;
+    this.persist('tesoreria_users', { members });
   }
 
   listTesoreriaUsers(): Array<{ role: string; displayName: string; enabled: boolean; hasPassword: boolean; updatedAt: string }> {
@@ -253,8 +326,10 @@ export class AuthService {
   }
 
   upsertTesoreriaUser(input: { role: string; displayName?: string; password?: string; enabled?: boolean }): { ok: boolean; error?: string } {
+    const error = this.storageError();
+    if (error) return { ok: false, error };
     const role = String(input.role || '').trim().slice(0, 80);
-    if (!role) return { ok: false, error: 'Rol de miembro inválido.' };
+    if (!isSafeRole(role)) return { ok: false, error: 'Rol de miembro inválido.' };
     const members = this.readTesoreriaUsers();
     const prev = members[role];
     const password = typeof input.password === 'string' ? input.password : '';
@@ -277,7 +352,7 @@ export class AuthService {
 
   verifyTesoreriaMember(role: string, password: string): { ok: boolean; error?: string; role?: string; displayName?: string } {
     const cleanRole = String(role || '').trim();
-    if (!cleanRole || !password) return { ok: false, error: 'Selecciona un miembro e ingresa la contraseña.' };
+    if (!isSafeRole(cleanRole) || !password) return { ok: false, error: 'Selecciona un miembro e ingresa la contraseña.' };
     const members = this.readTesoreriaUsers();
     const member = members[cleanRole];
     if (!member || !member.enabled || !member.passwordHash) {
@@ -304,6 +379,9 @@ export class AuthService {
       }
       return { ok: true, username: cleanUser };
     }
+
+    const storageError = this.storageError();
+    if (storageError) return { ok: false, error: storageError };
 
     const stored = this.readLocalAuth();
     if (!stored) {
@@ -384,7 +462,7 @@ export class AuthService {
   requireAuth = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
     const token = this.extractRequestToken(req);
     const payload = token ? verifySessionToken(token, this.config.sessionSecret) : null;
-    if (!payload) {
+    if (!payload || !this.isUsableSession(payload)) {
       res.status(401).json({
         error: 'Sesión no válida o expirada. Inicia sesión para acceder al panel.',
       });

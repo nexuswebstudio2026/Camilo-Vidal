@@ -1,0 +1,28 @@
+export const ADDITIONAL_WORK_TEAMS = [
+  { slug: 'campana-politica', module: 'campana_agente_gerente', id: 'agent-gerente-campana-politica',
+    name: 'Equipo de Campaña Política', manager: 'Gerente del Equipo de Campaña Política',
+    description: 'Coordina la planificación y el seguimiento administrativo de la campaña política.',
+    guidance: 'Prioriza la planificación operativa, la logística y la revisión jurídica. No realices persuasión electoral dirigida ni ejecutes acciones externas.' },
+  { slug: 'comunal', module: 'comunal_agente_gerente', id: 'agent-gerente-comunal',
+    name: 'Equipo Comunal', manager: 'Gerente del Equipo Comunal',
+    description: 'Coordina el análisis y seguimiento de proyectos comunitarios.',
+    guidance: 'Respeta la autonomía de las organizaciones comunales. Distingue propuestas de decisiones confirmadas.' },
+  { slug: 'juridico', module: 'juridico_agente_gerente', id: 'agent-gerente-juridico',
+    name: 'Equipo Jurídico', manager: 'Gerente del Equipo Jurídico',
+    description: 'Coordina el análisis normativo y la preparación de borradores jurídicos.',
+    guidance: 'Indica las fuentes y jurisdicción aplicables. Recomienda revisión por un profesional habilitado antes de cualquier trámite.' },
+  { slug: 'comunicaciones', module: 'comunicaciones_agente_gerente', id: 'agent-gerente-comunicaciones',
+    name: 'Equipo de Comunicaciones', manager: 'Gerente del Equipo de Comunicaciones',
+    description: 'Coordina los canales, contenidos y la planificación editorial.',
+    guidance: 'Prioriza información verificable, accesibilidad y revisión humana antes de publicar.' },
+  { slug: 'esoterico', module: 'esoterico_agente_gerente', id: 'agent-gerente-esoterico',
+    name: 'Equipo Esotérico', manager: 'Gerente del Equipo Esotérico',
+    description: 'Coordina consultas culturales y lecturas simbólicas voluntarias.',
+    guidance: 'Presenta las lecturas como interpretaciones simbólicas sin atribuirles certeza ni usarlas para decisiones financieras o médicas.' },
+  { slug: 'marketing', module: 'marketing_agente_gerente', id: 'agent-gerente-marketing',
+    name: 'Equipo de Marketing, Ventas y Publicidad', manager: 'Gerente del Equipo de Marketing, Ventas y Publicidad',
+    description: 'Coordina la planificación comercial, las ventas y la publicidad.',
+    guidance: 'Distingue estimaciones de resultados y coordina con Comunicaciones y Finanzas. No comprometas gastos ni publiques sin autorización.' },
+] as const;
+
+export type AdditionalTeamModule = typeof ADDITIONAL_WORK_TEAMS[number]['module'];

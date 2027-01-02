@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CANDIDATE_STAGE_PATH, JAC_MANAGEMENT_PATH, LEGACY_POLITICAL_MANAGEMENT_PATH, POLITICAL_MANAGEMENT_PATH } from '../shared/records';
-import { ChristmasAnimation } from './components/ChristmasAnimation';
 import { PublicLayout } from './components/PublicLayout';
 import { ProfileFavicon } from './components/ProfileFavicon';
 import { ThemeToggle } from './components/ThemeToggle';
@@ -219,7 +218,6 @@ export default function App() {
             <ProfileFavicon />
             <SeoManager />
             <AppRoutes />
-            <ChristmasAnimation />
             <ThemeToggle />
           </PublicDataProvider>
         </AuthProvider>

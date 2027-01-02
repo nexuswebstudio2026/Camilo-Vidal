@@ -30,6 +30,15 @@ test('catálogo cubre todos los módulos y conserva perfiles personalizados ante
   assert.equal(new Set(TEAM_AI_ROLES.map((role) => role.id)).size, TEAM_AI_ROLES.length);
 });
 
+test('los perfiles web retirados no reaparecen desde el almacenamiento histórico', async () => {
+  const memory = new MemoryStore();
+  memory.values.set('ai_agents', [profile('agent-edw-voz', 'Voz anterior'), profile('agent-edw-github', 'GitHub anterior'), profile('agent-extra', 'Personalizado')]);
+  const list = await new TeamAgentStore(memory, []).list();
+  assert.ok(!list.some((agent) => agent.id === 'agent-edw-voz' || agent.id === 'agent-edw-github'));
+  assert.ok(list.some((agent) => agent.id === 'agent-extra'));
+  assert.ok(list.some((agent) => agent.id === 'agent-edw-ingenieria-contable-financiera'));
+});
+
 test('las escrituras esperadas conservan cambios de perfiles distintos y las versiones anteriores', async () => {
   const memory = new MemoryStore();
   const first = new TeamAgentStore(memory, []);

@@ -16,7 +16,7 @@ function flakeStyle(index: number): CSSProperties {
   } as CSSProperties;
 }
 
-/** Capa decorativa global: nieve y guirnalda solo durante la ventana configurada. */
+/** Decoración del sitio público durante la ventana configurada. */
 export function ChristmasAnimation() {
   const { settings } = usePublicData();
   const [now, setNow] = useState(() => new Date());

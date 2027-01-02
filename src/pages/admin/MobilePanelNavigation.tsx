@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { ArrowLeft, ChevronRight, Grid2X2, LayoutDashboard, X, type LucideProps } from 'lucide-react';
+import { ArrowLeft, Bell, ChevronRight, Grid2X2, LayoutDashboard, X, type LucideProps } from 'lucide-react';
 
 type Icon = ComponentType<LucideProps>;
 type Child<T extends string> = { id: T; label: string; icon: Icon };
@@ -18,15 +18,25 @@ function childrenOf<T extends string>(group: Group<T>): Entry<T>[] {
 
 function colorFor(id: string): string {
   if (id.includes('tesoreria') || id.includes('libro')) return '#07856d';
+  if (id.includes('contable')) return '#07856d';
+  if (id.includes('inversion') || id.startsWith('eit_')) return '#b66b13';
+  if (id.includes('desarrollo') || id.startsWith('edw_')) return '#2563eb';
+  if (id.includes('equipos')) return '#b44263';
+  if (id.includes('notificaciones')) return '#b66b13';
   if (id.includes('vida')) return '#8254c4';
   if (id.includes('config')) return '#b66b13';
   return '#2563eb';
 }
 
 export function MobilePanelNavigation<T extends string>({
-  items, active, home, onSelect,
-}: { items: Entry<T>[]; active: T; home: T; onSelect: (id: T) => void }) {
-  const [open, setOpen] = useState(false);
+  items, active, home, notifications, onSelect, open: controlledOpen, onOpenChange, onLogout,
+}: {
+  items: Entry<T>[]; active: T; home: T; notifications?: T; onSelect: (id: T) => void;
+  open?: boolean; onOpenChange?: (open: boolean) => void; onLogout?: () => void;
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (value: boolean) => { setInternalOpen(value); onOpenChange?.(value); };
   const [path, setPath] = useState<string[]>([]);
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLElement>(null);
@@ -62,14 +72,15 @@ export function MobilePanelNavigation<T extends string>({
     };
   }, [open]);
   useEffect(() => { if (open) heading.current?.focus(); }, [open, path]);
+  useEffect(() => { if (open) setPath([]); }, [open]);
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 768px)');
+    const desktop = window.matchMedia('(min-width: 1024px)');
     const change = () => { if (desktop.matches) setOpen(false); };
     desktop.addEventListener('change', change);
     return () => desktop.removeEventListener('change', change);
   }, []);
   function select(id: T) { setOpen(false); onSelect(id); }
-  return <div data-mobile-panel-navigation className="md:hidden">
+  return <div data-mobile-panel-navigation className="lg:hidden">
     <nav aria-label="Navegación rápida del panel" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto flex max-w-lg gap-2">
         <button type="button" onClick={() => select(home)} aria-current={active === home ? 'page' : undefined}
@@ -80,6 +91,11 @@ export function MobilePanelNavigation<T extends string>({
           className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-[var(--brand-green-soft)] text-xs font-medium text-[var(--text-ink)]">
           <Grid2X2 className="size-5" aria-hidden="true" /> Aplicaciones
         </button>
+        {notifications && <button type="button" onClick={() => select(notifications)}
+          aria-current={active === notifications ? 'page' : undefined}
+          className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-[var(--text-ink)]">
+          <Bell className="size-5" aria-hidden="true" /> Notificaciones
+        </button>}
       </div>
     </nav>
     {open && <section ref={dialog} role="dialog" aria-modal="true" aria-label="Aplicaciones del panel"
@@ -117,6 +133,10 @@ export function MobilePanelNavigation<T extends string>({
             </button>;
           })}
         </nav>
+        {path.length === 0 && onLogout && <button type="button" onClick={onLogout}
+          className="mt-6 min-h-11 rounded-xl border border-[var(--border-hairline)] px-4 text-sm text-[var(--text-muted)]">
+          Cerrar sesión
+        </button>}
       </div>
     </section>}
   </div>;

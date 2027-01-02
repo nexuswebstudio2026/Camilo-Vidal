@@ -204,6 +204,26 @@ export interface TreasuryLedgerRecord {
   estado: string;
 }
 
+export interface TreasuryMajorRow {
+  fecha: string;
+  periodo: string;
+  codigo_puc: string;
+  cuenta_contable: string;
+  saldo_inicial_debito: number;
+  saldo_inicial_credito: number;
+  movimientos_debito: number;
+  movimientos_credito: number;
+  nuevo_saldo_debito: number;
+  nuevo_saldo_credito: number;
+  comprobantes: Array<{ id: string; fecha: string; comprobante: string; descripcion: string; debito: number; credito: number; inicial: boolean }>;
+}
+
+export interface TreasuryMajorReport {
+  rows: TreasuryMajorRow[];
+  periods: string[];
+  issues: Array<{ id: string; comprobante: string; fecha: string; motivo: string }>;
+}
+
 export interface SocialLinkItem {
   id: string;
   network: 'Facebook' | 'Instagram' | 'X' | 'TikTok' | 'Threads' | 'YouTube' | 'WhatsApp' | string;
@@ -242,7 +262,7 @@ export interface AuditReport {
 export interface AutomationTask {
   id: string;
   name: string;
-  type: 'auditoria_sitio' | 'sincronizacion_sheets';
+  type: 'auditoria_sitio' | 'sincronizacion_sheets' | 'revision_libro_diario';
   cronLabel: string;
   intervalMinutes: number;
   timezone: string;
@@ -251,6 +271,38 @@ export interface AutomationTask {
   nextRunAt: string | null;
   lastResult: string | null;
   lastError: string | null;
+}
+
+export interface TreasuryRoutingProposal {
+  id: string;
+  ledgerId: string;
+  fecha: string;
+  descripcion: string;
+  monto: string;
+  cuenta_contable: string;
+  codigo_puc: string;
+  tercero: string;
+  soporte_url: string;
+  observaciones: string;
+  suggestedTarget: 'ingresos' | 'gastos';
+  reason: string;
+  status: 'pendiente' | 'aprobado' | 'rechazado';
+  createdAt: string;
+  approvedAt?: string | null;
+  approvedBy?: string | null;
+  targetRecordId?: string | null;
+}
+
+export interface TreasuryNotification {
+  id: string;
+  fecha_revision: string;
+  modulo: string;
+  hoja: string;
+  fecha_movimiento: string;
+  detalle: string;
+  estado: 'notificacion' | 'aprobado' | 'rechazado';
+  creado_en: string;
+  resuelto_en: string;
 }
 
 export interface AiAgentProfile {
@@ -288,36 +340,4 @@ export interface AuthSessionState {
     canUpdate: boolean;
     canDelete: boolean;
   } | null;
-}
-
-export interface TreasuryRoutingProposal {
-  id: string;
-  ledgerId: string;
-  fecha: string;
-  descripcion: string;
-  monto: string;
-  cuenta_contable: string;
-  codigo_puc: string;
-  tercero: string;
-  soporte_url: string;
-  observaciones: string;
-  suggestedTarget: 'ingresos' | 'gastos';
-  reason: string;
-  status: 'pendiente' | 'aprobado' | 'rechazado';
-  createdAt: string;
-  approvedAt?: string | null;
-  approvedBy?: string | null;
-  targetRecordId?: string | null;
-}
-
-export interface TreasuryNotification {
-  id: string;
-  fecha_revision: string;
-  modulo: string;
-  hoja: string;
-  fecha_movimiento: string;
-  detalle: string;
-  estado: 'notificacion' | 'aprobado' | 'rechazado';
-  creado_en: string;
-  resuelto_en: string;
 }

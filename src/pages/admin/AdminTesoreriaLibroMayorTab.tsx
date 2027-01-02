@@ -1,212 +1,148 @@
 import { BookOpen, RefreshCw, Wand2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { TreasuryMajorReport, TreasuryMajorRow } from '../../../shared/types';
 import { useAuth } from '../../context/AuthContext';
 
-interface LibroMayorRow {
-  fecha: string;
-  periodo: string;
-  codigo_puc: string;
-  cuenta_contable: string;
-  saldo_inicial_debito: string;
-  saldo_inicial_credito: string;
-  movimientos_debito: string;
-  movimientos_credito: string;
-  nuevo_saldo_debito: string;
-  nuevo_saldo_credito: string;
+const money = (n: number) => n === 0 ? '—' : n.toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 2 });
+const fields = ['saldo_inicial_debito', 'saldo_inicial_credito', 'movimientos_debito', 'movimientos_credito', 'nuevo_saldo_debito', 'nuevo_saldo_credito'] as const;
+const panel = 'rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]';
+const button = 'rounded-md border border-[var(--border-hairline)] px-3 py-2 text-sm text-[var(--text-ink)] disabled:opacity-50';
+const empty: TreasuryMajorReport = { rows: [], periods: [], issues: [] };
+
+function periodLabel(period: string) {
+  const [year, month] = period.split('-').map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
 }
 
-function toNumber(value: string): number {
-  const n = Number(String(value || '').replace(/[^0-9.-]/g, ''));
-  return Number.isFinite(n) ? n : 0;
-}
-function money(v: string | number): string {
-  const n = typeof v === 'number' ? v : toNumber(v);
-  if (!n) return '—';
-  return n.toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
-}
-function periodLabel(key: string): string {
-  const m = key.match(/^(\d{4})-(\d{2})$/);
-  if (!m) return key || 'Sin período';
-  const dt = new Date(Number(m[1]), Number(m[2]) - 1, 1);
-  return dt.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+function Detail({ row }: { row: TreasuryMajorRow }) {
+  return row.comprobantes.length ? (
+    <details>
+      <summary className="cursor-pointer text-[var(--brand-green)]">Ver ({row.comprobantes.length})</summary>
+      <ul className="mt-2 space-y-2 min-w-[220px]">
+        {row.comprobantes.map((item, index) => (
+          <li key={item.id + '-' + index} className="border-t border-[var(--border-hairline)] pt-2">
+            <Link className="underline" to={'/dashboard/equipos/contable-financiero/libros-contables/libro-diario?comprobante=' + encodeURIComponent(item.comprobante)}>{item.comprobante}</Link>
+            <div>{item.fecha} · {item.descripcion}{item.inicial ? ' · Apertura' : ''}</div>
+            <div>Débito {money(item.debito)} · Crédito {money(item.credito)}</div>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ) : <>—</>;
 }
 
 export function AdminTesoreriaLibroMayorTab() {
   const { authFetch } = useAuth();
-  const [rows, setRows] = useState<LibroMayorRow[]>([]);
+  const [report, setReport] = useState<TreasuryMajorReport>(empty);
+  const [period, setPeriod] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [filtroPeriodo, setFiltroPeriodo] = useState('all');
+
+  const accept = useCallback((data: TreasuryMajorReport) => {
+    if (!Array.isArray(data.rows) || !Array.isArray(data.periods) || !Array.isArray(data.issues)) throw new Error('Respuesta del mayor inválida.');
+    setReport(data);
+    setPeriod(previous => data.periods.includes(previous) ? previous : data.periods.at(-1) || '');
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    setMessage('');
     try {
-      const res = await authFetch('/api/admin/tesoreria/libro-mayor');
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo cargar el libro mayor.');
-      const nextRows: LibroMayorRow[] = Array.isArray(data.rows) ? data.rows : [];
-      setRows(nextRows);
-      const periods = Array.from(new Set(nextRows.map((r) => String(r.periodo || '')).filter(Boolean))).sort();
-      if (periods.length > 0) {
-        setFiltroPeriodo((prev) => {
-          if (prev !== 'all' && periods.includes(prev)) return prev;
-          return periods[periods.length - 1] || 'all';
-        });
-      }
+      const response = await authFetch('/api/admin/tesoreria/libro-mayor');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo consultar el mayor.');
+      accept(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error cargando libro mayor.');
-    } finally {
-      setLoading(false);
-    }
-  }, [authFetch]);
+      setError(err instanceof Error ? err.message : 'No se pudo consultar el mayor.');
+    } finally { setLoading(false); }
+  }, [authFetch, accept]);
 
   useEffect(() => { void load(); }, [load]);
 
-  const generate = async () => {
+  async function generate() {
+    if (!window.confirm('Se actualizará la hoja del mayor y se creará un respaldo de su contenido anterior. ¿Continuar?')) return;
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      const res = await authFetch('/api/admin/tesoreria/libro-mayor/generate', { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo generar el libro mayor.');
-      const nextRows: LibroMayorRow[] = Array.isArray(data.rows) ? data.rows : [];
-      setRows(nextRows);
-      const periods = Array.from(new Set(nextRows.map((r) => String(r.periodo || '')).filter(Boolean))).sort();
-      if (periods.length > 0) setFiltroPeriodo(periods[periods.length - 1] || 'all');
-      setMessage(`Libro mayor generado desde el Libro Diario (${data.rows ?? 0} filas, ${periods.length} período(s)).`);
+      const response = await authFetch('/api/admin/tesoreria/libro-mayor/generate', { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo generar la hoja.');
+      accept(data);
+      setMessage(data.respaldo ? 'Hoja actualizada. Respaldo creado en Sheets.' : 'Hoja del mayor creada.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error generando libro mayor.');
-    } finally {
-      setBusy(false);
-    }
-  };
+      setError(err instanceof Error ? err.message : 'No se pudo generar la hoja.');
+    } finally { setBusy(false); }
+  }
 
-  const periodOptions = useMemo(() => {
-    return Array.from(new Set(rows.map((r) => String(r.periodo || '')).filter(Boolean))).sort();
-  }, [rows]);
-
-  const filtered = useMemo(() => {
-    if (filtroPeriodo === 'all') return rows;
-    return rows.filter((r) => String(r.periodo || '') === filtroPeriodo);
-  }, [rows, filtroPeriodo]);
-
-  const totals = useMemo(() => filtered.reduce((acc, r) => {
-    acc.sid += toNumber(r.saldo_inicial_debito);
-    acc.sic += toNumber(r.saldo_inicial_credito);
-    acc.md += toNumber(r.movimientos_debito);
-    acc.mc += toNumber(r.movimientos_credito);
-    acc.nsd += toNumber(r.nuevo_saldo_debito);
-    acc.nsc += toNumber(r.nuevo_saldo_credito);
-    return acc;
-  }, { sid: 0, sic: 0, md: 0, mc: 0, nsd: 0, nsc: 0 }), [filtered]);
+  const rows = useMemo(() => report.rows.filter(row => row.periodo === period), [report.rows, period]);
+  const totals = useMemo(() => fields.map(field => Math.round(rows.reduce((sum, row) => sum + Math.round(row[field] * 100), 0)) / 100), [rows]);
+  const difference = Math.round((totals[4] - totals[5]) * 100) / 100;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)] flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-[var(--brand-green)]" aria-hidden="true" />
-            Libro mayor y de balances
-          </h2>
-          <p className="text-sm text-[var(--text-muted)] mt-1">
-            Conectado a la hoja <span className="font-medium">Libro Mayor y de Balances</span>. Se genera desde el Libro Diario.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select value={filtroPeriodo} onChange={(e) => setFiltroPeriodo(e.target.value)} className="px-3 py-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-sm text-[var(--text-ink)]">
-            <option value="all">Todos los períodos</option>
-            {periodOptions.map((p) => <option key={p} value={p}>{periodLabel(p)}</option>)}
-          </select>
-          <button type="button" onClick={() => void generate()} disabled={busy || loading} className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-[var(--border-hairline)] text-sm text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] disabled:opacity-50">
-            <Wand2 className="w-4 h-4" aria-hidden="true" /> {busy ? 'Generando...' : 'Generar desde Libro Diario'}
-          </button>
-          <button type="button" onClick={() => void load()} disabled={loading || busy} className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-[var(--border-hairline)] text-sm text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] disabled:opacity-50">
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" /> Actualizar
-          </button>
+      <div className={panel + ' p-4 sm:p-5'}>
+        <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)] flex items-center gap-2">
+          <BookOpen className="w-6 h-6 text-[var(--brand-green)]" aria-hidden="true" /> Libro mayor y de balances
+        </h2>
+        <p className="text-sm text-[var(--text-muted)] mt-1">Consulta por cuenta PUC a partir del Libro Diario. Los saldos se arrastran entre meses.</p>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <label className="text-sm text-[var(--text-ink)]">Período
+            <select className={button + ' block mt-1 bg-[var(--bg-canvas)]'} value={period} onChange={e => setPeriod(e.target.value)} disabled={!report.periods.length}>
+              {!report.periods.length && <option value="">Sin períodos</option>}
+              {[...report.periods].reverse().map(p => <option key={p} value={p}>{periodLabel(p)}</option>)}
+            </select>
+          </label>
+          <button className={button} type="button" onClick={() => void load()} disabled={loading || busy}><RefreshCw className="inline w-4 h-4 mr-1" />Actualizar</button>
+          <button className={button} type="button" onClick={() => void generate()} disabled={loading || busy || !report.rows.length}><Wand2 className="inline w-4 h-4 mr-1" />{busy ? 'Generando…' : 'Generar hoja en Sheets'}</button>
         </div>
       </div>
-
-      {error && <p className="text-sm text-[var(--status-error)]">{error}</p>}
-      {message && <p className="text-sm text-[var(--brand-green)]">{message}</p>}
-
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--text-ink)]">Mayorización / Balance de comprobación</h3>
-            <p className="text-xs text-[var(--text-muted)] mt-1">Estructura: Saldo inicial, Movimientos del mes, Nuevo saldo (débitos/créditos).</p>
+      {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
+      {message && <p role="status" className="text-sm text-[var(--brand-green)]">{message}</p>}
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[['Saldo final débito', totals[4]], ['Saldo final crédito', totals[5]], ['Diferencia débito − crédito', difference]].map(([label, value]) => (
+          <div className={panel + ' p-4'} key={String(label)}>
+            <p className="text-xs text-[var(--text-muted)]">{label}</p>
+            <p className="text-xl font-semibold text-[var(--text-ink)]">{money(Number(value))}</p>
           </div>
-          <p className="text-xs text-[var(--text-muted)]">{filtroPeriodo === 'all' ? 'Todos los períodos' : periodLabel(filtroPeriodo)}</p>
-        </div>
+        ))}
+      </div>
+      <div className={panel + ' overflow-hidden'}>
+        <h3 className="px-4 py-3 text-sm font-semibold text-[var(--text-ink)]">Balance de comprobación · COP</h3>
         <div className="overflow-auto">
-          <table className="min-w-full text-sm">
+          <table className="min-w-full text-sm text-[var(--text-ink)]">
             <thead className="bg-[var(--bg-canvas)] text-[var(--text-muted)]">
               <tr>
-                <th className="text-left px-4 py-3 font-medium" rowSpan={2}>Fecha</th>
-                <th className="text-left px-4 py-3 font-medium" rowSpan={2}>Período</th>
-                <th className="text-left px-4 py-3 font-medium" rowSpan={2}>Código</th>
-                <th className="text-left px-4 py-3 font-medium" rowSpan={2}>Cuenta contable</th>
-                <th className="text-center px-3 py-2 font-medium border-l border-[var(--border-hairline)]" colSpan={2}>Saldo inicial</th>
-                <th className="text-center px-3 py-2 font-medium border-l border-[var(--border-hairline)]" colSpan={2}>Movimientos del mes</th>
-                <th className="text-center px-3 py-2 font-medium border-l border-[var(--border-hairline)]" colSpan={2}>Nuevo saldo</th>
+                <th rowSpan={2} className="px-3 py-2 text-left">PUC / Cuenta</th>
+                {['Saldo inicial', 'Movimientos', 'Saldo final'].map(label => <th key={label} colSpan={2} className="px-3 py-2 text-center">{label}</th>)}
+                <th rowSpan={2} className="px-3 py-2">Comprobantes</th>
               </tr>
-              <tr>
-                <th className="text-right px-3 py-2 font-medium border-l border-[var(--border-hairline)]">Débitos</th>
-                <th className="text-right px-3 py-2 font-medium">Créditos</th>
-                <th className="text-right px-3 py-2 font-medium border-l border-[var(--border-hairline)]">Débitos</th>
-                <th className="text-right px-3 py-2 font-medium">Créditos</th>
-                <th className="text-right px-3 py-2 font-medium border-l border-[var(--border-hairline)]">Débitos</th>
-                <th className="text-right px-3 py-2 font-medium">Créditos</th>
-              </tr>
+              <tr>{['Débito', 'Crédito', 'Débito', 'Crédito', 'Débito', 'Crédito'].map((label, i) => <th key={i} className="px-3 py-2 text-right">{label}</th>)}</tr>
             </thead>
             <tbody>
-              {loading ? (
-                <tr><td className="px-4 py-4 text-[var(--text-muted)]" colSpan={10}>Cargando...</td></tr>
-              ) : filtered.length === 0 ? (
-                <tr><td className="px-4 py-4 text-[var(--text-muted)]" colSpan={10}>No hay datos para el período seleccionado. Usa "Generar desde Libro Diario".</td></tr>
-              ) : filtered.map((r, idx) => (
-                <tr key={`${r.periodo}-${r.codigo_puc}-${r.cuenta_contable}-${idx}`} className="border-t border-[var(--border-hairline)]">
-                  <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{r.fecha || '-'}</td>
-                  <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{periodLabel(r.periodo)}</td>
-                  <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{r.codigo_puc || '-'}</td>
-                  <td className="px-4 py-3 text-[var(--text-ink)] min-w-[180px]">{r.cuenta_contable || '-'}</td>
-                  <td className="px-3 py-3 text-right text-[var(--text-ink)] whitespace-nowrap border-l border-[var(--border-hairline)]">{money(r.saldo_inicial_debito)}</td>
-                  <td className="px-3 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.saldo_inicial_credito)}</td>
-                  <td className="px-3 py-3 text-right text-[var(--text-ink)] whitespace-nowrap border-l border-[var(--border-hairline)]">{money(r.movimientos_debito)}</td>
-                  <td className="px-3 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.movimientos_credito)}</td>
-                  <td className="px-3 py-3 text-right text-[var(--text-ink)] whitespace-nowrap border-l border-[var(--border-hairline)]">{money(r.nuevo_saldo_debito)}</td>
-                  <td className="px-3 py-3 text-right text-[var(--text-ink)] whitespace-nowrap">{money(r.nuevo_saldo_credito)}</td>
-                </tr>
-              ))}
+              {loading ? <tr><td colSpan={8} className="p-4">Cargando…</td></tr> : !rows.length ? <tr><td colSpan={8} className="p-4">No hay movimientos válidos para este período.</td></tr> :
+                rows.map(row => <tr key={row.codigo_puc} className="border-t border-[var(--border-hairline)] align-top">
+                  <th scope="row" className="px-3 py-3 text-left min-w-[160px]">{row.codigo_puc} · {row.cuenta_contable}</th>
+                  {fields.map(field => <td key={field} className="px-3 py-3 text-right whitespace-nowrap">{money(row[field])}</td>)}
+                  <td className="px-3 py-3"><Detail row={row} /></td>
+                </tr>)}
             </tbody>
-            {!loading && filtered.length > 0 && (
-              <tfoot className="bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)] font-medium">
-                <tr>
-                  <td className="px-4 py-3 text-[var(--text-ink)]" colSpan={4}>Totales</td>
-                  <td className="px-3 py-3 text-right whitespace-nowrap border-l border-[var(--border-hairline)]">{money(totals.sid)}</td>
-                  <td className="px-3 py-3 text-right whitespace-nowrap">{money(totals.sic)}</td>
-                  <td className="px-3 py-3 text-right whitespace-nowrap border-l border-[var(--border-hairline)]">{money(totals.md)}</td>
-                  <td className="px-3 py-3 text-right whitespace-nowrap">{money(totals.mc)}</td>
-                  <td className="px-3 py-3 text-right whitespace-nowrap border-l border-[var(--border-hairline)]">{money(totals.nsd)}</td>
-                  <td className="px-3 py-3 text-right whitespace-nowrap">{money(totals.nsc)}</td>
-                </tr>
-              </tfoot>
-            )}
+            {!loading && rows.length > 0 && <tfoot className="bg-[var(--bg-canvas)] font-semibold">
+              <tr><th className="px-3 py-3 text-left">Totales</th>{totals.map((n, i) => <td key={i} className="px-3 py-3 text-right whitespace-nowrap">{money(n)}</td>)}<td /></tr>
+              <tr><th className="px-3 py-3 text-left">Diferencia débito − crédito</th>{[0, 2, 4].map(i => <td colSpan={2} key={i} className="px-3 py-3 text-right">{money(Math.round((totals[i] - totals[i + 1]) * 100) / 100)}</td>)}<td /></tr>
+            </tfoot>}
           </table>
         </div>
       </div>
-
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 text-sm text-[var(--text-muted)] space-y-1">
-        <p className="font-medium text-[var(--text-ink)]">Funcionamiento</p>
-        <p>1) Se toman los movimientos del Libro Diario y se ordenan por mes (columna período/fecha).</p>
-        <p>2) Se agrupan por cuenta contable (y código PUC).</p>
-        <p>3) <span className="text-[var(--text-ink)]">Saldo inicial</span>: es el nuevo saldo del mes anterior (en el primer mes puede quedar en cero).</p>
-        <p>4) <span className="text-[var(--text-ink)]">Movimientos del mes</span>: suma de débitos y créditos del Libro Diario del mes.</p>
-        <p>5) <span className="text-[var(--text-ink)]">Nuevo saldo</span>: Saldo inicial + Débitos − Créditos (positivo = saldo deudor; negativo = saldo acreedor).</p>
-      </div>
+      {report.issues.length > 0 && <section className={panel + ' p-4'}>
+        <h3 className="font-semibold text-[var(--text-ink)]">Hallazgos del Diario ({report.issues.length})</h3>
+        <ul className="mt-2 space-y-2 text-sm text-[var(--text-muted)]">{report.issues.map((issue, i) => <li key={i}>{[issue.fecha, issue.comprobante || issue.id].filter(Boolean).join(' · ')} · {issue.motivo}</li>)}</ul>
+      </section>}
+      <p className="text-sm text-[var(--text-muted)]">La apertura se documenta en el primer período con un comprobante que comienza por SALDO INICIAL, fecha del primer día del mes y enlace de soporte. Los estados pendientes y anulados quedan fuera del cálculo. Los comprobantes desbalanceados se señalan para revisión.</p>
     </div>
   );
 }

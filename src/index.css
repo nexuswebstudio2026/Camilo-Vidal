@@ -1145,10 +1145,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* Keep the global theme control clear of the mobile panel's app navigation. */
+body:has([data-mobile-dashboard="true"]) .theme-toggle {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  z-index: 35;
+}
 
-@media (max-width: 767px) {
-  body:has([data-mobile-panel-navigation]) .theme-toggle {
-    bottom: calc(5.25rem + env(safe-area-inset-bottom));
-    z-index: 45;
-  }
+body:has([data-mobile-apps-open="true"]) .theme-toggle {
+  display: none;
 }

@@ -20,14 +20,14 @@ type CrudPerms = { canCreate: boolean; canRead: boolean; canUpdate: boolean; can
 type PermsMap = Record<string, CrudPerms>;
 type UserAccess = { role: string; displayName: string; enabled: boolean; hasPassword: boolean };
 
-const DEFAULT_PERMS: CrudPerms = { canCreate: true, canRead: true, canUpdate: true, canDelete: true };
+const DEFAULT_PERMS: CrudPerms = { canCreate: false, canRead: false, canUpdate: false, canDelete: false };
 
 function normalizePerms(perms: Partial<CrudPerms> | undefined): CrudPerms {
   return {
-    canCreate: perms?.canCreate ?? true,
-    canRead: perms?.canRead ?? true,
-    canUpdate: perms?.canUpdate ?? true,
-    canDelete: perms?.canDelete ?? true,
+    canCreate: perms?.canCreate ?? false,
+    canRead: perms?.canRead ?? false,
+    canUpdate: perms?.canUpdate ?? false,
+    canDelete: perms?.canDelete ?? false,
   };
 }
 

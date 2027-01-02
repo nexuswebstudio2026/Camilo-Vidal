@@ -1,4 +1,4 @@
-import { Bell, BarChart3, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CodeXml, CreditCard, Database, FileText, FolderKanban, GraduationCap, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, User, UserCog, Wallet } from 'lucide-react';
+import { ArrowLeft, BarChart3, Bell, BookOpen, BookText, BriefcaseBusiness, Calculator, Camera, ChevronDown, ChevronRight, ClipboardList, CodeXml, CreditCard, FileText, FolderKanban, GraduationCap, Grid2X2, HandCoins, Landmark, LayoutDashboard, LogOut, Receipt, Settings, TrendingDown, TrendingUp, User, UserCog, Wallet, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
@@ -11,28 +11,31 @@ import { AdminAcademicCrudTab } from './AdminAcademicCrudTab';
 import { AdminEmploymentCrudTab } from './AdminEmploymentCrudTab';
 import { AdminProjectsCrudTab } from './AdminProjectsCrudTab';
 import { AdminTesoreriaTab } from './AdminTesoreriaTab';
+import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
 import { AdminTesoreriaInformeTab } from './AdminTesoreriaInformeTab';
 import { AdminTesoreriaPresupuestoTab } from './AdminTesoreriaPresupuestoTab';
-import { AdminTesoreriaLibroDiarioTab } from './AdminTesoreriaLibroDiarioTab';
-import { AdminTesoreriaLibroSectionTab } from './AdminTesoreriaLibroSectionTab';
 import { AdminTesoreriaCuentasContablesTab } from './AdminTesoreriaCuentasContablesTab';
-import { SiteFooter } from '../../components/SiteFooter';
+import { AdminNotificationsTab } from './AdminNotificationsTab';
 import { MobilePanelNavigation } from './MobilePanelNavigation';
 import { AiRolePanel } from './AiRolePanel';
 import { BoardRoundtable } from './BoardRoundtable';
-import { TeamGovernance } from './TeamGovernance';
+import { ADDITIONAL_WORK_TEAMS, type AdditionalTeamModule } from '../../../shared/additional-work-teams';
+import { TEAM_SPECIALISTS, type TeamSpecialistModule } from '../../../shared/work-team-specialists';
 import { AI_ROLE_BY_MODULE } from '../../../shared/ai-team-roster';
-import { AdminNotificationsTab } from './AdminNotificationsTab';
+import { AdminTesoreriaLibroMayorTab } from './AdminTesoreriaLibroMayorTab';
+import { SiteFooter } from '../../components/SiteFooter';
 
 type AdminModule =
+  | AdditionalTeamModule
+  | TeamSpecialistModule
   | 'inicio'
-  | 'jd_agente_presidente' | 'jd_mesa_redonda' | 'team_gobernanza'
-  | 'jd_agente_tesorera'
-  | 'jd_agente_secretaria'
-  | 'jd_agente_asistente'
-  | 'jd_agente_contable'
-  | 'jd_agente_inversion'
-  | 'jd_agente_desarrollo'
+  | 'jd_agente_presidente' | 'jd_agente_tesorera' | 'jd_agente_secretaria'
+  | 'jd_mesa_redonda'
+  | 'jd_agente_asistente' | 'jd_agente_contable' | 'jd_agente_inversion' | 'jd_agente_desarrollo'
+  | 'vida_politica'
+  | 'vida_academica'
+  | 'vida_laboral'
+  | 'proyectos'
   | 'jd_tesoreria_resumen'
   | 'jd_tesoreria_presupuesto'
   | 'jd_tesoreria_ingresos'
@@ -56,30 +59,7 @@ type AdminModule =
   | 'eit_agente_gerente'
   | 'eit_agente_auxiliar'
   | 'edw_agente_gerente'
-  | 'edw_agente_auxiliar'
   | 'notificaciones'
-  | 'tesoreria_ingresos'
-  | 'tesoreria_gastos'
-  | 'tesoreria_cxc'
-  | 'tesoreria_cxp'
-  | 'tesoreria_contabilidad'
-  | 'tesoreria_libro_diario'
-  | 'tesoreria_libro_mayor'
-  | 'tesoreria_libro_inventarios'
-  | 'tesoreria_libro_ingresos'
-  | 'tesoreria_libro_gastos'
-  | 'tesoreria_libro_caja'
-  | 'tesoreria_libro_bancos'
-  | 'tesoreria_libro_compras_ventas'
-  | 'tesoreria_libro_cxc'
-  | 'tesoreria_libro_cxp'
-  | 'tesoreria_cuentas_contables'
-  | 'tesoreria_estados'
-  | 'tesoreria_funciones'
-  | 'vida_politica'
-  | 'vida_academica'
-  | 'vida_laboral'
-  | 'proyectos'
   | 'base_datos';
 
 type NavLeaf = { kind: 'item'; id: AdminModule; label: string; icon: typeof LayoutDashboard };
@@ -87,82 +67,12 @@ type NavChild = { id: AdminModule; label: string; icon: typeof LayoutDashboard }
 type NavGroup = { kind: 'group'; id: string; label: string; icon: typeof LayoutDashboard; children: NavChild[]; nestedGroups?: NavGroup[]; nestedFirst?: boolean };
 type NavEntry = NavLeaf | NavGroup;
 
-const TESORERIA_GROUP: NavGroup = {
-  kind: 'group',
-  id: 'tesoreria',
-  label: 'Tesorería',
-  icon: Wallet,
-  children: [
-    { id: 'tesoreria_cuentas_contables', label: 'Cuentas contables', icon: FileText },
-    { id: 'tesoreria_funciones', label: 'Accesos y permisos', icon: ClipboardList },
-  ],
-  nestedGroups: [
-    {
-      kind: 'group',
-      id: 'libros_contables',
-      label: 'Libros Contables',
-      icon: BookOpen,
-      children: [
-        { id: 'tesoreria_libro_diario', label: 'Libro diario', icon: BookText },
-        { id: 'tesoreria_libro_mayor', label: 'Libro mayor y balances', icon: BookOpen },
-        { id: 'tesoreria_libro_inventarios', label: 'Libro de inventarios y balances', icon: BookOpen },
-        { id: 'tesoreria_libro_ingresos', label: 'Libro de ingresos', icon: BookOpen },
-        { id: 'tesoreria_libro_gastos', label: 'Libro de gastos', icon: BookOpen },
-        { id: 'tesoreria_libro_caja', label: 'Libro de caja', icon: BookOpen },
-        { id: 'tesoreria_libro_bancos', label: 'Libro de bancos', icon: BookOpen },
-        { id: 'tesoreria_libro_compras_ventas', label: 'Libro de compras y ventas', icon: BookOpen },
-        { id: 'tesoreria_libro_cxc', label: 'Libro auxiliar de clientes (CxC)', icon: BookOpen },
-        { id: 'tesoreria_libro_cxp', label: 'Libro auxiliar de proveedores (CxP)', icon: BookOpen },
-      ],
-    },
-  ],
-};
+function specialistLinks(team: string): NavChild[] {
+  return TEAM_SPECIALISTS.filter((member) => member.team === team)
+    .map((member) => ({ id: member.module, label: member.name, icon: User }));
+}
 
-const NOTIFICATIONS_ITEM: NavLeaf = { kind: 'item', id: 'notificaciones', label: 'Notificaciones', icon: Bell };
-
-const NAV_ITEMS: NavEntry[] = [
-  { kind: 'item', id: 'inicio', label: 'Inicio', icon: LayoutDashboard },
-  NOTIFICATIONS_ITEM,
-  TESORERIA_GROUP,
-  {
-    kind: 'group',
-    id: 'vida_publica',
-    label: 'Vida pública',
-    icon: BookOpen,
-    children: [
-      { id: 'vida_politica', label: 'Vida política', icon: Landmark },
-      { id: 'vida_academica', label: 'Vida académica', icon: GraduationCap },
-      { id: 'vida_laboral', label: 'Vida laboral', icon: BriefcaseBusiness },
-    ],
-  },
-  { kind: 'item', id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
-  {
-    kind: 'group',
-    id: 'configuracion',
-    label: 'Configuración',
-    icon: Database,
-    children: [{ id: 'base_datos', label: 'Base de datos', icon: Database }],
-  },
-  {
-    kind: 'group',
-    id: 'junta_directiva',
-    label: 'Junta Directiva Virtual',
-    icon: Landmark,
-    children: [
-      { id: 'jd_agente_presidente', label: 'Presidencia', icon: Landmark },
-      { id: 'jd_agente_secretaria', label: 'Secretaría', icon: ClipboardList },
-      { id: 'jd_agente_asistente', label: 'Asistente Virtual', icon: User },
-    ],
-    nestedFirst: true,
-    nestedGroups: [
-      {
-        kind: 'group', id: 'jd_agentes_ia', label: 'Agentes de IA', icon: UserCog,
-        children: [
-          { id: 'jd_mesa_redonda', label: 'Mesa redonda', icon: UserCog },
-          { id: 'jd_agente_tesorera', label: 'Tesorera', icon: User },
-        ],
-      },
-      {
+const TREASURY_NAV: NavGroup =       {
         kind: 'group',
         id: 'jd_tesoreria',
         label: 'Tesorería',
@@ -196,6 +106,59 @@ const NAV_ITEMS: NavEntry[] = [
             ],
           },
         ],
+      };
+
+const NAV_ITEMS: NavEntry[] = [
+  { kind: 'item', id: 'inicio', label: 'Inicio', icon: LayoutDashboard },
+  { kind: 'item', id: 'notificaciones', label: 'Notificaciones', icon: Bell },
+  {
+    kind: 'group', id: 'vida_publica', label: 'Vida pública', icon: BookOpen,
+    children: [
+      { id: 'vida_politica', label: 'Vida política', icon: Landmark },
+      { id: 'vida_academica', label: 'Vida académica', icon: GraduationCap },
+      { id: 'vida_laboral', label: 'Vida laboral', icon: BriefcaseBusiness },
+    ],
+  },
+  { kind: 'item', id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
+  {
+    kind: 'group', id: 'configuracion', label: 'Configuración', icon: Settings,
+    children: [{ id: 'base_datos', label: 'Base de datos', icon: LayoutDashboard }],
+  },
+  {
+    kind: 'group',
+    id: 'junta_directiva',
+    label: 'Junta Directiva Virtual',
+    icon: Landmark,
+    nestedFirst: true,
+    children: [],
+    nestedGroups: [
+      {
+        kind: 'group', id: 'jd_presidencia', label: 'Presidencia', icon: Landmark, children: [],
+        nestedGroups: [{
+          kind: 'group', id: 'jd_presidencia_agentes', label: 'Agentes', icon: UserCog,
+          children: [{ id: 'jd_agente_presidente', label: 'Presidente', icon: User }],
+        }],
+      },
+      {
+        kind: 'group', id: 'jd_junta_tesoreria', label: 'Tesorería', icon: Wallet, children: [],
+        nestedGroups: [{
+          kind: 'group', id: 'jd_junta_tesoreria_agentes', label: 'Agentes', icon: UserCog,
+          children: [{ id: 'jd_agente_tesorera', label: 'Tesorería', icon: User }],
+        }],
+      },
+      {
+        kind: 'group', id: 'jd_secretaria', label: 'Secretaría', icon: ClipboardList, children: [],
+        nestedGroups: [{
+          kind: 'group', id: 'jd_secretaria_agentes', label: 'Agentes', icon: UserCog,
+          children: [{ id: 'jd_agente_secretaria', label: 'Secretaría', icon: User }],
+        }],
+      },
+      {
+        kind: 'group', id: 'jd_asistente_virtual', label: 'Asistente Virtual', icon: User, children: [],
+        nestedGroups: [{
+          kind: 'group', id: 'jd_asistente_virtual_agentes', label: 'Agentes', icon: UserCog,
+          children: [{ id: 'jd_agente_asistente', label: 'Asistente Virtual', icon: User }],
+        }],
       },
     ],
   },
@@ -204,7 +167,7 @@ const NAV_ITEMS: NavEntry[] = [
     id: 'equipos_trabajo',
     label: 'Equipos de Trabajo',
     icon: BriefcaseBusiness,
-    children: [{ id: 'team_gobernanza', label: 'Autonomía de equipos', icon: Landmark }],
+    children: [],
     nestedFirst: true,
     nestedGroups: [
       {
@@ -222,7 +185,7 @@ const NAV_ITEMS: NavEntry[] = [
             icon: UserCog,
             children: [
               { id: 'ecf_agente_gerente', label: 'Gerente del Equipo Contable y Financiero', icon: User },
-              { id: 'ecf_agente_auxiliar', label: 'Auxiliar', icon: User },
+              ...specialistLinks('contable-financiero'),
             ],
           },
           {
@@ -259,7 +222,7 @@ const NAV_ITEMS: NavEntry[] = [
             icon: UserCog,
             children: [
               { id: 'eit_agente_gerente', label: 'Gerente del Equipo de Inversión y Trading', icon: User },
-              { id: 'eit_agente_auxiliar', label: 'Auxiliar', icon: User },
+              ...specialistLinks('inversion-trading'),
             ],
           },
         ],
@@ -279,112 +242,94 @@ const NAV_ITEMS: NavEntry[] = [
             icon: UserCog,
             children: [
               { id: 'edw_agente_gerente', label: 'Gerente del Equipo de Desarrollo Web', icon: User },
-              { id: 'edw_agente_auxiliar', label: 'Auxiliar', icon: User },
+              ...specialistLinks('desarrollo-web'),
             ],
           },
         ],
       },
+      ...ADDITIONAL_WORK_TEAMS.map((team): NavGroup => ({
+        kind: 'group', id: `equipo_${team.slug}`, label: team.name, icon: BriefcaseBusiness, children: [],
+        nestedFirst: true,
+        nestedGroups: [{ kind: 'group', id: `${team.slug}_agentes`, label: 'Agentes', icon: UserCog,
+          children: [{ id: team.module, label: team.manager, icon: User }, ...specialistLinks(team.slug)] }],
+      })),
     ],
   },
 ];
 
-const BOARD_PATHS: Partial<Record<AdminModule, string>> = {
-  jd_agente_presidente: '/dashboard/junta-directiva/agentes/presidencia',
-  jd_mesa_redonda: '/dashboard/junta-directiva/agentes/mesa-redonda',
-  jd_agente_tesorera: '/dashboard/junta-directiva/agentes/tesorera',
-  jd_agente_secretaria: '/dashboard/junta-directiva/agentes/secretaria',
-  jd_agente_asistente: '/dashboard/junta-directiva/agentes/asistente-virtual',
-  jd_agente_contable: '/dashboard/junta-directiva/agentes/gerente-contable',
-  jd_agente_inversion: '/dashboard/junta-directiva/agentes/gerente-inversion',
-  jd_agente_desarrollo: '/dashboard/junta-directiva/agentes/gerente-desarrollo-web',
-  jd_tesoreria_resumen: '/dashboard/junta-directiva/tesoreria/resumen',
-  jd_tesoreria_presupuesto: '/dashboard/junta-directiva/tesoreria/presupuesto',
-  jd_tesoreria_ingresos: '/dashboard/junta-directiva/tesoreria/ingresos',
-  jd_tesoreria_gastos: '/dashboard/junta-directiva/tesoreria/gastos',
-  jd_tesoreria_auditoria: '/dashboard/junta-directiva/tesoreria/auditoria',
-  jd_tesoreria_reporte_balance: '/dashboard/junta-directiva/tesoreria/reportes/balance-general',
-  jd_tesoreria_reporte_resultados: '/dashboard/junta-directiva/tesoreria/reportes/estado-resultados',
-  jd_tesoreria_agente_tesorera: '/dashboard/junta-directiva/tesoreria/agentes/tesorera',
-  jd_tesoreria_agente_auxiliar: '/dashboard/junta-directiva/tesoreria/agentes/auxiliar',
-};
-
-const TEAM_PATHS: Partial<Record<AdminModule, string>> = {
-  team_gobernanza: '/dashboard/equipos/autonomia',
-  ecf_agente_gerente: '/dashboard/equipos/contable-financiero/agentes/gerente',
-  ecf_agente_auxiliar: '/dashboard/equipos/contable-financiero/agentes/auxiliar',
-  ecf_libro_diario: '/dashboard/equipos/contable-financiero/libros-contables/libro-diario',
-  ecf_libro_mayor: '/dashboard/equipos/contable-financiero/libros-contables/libro-mayor',
-  ecf_libro_inventarios: '/dashboard/equipos/contable-financiero/libros-contables/inventarios',
-  ecf_libro_caja: '/dashboard/equipos/contable-financiero/libros-contables/caja',
-  ecf_libro_bancos: '/dashboard/equipos/contable-financiero/libros-contables/bancos',
-  ecf_libro_compras: '/dashboard/equipos/contable-financiero/libros-contables/compras',
-  ecf_libro_ventas: '/dashboard/equipos/contable-financiero/libros-contables/ventas',
-  ecf_libro_ingresos: '/dashboard/equipos/contable-financiero/libros-contables/ingresos',
-  ecf_libro_gastos: '/dashboard/equipos/contable-financiero/libros-contables/gastos',
-  eit_agente_gerente: '/dashboard/equipos/inversion-trading/agentes/gerente',
-  eit_agente_auxiliar: '/dashboard/equipos/inversion-trading/agentes/auxiliar',
-  edw_agente_gerente: '/dashboard/equipos/desarrollo-web/agentes/gerente',
-  edw_agente_auxiliar: '/dashboard/equipos/desarrollo-web/agentes/auxiliar',
-};
-
 function findLabel(module: AdminModule): string {
-  function find(entries: NavEntry[], parents: string[]): string | undefined {
-    for (const entry of entries) {
-      if (entry.kind === 'item') {
-        if (entry.id === module) return [...parents, entry.label].join(' / ');
-      } else {
-        const child = entry.children.find((item) => item.id === module);
-        if (child) return [...parents, entry.label, child.label].join(' / ');
-        const nested = find(entry.nestedGroups || [], [...parents, entry.label]);
-        if (nested) return nested;
+  if (module === 'notificaciones') return 'Notificaciones';
+  for (const entry of NAV_ITEMS) {
+    if (entry.kind === 'item' && entry.id === module) return entry.label;
+    if (entry.kind === 'group') {
+      const child = entry.children.find((c) => c.id === module);
+      if (child) return `${entry.label} / ${child.label}`;
+      for (const ng of entry.nestedGroups || []) {
+        const nchild = ng.children.find((c) => c.id === module);
+        if (nchild) return `${entry.label} / ${ng.label} / ${nchild.label}`;
+        for (const sg of ng.nestedGroups || []) {
+          const schild = sg.children.find((c) => c.id === module);
+          if (schild) return `${ng.label} / ${sg.label} / ${schild.label}`;
+        }
       }
     }
-    return undefined;
   }
-  return find(NAV_ITEMS, []) || 'Panel';
+  return 'Panel';
 }
 
 function resolveModuleFromPath(pathname: string): AdminModule {
   const normalized = pathname.replace(/\/+$/, '');
-  const boardModule = (Object.keys(BOARD_PATHS) as AdminModule[]).find((id) => BOARD_PATHS[id] === normalized);
-  if (boardModule) return boardModule;
-  const teamModule = (Object.keys(TEAM_PATHS) as AdminModule[]).find((id) => TEAM_PATHS[id] === normalized);
-  if (teamModule) return teamModule;
-  if (normalized === '/dashboard/notificaciones') return 'notificaciones';
-  if (
-    normalized === '/dashboard/tesoreria/contabilidad/libro-diario' ||
-    normalized === '/dashboard/tesoreria/libro-diario'
-  ) {
-    return 'tesoreria_libro_diario';
-  }
-  if (normalized === '/dashboard/tesoreria/libros-contables/libro-mayor') {
-    return 'tesoreria_libro_mayor';
-  }
-  if (normalized === '/dashboard/tesoreria/libros-contables/inventarios-y-balances') {
-    return 'tesoreria_libro_inventarios';
-  }
-  if (normalized === '/dashboard/tesoreria/libros-contables/ingresos') return 'tesoreria_libro_ingresos';
-  if (normalized === '/dashboard/tesoreria/libros-contables/gastos') return 'tesoreria_libro_gastos';
-  if (normalized === '/dashboard/tesoreria/libros-contables/caja') return 'tesoreria_libro_caja';
-  if (normalized === '/dashboard/tesoreria/libros-contables/bancos') return 'tesoreria_libro_bancos';
-  if (normalized === '/dashboard/tesoreria/libros-contables/compras-y-ventas') return 'tesoreria_libro_compras_ventas';
-  if (normalized === '/dashboard/tesoreria/libros-contables/auxiliar-cxc') return 'tesoreria_libro_cxc';
-  if (normalized === '/dashboard/tesoreria/libros-contables/auxiliar-cxp') return 'tesoreria_libro_cxp';
-  if (
-    normalized === '/dashboard/tesoreria/cuentas-contables' ||
-    normalized === '/dashboard/tesoreria/contabilidad/cuentas-contables'
-  ) {
-    return 'tesoreria_cuentas_contables';
-  }
-  if (normalized === '/dashboard/tesoreria/funciones') {
-    return 'tesoreria_funciones';
-  }
-  // rutas antiguas de tesorería -> Libro diario
-  if (normalized.startsWith('/dashboard/tesoreria/') || normalized === '/dashboard/ingresos' || normalized === '/dashboard/gastos' || normalized === '/dashboard/cuentas-por-cobrar' || normalized === '/dashboard/cuentas-por-pagar') {
-    return 'tesoreria_libro_diario';
-  }
+  const map: Record<string, AdminModule> = {
+    ...Object.fromEntries(ADDITIONAL_WORK_TEAMS.map((team) => [`/dashboard/equipos/${team.slug}/agentes/gerente`, team.module])),
+    ...Object.fromEntries(TEAM_SPECIALISTS.map((member) => [member.path, member.module])),
+    '/dashboard/junta-directiva/tesoreria/resumen': 'jd_tesoreria_resumen',
+    '/dashboard/junta-directiva/tesoreria/presupuesto': 'jd_tesoreria_presupuesto',
+    '/dashboard/junta-directiva/tesoreria/ingresos': 'jd_tesoreria_ingresos',
+    '/dashboard/junta-directiva/tesoreria/gastos': 'jd_tesoreria_gastos',
+    '/dashboard/junta-directiva/tesoreria/auditoria': 'jd_tesoreria_auditoria',
+    '/dashboard/junta-directiva/tesoreria/reportes/balance-general': 'jd_tesoreria_reporte_balance',
+    '/dashboard/junta-directiva/tesoreria/reportes/estado-resultados': 'jd_tesoreria_reporte_resultados',
+    '/dashboard/junta-directiva/tesoreria/agentes/tesorera': 'jd_tesoreria_agente_tesorera',
+    '/dashboard/junta-directiva/tesoreria/agentes/auxiliar': 'jd_tesoreria_agente_auxiliar',
+    '/dashboard/equipos/contable-financiero/agentes/gerente': 'ecf_agente_gerente',
+    '/dashboard/equipos/contable-financiero/agentes/auxiliar': 'ecf_agente_auxiliar',
+    '/dashboard/equipos/contable-financiero/libros-contables/libro-diario': 'ecf_libro_diario',
+    '/dashboard/equipos/contable-financiero/libros-contables/libro-mayor': 'ecf_libro_mayor',
+    '/dashboard/equipos/contable-financiero/libros-contables/inventarios': 'ecf_libro_inventarios',
+    '/dashboard/equipos/contable-financiero/libros-contables/caja': 'ecf_libro_caja',
+    '/dashboard/equipos/contable-financiero/libros-contables/bancos': 'ecf_libro_bancos',
+    '/dashboard/equipos/contable-financiero/libros-contables/compras': 'ecf_libro_compras',
+    '/dashboard/equipos/contable-financiero/libros-contables/ventas': 'ecf_libro_ventas',
+    '/dashboard/equipos/contable-financiero/libros-contables/ingresos': 'ecf_libro_ingresos',
+    '/dashboard/equipos/contable-financiero/libros-contables/gastos': 'ecf_libro_gastos',
+    '/dashboard/equipos/inversion-trading/agentes/gerente': 'eit_agente_gerente',
+    '/dashboard/equipos/inversion-trading/agentes/auxiliar': 'eit_agente_auxiliar',
+    '/dashboard/equipos/desarrollo-web/agentes/gerente': 'edw_agente_gerente',
+    '/dashboard/notificaciones': 'notificaciones',
+    '/dashboard/junta-directiva/agentes/mesa-redonda': 'jd_mesa_redonda',
+    '/dashboard/junta-directiva/presidencia': 'jd_agente_presidente',
+    '/dashboard/junta-directiva/agentes/presidencia': 'jd_agente_presidente',
+    '/dashboard/junta-directiva/agentes/ceo': 'jd_mesa_redonda',
+    '/dashboard/junta-directiva/agentes/tesorera': 'jd_agente_tesorera',
+    '/dashboard/junta-directiva/agentes/secretaria': 'jd_agente_secretaria',
+    '/dashboard/junta-directiva/agentes/asistente-virtual': 'jd_agente_asistente',
+    '/dashboard/junta-directiva/agentes/gerente-contable': 'jd_agente_contable',
+    '/dashboard/junta-directiva/agentes/gerente-inversion': 'jd_agente_inversion',
+    '/dashboard/junta-directiva/agentes/gerente-desarrollo-web': 'jd_agente_desarrollo',
+    '/dashboard/vida-publica/vida-politica': 'vida_politica',
+    '/dashboard/vida-publica/vida-academica': 'vida_academica',
+    '/dashboard/vida-publica/vida-laboral': 'vida_laboral',
+    '/dashboard/proyectos': 'proyectos',
+    '/dashboard/configuracion/base-datos': 'base_datos',
+    // compat
+    '/dashboard/tesoreria/equipo-tesoreria/finanzas/ingresos': 'jd_tesoreria_ingresos',
+    '/dashboard/tesoreria/equipo-tesoreria/finanzas/gastos': 'jd_tesoreria_gastos',
+  };
+  if (map[normalized]) return map[normalized];
   return 'inicio';
 }
+
+
 
 export function DashboardPage() {
   const { session, loading: authLoading, logout, authFetch } = useAuth();
@@ -393,89 +338,132 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const isTesoreriaUser = session.kind === 'tesoreria';
   const canReadNotifications = !isTesoreriaUser || session.permissions?.canRead === true;
-  const navItems = isTesoreriaUser ? [TESORERIA_GROUP, ...(canReadNotifications ? [NOTIFICATIONS_ITEM] : [])] : NAV_ITEMS;
+  const treasuryEntry: NavGroup = { ...TREASURY_NAV, id: 'tesoreria' };
+  const orderedAdminIds = ['inicio', 'junta_directiva', 'equipos_trabajo', 'vida_publica', 'proyectos', 'configuracion', 'notificaciones'];
+  const navItems: NavEntry[] = isTesoreriaUser
+    ? [...(treasuryEntry ? [treasuryEntry] : []), ...NAV_ITEMS.filter((entry) => entry.id === 'notificaciones' && canReadNotifications)]
+    : orderedAdminIds.flatMap((id) => NAV_ITEMS.filter((entry) => entry.id === id));
 
-  const [sidebarOpen, setSidebarOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  const [compactLayout, setCompactLayout] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
   );
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window === 'undefined' || !window.matchMedia('(max-width: 1023px)').matches
+  );
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileItems: NavEntry[] = navItems;
+  const openMobileApps = () => setSidebarOpen(true);
+
+  useEffect(() => {
+    if (location.pathname.replace(/\/+$/, '') === '/dashboard/equipos/autonomia') {
+      navigate('/dashboard', { replace: true });
+      return;
+    }
+    const query = window.matchMedia('(max-width: 1023px)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setCompactLayout(event.matches);
+      setSidebarOpen(!event.matches);
+    };
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
+  }, []);
+
   const [activeModule, setActiveModule] = useState<AdminModule>(() => {
     const from = resolveModuleFromPath(location.pathname);
     if (from !== 'inicio') return from;
-    return session.kind === 'tesoreria' ? 'tesoreria_funciones' : 'inicio';
+    return session.kind === 'tesoreria' ? 'jd_tesoreria_resumen' : 'inicio';
+  });
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    junta_directiva: true,
+    jd_tesoreria: true,
+    jd_tesoreria_reportes: false,
+    jd_tesoreria_agentes: false,
+    equipos_trabajo: true,
+    equipo_contable_financiero: true,
+    ecf_agentes: true,
+    ecf_libros_contables: true,
+    equipo_inversion_trading: false,
+    eit_agentes: false,
+    equipo_desarrollo_web: false,
+    edw_agentes: false,
   });
 
   useEffect(() => {
+    if (location.pathname.replace(/\/+$/, '') === '/dashboard/junta-directiva/agentes/ceo') {
+      navigate('/dashboard/junta-directiva/agentes/mesa-redonda', { replace: true });
+      return;
+    }
     const fromPath = resolveModuleFromPath(location.pathname);
     if (fromPath !== 'inicio') {
       setActiveModule(fromPath);
     } else if (location.pathname.replace(/\/+$/, '') === '/dashboard') {
-      const urlMapped: AdminModule[] = [...Object.keys(BOARD_PATHS) as AdminModule[], ...Object.keys(TEAM_PATHS) as AdminModule[], 'notificaciones','tesoreria_libro_diario','tesoreria_libro_mayor','tesoreria_libro_inventarios','tesoreria_libro_ingresos','tesoreria_libro_gastos','tesoreria_libro_caja','tesoreria_libro_bancos','tesoreria_libro_compras_ventas','tesoreria_libro_cxc','tesoreria_libro_cxp','tesoreria_cuentas_contables','tesoreria_funciones'];
-      setActiveModule((prev) => (urlMapped.includes(prev) ? 'inicio' : prev));
+      setActiveModule('inicio');
     }
-  }, [location.pathname]);
+  }, [location.pathname, navigate]);
 
   const selectModule = useCallback((next: AdminModule) => {
     setActiveModule(next);
-    const teamPath = BOARD_PATHS[next] || TEAM_PATHS[next];
-    if (teamPath) {
-      if (location.pathname !== teamPath) navigate(teamPath);
-    } else if (next === 'notificaciones') {
-      if (location.pathname !== '/dashboard/notificaciones') navigate('/dashboard/notificaciones');
-    } else if (next === 'tesoreria_libro_diario') {
-      if (location.pathname !== '/dashboard/tesoreria/contabilidad/libro-diario') {
-        navigate('/dashboard/tesoreria/contabilidad/libro-diario', { replace: true });
-      }
-    } else if (next === 'tesoreria_libro_mayor') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/libro-mayor') {
-        navigate('/dashboard/tesoreria/libros-contables/libro-mayor', { replace: true });
-      }
-    } else if (next === 'tesoreria_libro_inventarios') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/inventarios-y-balances') {
-        navigate('/dashboard/tesoreria/libros-contables/inventarios-y-balances', { replace: true });
-      }
-    } else if (next === 'tesoreria_libro_ingresos') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/ingresos') navigate('/dashboard/tesoreria/libros-contables/ingresos', { replace: true });
-    } else if (next === 'tesoreria_libro_gastos') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/gastos') navigate('/dashboard/tesoreria/libros-contables/gastos', { replace: true });
-    } else if (next === 'tesoreria_libro_caja') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/caja') navigate('/dashboard/tesoreria/libros-contables/caja', { replace: true });
-    } else if (next === 'tesoreria_libro_bancos') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/bancos') navigate('/dashboard/tesoreria/libros-contables/bancos', { replace: true });
-    } else if (next === 'tesoreria_libro_compras_ventas') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/compras-y-ventas') navigate('/dashboard/tesoreria/libros-contables/compras-y-ventas', { replace: true });
-    } else if (next === 'tesoreria_libro_cxc') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/auxiliar-cxc') navigate('/dashboard/tesoreria/libros-contables/auxiliar-cxc', { replace: true });
-    } else if (next === 'tesoreria_libro_cxp') {
-      if (location.pathname !== '/dashboard/tesoreria/libros-contables/auxiliar-cxp') navigate('/dashboard/tesoreria/libros-contables/auxiliar-cxp', { replace: true });
-    } else if (next === 'tesoreria_cuentas_contables') {
-      if (location.pathname !== '/dashboard/tesoreria/cuentas-contables') {
-        navigate('/dashboard/tesoreria/cuentas-contables', { replace: true });
-      }
-    } else if (next === 'tesoreria_funciones') {
-      if (location.pathname !== '/dashboard/tesoreria/funciones') {
-        navigate('/dashboard/tesoreria/funciones', { replace: true });
-      }
+    if (compactLayout) setSidebarOpen(false);
+    const pathByModule: Partial<Record<AdminModule, string>> = {
+      ...Object.fromEntries(ADDITIONAL_WORK_TEAMS.map((team) => [team.module, `/dashboard/equipos/${team.slug}/agentes/gerente`])),
+      ...Object.fromEntries(TEAM_SPECIALISTS.map((member) => [member.module, member.path])),
+      jd_agente_presidente: '/dashboard/junta-directiva/presidencia',
+      jd_mesa_redonda: '/dashboard/junta-directiva/agentes/mesa-redonda',
+      jd_agente_tesorera: '/dashboard/junta-directiva/agentes/tesorera',
+      jd_agente_secretaria: '/dashboard/junta-directiva/agentes/secretaria',
+      jd_agente_asistente: '/dashboard/junta-directiva/agentes/asistente-virtual',
+      jd_agente_contable: '/dashboard/junta-directiva/agentes/gerente-contable',
+      jd_agente_inversion: '/dashboard/junta-directiva/agentes/gerente-inversion',
+      jd_agente_desarrollo: '/dashboard/junta-directiva/agentes/gerente-desarrollo-web',
+      vida_politica: '/dashboard/vida-publica/vida-politica',
+      vida_academica: '/dashboard/vida-publica/vida-academica',
+      vida_laboral: '/dashboard/vida-publica/vida-laboral',
+      proyectos: '/dashboard/proyectos',
+      base_datos: '/dashboard/configuracion/base-datos',
+      jd_tesoreria_resumen: '/dashboard/junta-directiva/tesoreria/resumen',
+      jd_tesoreria_presupuesto: '/dashboard/junta-directiva/tesoreria/presupuesto',
+      jd_tesoreria_ingresos: '/dashboard/junta-directiva/tesoreria/ingresos',
+      jd_tesoreria_gastos: '/dashboard/junta-directiva/tesoreria/gastos',
+      jd_tesoreria_auditoria: '/dashboard/junta-directiva/tesoreria/auditoria',
+      jd_tesoreria_reporte_balance: '/dashboard/junta-directiva/tesoreria/reportes/balance-general',
+      jd_tesoreria_reporte_resultados: '/dashboard/junta-directiva/tesoreria/reportes/estado-resultados',
+      jd_tesoreria_agente_tesorera: '/dashboard/junta-directiva/tesoreria/agentes/tesorera',
+      jd_tesoreria_agente_auxiliar: '/dashboard/junta-directiva/tesoreria/agentes/auxiliar',
+      ecf_agente_gerente: '/dashboard/equipos/contable-financiero/agentes/gerente',
+      ecf_agente_auxiliar: '/dashboard/equipos/contable-financiero/agentes/auxiliar',
+      ecf_libro_diario: '/dashboard/equipos/contable-financiero/libros-contables/libro-diario',
+      ecf_libro_mayor: '/dashboard/equipos/contable-financiero/libros-contables/libro-mayor',
+      ecf_libro_inventarios: '/dashboard/equipos/contable-financiero/libros-contables/inventarios',
+      ecf_libro_caja: '/dashboard/equipos/contable-financiero/libros-contables/caja',
+      ecf_libro_bancos: '/dashboard/equipos/contable-financiero/libros-contables/bancos',
+      ecf_libro_compras: '/dashboard/equipos/contable-financiero/libros-contables/compras',
+      ecf_libro_ventas: '/dashboard/equipos/contable-financiero/libros-contables/ventas',
+      ecf_libro_ingresos: '/dashboard/equipos/contable-financiero/libros-contables/ingresos',
+      ecf_libro_gastos: '/dashboard/equipos/contable-financiero/libros-contables/gastos',
+      eit_agente_gerente: '/dashboard/equipos/inversion-trading/agentes/gerente',
+      eit_agente_auxiliar: '/dashboard/equipos/inversion-trading/agentes/auxiliar',
+      edw_agente_gerente: '/dashboard/equipos/desarrollo-web/agentes/gerente',
+      notificaciones: '/dashboard/notificaciones',
+    };
+    const target = pathByModule[next];
+    if (target) {
+      if (location.pathname !== target) navigate(target, { replace: true });
     } else if (location.pathname !== '/dashboard') {
       navigate('/dashboard', { replace: true });
     }
-  }, [location.pathname, navigate]);
+  }, [compactLayout, location.pathname, navigate]);
 
   useEffect(() => {
     if (!isTesoreriaUser) return;
     if (activeModule === 'notificaciones' && canReadNotifications) return;
-    if (!String(activeModule).startsWith('tesoreria_')) {
-      setActiveModule('tesoreria_funciones');
-      if (location.pathname !== '/dashboard/tesoreria/funciones') {
-        navigate('/dashboard/tesoreria/funciones', { replace: true });
+    if (!String(activeModule).startsWith('jd_tesoreria_')) {
+      setActiveModule('jd_tesoreria_resumen');
+      if (location.pathname !== '/dashboard/junta-directiva/tesoreria/resumen') {
+        navigate('/dashboard/junta-directiva/tesoreria/resumen', { replace: true });
       }
     }
   }, [isTesoreriaUser, canReadNotifications, activeModule, location.pathname, navigate]);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    tesoreria: true,
-    libros_contables: true,
-    vida_publica: true,
-    configuracion: false,
-  });
+
   const [records, setRecords] = useState<PoliticalRecord[]>([]);
   const [sheetsStatus, setSheetsStatus] = useState<SheetsStatusInfo | null>(null);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -595,12 +583,15 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-20 md:pb-0">
+    <div data-mobile-dashboard={compactLayout ? 'true' : undefined} data-mobile-apps-open={compactLayout && sidebarOpen ? 'true' : undefined}
+      className={`min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)] ${compactLayout ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom))]' : ''}`}>
       <div className="flex">
         <aside
           aria-label="Navegación del panel privado"
-          className={`hidden md:flex shrink-0 self-start h-fit border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] flex-col transition-[width] duration-200 ${
-            sidebarOpen ? 'w-72' : 'w-20'
+          className={`border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] ${
+            compactLayout
+              ? 'hidden'
+              : `sticky top-0 h-dvh shrink-0 self-start overflow-y-auto ${sidebarOpen ? 'w-72' : 'w-20'}`
           }`}
         >
           <div className="p-3 space-y-4">
@@ -634,12 +625,13 @@ export function DashboardPage() {
                   ref={photoInputRef}
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
+                  tabIndex={-1}
                   className="sr-only"
                   onChange={handleProfilePhotoSelected}
                 />
               </div>
               {sidebarOpen && (
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-[var(--text-ink)] truncate">Camilo Vidal</p>
                   <p className="text-xs text-[var(--text-muted)] truncate">{session.username}</p>
                   <button
@@ -680,14 +672,14 @@ export function DashboardPage() {
                       } ${sidebarOpen ? '' : 'justify-center'}`}
                     >
                       <Icon className="w-4 h-4 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                      {sidebarOpen && <span className="truncate">{entry.label}</span>}
+                      {sidebarOpen && <span className="min-w-0 break-words">{entry.label}</span>}
                     </button>
                   );
                 }
 
                 const isOpen = !!openGroups[entry.id];
                 const nested = entry.nestedGroups || [];
-                const hasActiveChild = entry.children.some((child) => child.id === activeModule) || nested.some((ng) => ng.children.some((c) => c.id === activeModule) || (ng.nestedGroups || []).some((sg) => sg.children.some((c) => c.id === activeModule)));
+                const hasActiveChild = entry.children.some((child: NavChild) => child.id === activeModule) || nested.some((ng: NavGroup) => ng.children.some((c: NavChild) => c.id === activeModule) || (ng.nestedGroups || []).some((sg: NavGroup) => sg.children.some((c: NavChild) => c.id === activeModule)));
                 return (
                   <div key={entry.id} className="space-y-1">
                     <button
@@ -712,7 +704,7 @@ export function DashboardPage() {
                       <Icon className="w-4 h-4 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
                       {sidebarOpen && (
                         <>
-                          <span className="truncate flex-1 text-left">{entry.label}</span>
+                          <span className="min-w-0 flex-1 break-words text-left">{entry.label}</span>
                           {isOpen ? <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
                         </>
                       )}
@@ -722,12 +714,12 @@ export function DashboardPage() {
                       <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
 {entry.nestedFirst ? (
                           <>
-                        {nested.map((ng) => {
+                        {nested.map((ng: NavGroup) => {
                           const ngOpen = !!openGroups[ng.id];
-                          const ngActive = ng.children.some((c) => c.id === activeModule) || (ng.nestedGroups || []).some((sg) => sg.children.some((c) => c.id === activeModule));
+                          const ngActive = ng.children.some((c: NavChild) => c.id === activeModule) || (ng.nestedGroups || []).some((sg: NavGroup) => sg.children.some((c: NavChild) => c.id === activeModule));
                           const NgIcon = ng.icon;
                           const subNested = ng.nestedGroups || [];
-                          const renderNgChildren = () => ng.children.map((child) => {
+                          const renderNgChildren = () => ng.children.map((child: NavChild) => {
                             const isActive = activeModule === child.id;
                             const ChildIcon = child.icon;
                             return (
@@ -743,13 +735,13 @@ export function DashboardPage() {
                                 }`}
                               >
                                 <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                <span className="truncate">{child.label}</span>
+                                <span className="min-w-0 break-words">{child.label}</span>
                               </button>
                             );
                           });
-                          const renderNgNested = () => subNested.map((sg) => {
+                          const renderNgNested = () => subNested.map((sg: NavGroup) => {
                             const sgOpen = !!openGroups[sg.id];
-                            const sgActive = sg.children.some((c) => c.id === activeModule);
+                            const sgActive = sg.children.some((c: NavChild) => c.id === activeModule);
                             const SgIcon = sg.icon;
                             return (
                               <div key={sg.id} className="space-y-1">
@@ -758,12 +750,12 @@ export function DashboardPage() {
                                     sgActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                                   }`}>
                                   <SgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                  <span className="truncate flex-1">{sg.label}</span>
+                                  <span className="min-w-0 flex-1 break-words">{sg.label}</span>
                                   {sgOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                                 </button>
                                 {sgOpen && (
                                   <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
-                                    {sg.children.map((child) => {
+                                    {sg.children.map((child: NavChild) => {
                                       const isActive = activeModule === child.id;
                                       const ChildIcon = child.icon;
                                       return (
@@ -772,7 +764,7 @@ export function DashboardPage() {
                                             isActive ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                                           }`}>
                                           <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                          <span className="truncate">{child.label}</span>
+                                          <span className="min-w-0 break-words">{child.label}</span>
                                         </button>
                                       );
                                     })}
@@ -792,7 +784,7 @@ export function DashboardPage() {
                                 }`}
                               >
                                 <NgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                <span className="truncate flex-1">{ng.label}</span>
+                                <span className="min-w-0 flex-1 break-words">{ng.label}</span>
                                 {ngOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                               </button>
                               {ngOpen && (
@@ -803,7 +795,7 @@ export function DashboardPage() {
                             </div>
                           );
                         })}
-                        {entry.children.map((child) => {
+                        {entry.children.map((child: NavChild) => {
                           const isActive = activeModule === child.id;
                           return (
                             <button
@@ -818,14 +810,14 @@ export function DashboardPage() {
                               }`}
                             >
                               {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
-                              <span className="truncate">{child.label}</span>
+                              <span className="min-w-0 break-words">{child.label}</span>
                             </button>
                           );
                         })}
                           </>
                         ) : (
                           <>
-                        {entry.children.map((child) => {
+                        {entry.children.map((child: NavChild) => {
                           const isActive = activeModule === child.id;
                           return (
                             <button
@@ -840,17 +832,17 @@ export function DashboardPage() {
                               }`}
                             >
                               {(() => { const ChildIcon = child.icon; return <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />; })()}
-                              <span className="truncate">{child.label}</span>
+                              <span className="min-w-0 break-words">{child.label}</span>
                             </button>
                           );
                         })}
 {/* nested groups rendered */}
-                        {nested.map((ng) => {
+                        {nested.map((ng: NavGroup) => {
                           const ngOpen = !!openGroups[ng.id];
-                          const ngActive = ng.children.some((c) => c.id === activeModule) || (ng.nestedGroups || []).some((sg) => sg.children.some((c) => c.id === activeModule));
+                          const ngActive = ng.children.some((c: NavChild) => c.id === activeModule) || (ng.nestedGroups || []).some((sg: NavGroup) => sg.children.some((c: NavChild) => c.id === activeModule));
                           const NgIcon = ng.icon;
                           const subNested = ng.nestedGroups || [];
-                          const renderNgChildren = () => ng.children.map((child) => {
+                          const renderNgChildren = () => ng.children.map((child: NavChild) => {
                             const isActive = activeModule === child.id;
                             const ChildIcon = child.icon;
                             return (
@@ -859,13 +851,13 @@ export function DashboardPage() {
                                   isActive ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                                 }`}>
                                 <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                <span className="truncate">{child.label}</span>
+                                <span className="min-w-0 break-words">{child.label}</span>
                               </button>
                             );
                           });
-                          const renderNgNested = () => subNested.map((sg) => {
+                          const renderNgNested = () => subNested.map((sg: NavGroup) => {
                             const sgOpen = !!openGroups[sg.id];
-                            const sgActive = sg.children.some((c) => c.id === activeModule);
+                            const sgActive = sg.children.some((c: NavChild) => c.id === activeModule);
                             const SgIcon = sg.icon;
                             return (
                               <div key={sg.id} className="space-y-1">
@@ -874,18 +866,18 @@ export function DashboardPage() {
                                     sgActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                                   }`}>
                                   <SgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                  <span className="truncate flex-1">{sg.label}</span>
+                                  <span className="min-w-0 flex-1 break-words">{sg.label}</span>
                                   {sgOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                                 </button>
                                 {sgOpen && (
                                   <div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">
-                                    {sg.children.map((child) => { const isActive = activeModule === child.id; const ChildIcon = child.icon; return (
+                                    {sg.children.map((child: NavChild) => { const isActive = activeModule === child.id; const ChildIcon = child.icon; return (
                                       <button key={child.id} type="button" onClick={() => selectModule(child.id)} aria-current={isActive ? 'page' : undefined}
                                         className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer text-left ${
                                           isActive ? 'bg-[var(--brand-green-soft)] text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                                         }`}>
                                         <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                        <span className="truncate">{child.label}</span>
+                                        <span className="min-w-0 break-words">{child.label}</span>
                                       </button>
                                     ); })}
                                   </div>
@@ -900,7 +892,7 @@ export function DashboardPage() {
                                   ngActive ? 'text-[var(--text-ink)] font-medium' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-ink)]'
                                 }`}>
                                 <NgIcon className="w-3.5 h-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
-                                <span className="truncate flex-1">{ng.label}</span>
+                                <span className="min-w-0 flex-1 break-words">{ng.label}</span>
                                 {ngOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                               </button>
                               {ngOpen && (<div className="ml-4 pl-3 border-l border-[var(--border-hairline)] space-y-1">{ng.nestedFirst ? <>{renderNgNested()}{renderNgChildren()}</> : <>{renderNgChildren()}{renderNgNested()}</>}</div>)}
@@ -932,35 +924,56 @@ export function DashboardPage() {
         </aside>
 
         <div className="flex-1 min-w-0">
-          <header className="h-16 px-4 sm:px-6 gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex items-center justify-between">
-            <p className="text-xs font-mono-tabular text-[var(--text-muted)] truncate">
-              Panel privado / {findLabel(activeModule)}
-            </p>
-            <div className="flex shrink-0 items-center gap-3">
-              {canReadNotifications && <button type="button" onClick={() => selectModule('notificaciones')}
-                aria-label="Notificaciones" title="Notificaciones" aria-current={activeModule === 'notificaciones' ? 'page' : undefined}
-                className="inline-flex size-10 items-center justify-center rounded-lg text-[var(--text-ink)] hover:bg-[var(--bg-elevated)]">
-                <Bell className="size-5" aria-hidden="true" />
+          <header className="min-h-16 px-3 sm:px-6 py-2 gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex items-center justify-between">
+            <div className="flex min-w-0 items-center gap-2">
+              {compactLayout && (
+                <button
+                  ref={sidebarToggleRef}
+                  type="button"
+                  onClick={openMobileApps}
+                  aria-label="Abrir aplicaciones del panel"
+                  aria-expanded={sidebarOpen}
+                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-ink)]"
+                >
+                  <Grid2X2 className="size-5" aria-hidden="true" />
+                </button>
+              )}
+              <p className={`min-w-0 text-xs font-mono-tabular text-[var(--text-muted)] ${compactLayout ? 'truncate' : 'break-words'}`}>
+                Panel privado / {findLabel(activeModule)}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {canReadNotifications && <button
+                type="button"
+                onClick={() => selectModule('notificaciones')}
+                className="inline-flex min-h-10 items-center gap-2 px-2.5 py-2 rounded-md border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] whitespace-nowrap shrink-0 cursor-pointer"
+                aria-label="Notificaciones"
+                title="Notificaciones"
+              >
+                <Bell className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Notificaciones</span>
               </button>}
               <button
                 type="button"
                 onClick={handleLogout}
-                className="text-xs font-semibold text-[var(--text-ink)] hover:text-[var(--brand-green)] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-[var(--text-ink)] hover:text-[var(--brand-green)] whitespace-nowrap shrink-0 cursor-pointer"
+                aria-label="Cerrar sesión"
               >
-                Cerrar sesión
+                <LogOut className="size-4 sm:hidden" aria-hidden="true" />
+                <span className="hidden sm:inline">Cerrar sesión</span>
               </button>
             </div>
+
           </header>
 
-          <main className="max-w-6xl mx-auto p-6 sm:p-8">
-            {activeModule === 'notificaciones' && canReadNotifications && <AdminNotificationsTab />}
-            {loadingData && activeModule !== 'notificaciones' && (
+          <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+            {loadingData && (
               <div className="p-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-sm text-[var(--text-muted)]">
                 Cargando información administrativa...
               </div>
             )}
 
-            {dataError && activeModule !== 'notificaciones' && (
+            {dataError && (
               <div
                 role="alert"
                 className="p-6 rounded-xl border border-[var(--status-error)] bg-[var(--bg-elevated)] text-sm text-[var(--status-error)]"
@@ -979,46 +992,7 @@ export function DashboardPage() {
                     onSettingsSaved={handleSettingsSaved}
                   />
                 )}
-                {activeModule === 'tesoreria_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
-                {activeModule === 'tesoreria_libro_mayor' && (
-                  <AdminTesoreriaLibroSectionTab
-                    title="Libro mayor y balances"
-                    description="Resumen de movimientos por cuenta contable con saldos y balances."
-                    items={['Movimientos por cuenta (d?bitos y cr?ditos).', 'Saldos acumulados por cuenta.', 'Balance de comprobaci?n / mayor y balances.']}
-                  />
-                )}
-                {activeModule === 'tesoreria_libro_inventarios' && (
-                  <AdminTesoreriaLibroSectionTab
-                    title="Libro de inventarios y balances"
-                    description="Detalle de activos, pasivos, patrimonio y resultados del per?odo."
-                    items={['Inventario de activos y pasivos.', 'Detalle de patrimonio.', 'Balance general / estado de situaci?n financiera.']}
-                  />
-                )}
-                {activeModule === 'tesoreria_libro_ingresos' && (
-                  <AdminTesoreriaLibroSectionTab title="Libro de ingresos" description="Registro detallado de los ingresos recibidos." items={['Fecha y concepto del ingreso.', 'Tercero/fuente y soporte.', 'Valor y acumulado del per?odo.']} />
-                )}
-                {activeModule === 'tesoreria_libro_gastos' && (
-                  <AdminTesoreriaLibroSectionTab title="Libro de gastos" description="Registro detallado de los gastos y egresos." items={['Fecha y concepto del gasto.', 'Proveedor/tercero y soporte.', 'Valor y acumulado del per?odo.']} />
-                )}
-                {activeModule === 'tesoreria_libro_caja' && (
-                  <AdminTesoreriaLibroSectionTab title="Libro de caja" description="Control de entradas y salidas de efectivo." items={['Entradas y salidas de efectivo.', 'Saldo diario y acumulado.', 'Soportes y responsables.']} />
-                )}
-                {activeModule === 'tesoreria_libro_bancos' && (
-                  <AdminTesoreriaLibroSectionTab title="Libro de bancos" description="Control de movimientos en cuentas bancarias." items={['Movimientos por cuenta bancaria.', 'Conciliaci?n y saldos.', 'Referencias y soportes.']} />
-                )}
-                {activeModule === 'tesoreria_libro_compras_ventas' && (
-                  <AdminTesoreriaLibroSectionTab title="Libro de compras y ventas" description="Registro auxiliar de compras y ventas." items={['Registro de compras con soporte.', 'Registro de ventas/ingresos.', 'Totales para control y reporte.']} />
-                )}
-                {activeModule === 'tesoreria_libro_cxc' && (
-                  <AdminTesoreriaLibroSectionTab title="Libro auxiliar de clientes (CxC)" description="Detalle de cuentas por cobrar por cliente/tercero." items={['Saldos por cliente.', 'Abonos y vencimientos.', 'Estado de cartera.']} />
-                )}
-                {activeModule === 'tesoreria_libro_cxp' && (
-                  <AdminTesoreriaLibroSectionTab title="Libro auxiliar de proveedores (CxP)" description="Detalle de cuentas por pagar por proveedor/tercero." items={['Saldos por proveedor.', 'Pagos y vencimientos.', 'Estado de obligaciones.']} />
-                )}
-                {activeModule === 'tesoreria_cuentas_contables' && <AdminTesoreriaCuentasContablesTab />}
-                {activeModule === 'tesoreria_funciones' && <AdminTesoreriaTab />}
 
-                {!isTesoreriaUser && <>
                 {activeModule === 'jd_tesoreria_resumen' && <AdminTesoreriaTab />}
                 {activeModule === 'jd_tesoreria_presupuesto' && (
                   <AdminTesoreriaPresupuestoTab />
@@ -1039,37 +1013,33 @@ export function DashboardPage() {
                   <AdminTesoreriaInformeTab tipo="estado-resultados" titulo="Estado de Resultado Integral o Estado de Resultados" />
                 )}
 
-                </>}
-
                 {!isTesoreriaUser && activeModule === 'jd_mesa_redonda' && <BoardRoundtable />}
-                {!isTesoreriaUser && activeModule === 'team_gobernanza' && <TeamGovernance />}
                 {!isTesoreriaUser && AI_ROLE_BY_MODULE[activeModule] && (
                   <AiRolePanel key={activeModule} module={activeModule} />
                 )}
+
                 {activeModule === 'ecf_libro_diario' && <AdminTesoreriaLibroDiarioTab />}
-                {activeModule === 'ecf_libro_mayor' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro mayor y balances' description='Sección de consulta del libro contable.' items={['Movimientos por cuenta.', 'Saldos acumulados por cuenta.']} />
-                )}
+                {activeModule === 'ecf_libro_mayor' && <AdminTesoreriaLibroMayorTab />}
                 {activeModule === 'ecf_libro_inventarios' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro de inventarios' description='Sección de consulta del libro contable.' items={['Inventarios y balances.', 'Detalle de existencias y valores.']} />
+                  <AdminTesoreriaInformeTab tipo="inventarios" titulo="Libro de inventarios" />
                 )}
                 {activeModule === 'ecf_libro_caja' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro de caja' description='Sección de consulta del libro contable.' items={['Entradas y salidas de efectivo.', 'Saldo y soportes.']} />
+                  <AdminTesoreriaInformeTab tipo="caja" titulo="Libro de caja" />
                 )}
                 {activeModule === 'ecf_libro_bancos' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro de bancos' description='Sección de consulta del libro contable.' items={['Movimientos por cuenta bancaria.', 'Conciliación y saldos.']} />
+                  <AdminTesoreriaInformeTab tipo="bancos" titulo="Libro de bancos" />
                 )}
                 {activeModule === 'ecf_libro_compras' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro de compras' description='Sección de consulta del libro contable.' items={['Registro de compras con soporte.', 'Proveedores y valores.']} />
+                  <AdminTesoreriaInformeTab tipo="compras" titulo="Libro de compras" />
                 )}
                 {activeModule === 'ecf_libro_ventas' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro de ventas' description='Sección de consulta del libro contable.' items={['Registro de ventas.', 'Clientes y valores.']} />
+                  <AdminTesoreriaInformeTab tipo="ventas" titulo="Libro de ventas" />
                 )}
                 {activeModule === 'ecf_libro_ingresos' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro de ingresos' description='Sección de consulta del libro contable.' items={['Fecha y concepto del ingreso.', 'Valor y acumulado del período.']} />
+                  <AdminTesoreriaInformeTab tipo="ingresos" titulo="Libro de ingresos" />
                 )}
                 {activeModule === 'ecf_libro_gastos' && (
-                  <AdminTesoreriaLibroSectionTab title='Libro de gastos' description='Sección de consulta del libro contable.' items={['Fecha y concepto del gasto.', 'Valor y acumulado del período.']} />
+                  <AdminTesoreriaInformeTab tipo="gastos" titulo="Libro de gastos" />
                 )}
 
                 {activeModule === 'vida_politica' && (
@@ -1078,6 +1048,7 @@ export function DashboardPage() {
                 {activeModule === 'vida_academica' && <AdminAcademicCrudTab />}
                 {activeModule === 'vida_laboral' && <AdminEmploymentCrudTab />}
                 {activeModule === 'proyectos' && <AdminProjectsCrudTab />}
+                {activeModule === 'notificaciones' && <AdminNotificationsTab />}
                 {activeModule === 'base_datos' && <AdminDatabaseTab authFetch={authFetch} />}
               </>
             )}
@@ -1085,7 +1056,18 @@ export function DashboardPage() {
         </div>
       </div>
       <SiteFooter session={session} settings={settings} loading={loadingData} error={dataError} />
-      <MobilePanelNavigation<AdminModule> items={navItems} active={activeModule} home={isTesoreriaUser ? 'tesoreria_funciones' : 'inicio'} onSelect={selectModule} />
+      {compactLayout && (
+        <MobilePanelNavigation<AdminModule>
+          items={mobileItems}
+          active={activeModule}
+          home={isTesoreriaUser ? 'jd_tesoreria_resumen' : 'inicio'}
+          notifications={canReadNotifications ? 'notificaciones' : undefined}
+          onSelect={selectModule}
+          open={sidebarOpen}
+          onOpenChange={setSidebarOpen}
+          onLogout={handleLogout}
+        />
+      )}
     </div>
   );
 }

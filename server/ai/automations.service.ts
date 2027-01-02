@@ -1,37 +1,67 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { AutomationTask } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import type { SheetsRepositoryService } from '../sheets/sheets.service';
 import type { AuditorService } from './auditor.service';
 
+type SystemStore = { readSystemJson<T>(key: string): Promise<T | null>; writeSystemJson(key: string, value: unknown): Promise<void>; };
+
 export class AutomationsService {
-  private readonly filePath: string;
   private readonly timers = new Map<string, NodeJS.Timeout>();
+  private tasks: AutomationTask[] = [];
+  private loaded = false;
 
   constructor(
     private readonly config: ServerConfig,
     private readonly sheetsService: SheetsRepositoryService,
-    private readonly auditorService: AuditorService
+    private readonly auditorService: AuditorService,
+    private readonly systemStore?: SystemStore,
   ) {
-    fs.mkdirSync(config.dataDir, { recursive: true });
-    this.filePath = path.join(config.dataDir, 'automations.json');
-    this.bootstrapActiveTimers();
+    void this.bootstrap();
   }
 
-  private readAll(): AutomationTask[] {
-    if (!fs.existsSync(this.filePath)) return [];
+  private async bootstrap(): Promise<void> {
     try {
-      const parsed = JSON.parse(fs.readFileSync(this.filePath, 'utf8')) as AutomationTask[];
-      return Array.isArray(parsed) ? parsed : [];
+      const store = this.systemStore || (this.sheetsService as unknown as SystemStore);
+      const saved = await store.readSystemJson<AutomationTask[]>('automations');
+      if (Array.isArray(saved)) this.tasks = saved;
     } catch {
-      return [];
+      // keep in-memory empty
+    } finally {
+      this.ensureDefaultLedgerReviewTask();
+      this.loaded = true;
+      this.bootstrapActiveTimers();
     }
   }
 
+  private ensureDefaultLedgerReviewTask(): void {
+    const exists = this.tasks.some((t) => t.type === 'revision_libro_diario');
+    if (exists) return;
+    const task: AutomationTask = {
+      id: 'auto-revision-libro-diario-7pm',
+      name: 'Revisión diaria Libro Diario (Auxiliar Contable)',
+      type: 'revision_libro_diario',
+      cronLabel: 'Diaria (cada 24 horas) — revisión Libro Diario',
+      intervalMinutes: 1440,
+      timezone: 'America/Bogota',
+      status: 'activa',
+      lastRunAt: null,
+      nextRunAt: new Date(Date.now() + 1440 * 60_000).toISOString(),
+      lastResult: null,
+      lastError: null,
+    };
+    this.tasks = [task, ...this.tasks];
+    this.writeAll(this.tasks);
+  }
+
+  private readAll(): AutomationTask[] {
+    return this.tasks;
+  }
+
   private writeAll(tasks: AutomationTask[]): void {
-    fs.writeFileSync(this.filePath, JSON.stringify(tasks, null, 2), 'utf8');
+    this.tasks = tasks;
+    const store = this.systemStore || (this.sheetsService as unknown as SystemStore);
+    void store.writeSystemJson('automations', tasks).catch(() => undefined);
   }
 
   private scheduleTimer(task: AutomationTask): void {
@@ -51,11 +81,8 @@ export class AutomationsService {
   }
 
   private bootstrapActiveTimers(): void {
-    const tasks = this.readAll();
-    for (const t of tasks) {
-      if (t.status === 'activa') {
-        this.scheduleTimer(t);
-      }
+    for (const t of this.tasks) {
+      if (t.status === 'activa') this.scheduleTimer(t);
     }
   }
 
@@ -65,7 +92,7 @@ export class AutomationsService {
 
   createTask(input: {
     name: string;
-    type: 'auditoria_sitio' | 'sincronizacion_sheets';
+    type: 'auditoria_sitio' | 'sincronizacion_sheets' | 'revision_libro_diario';
     intervalMinutes: number;
     timezone: string;
   }): { ok: boolean; task?: AutomationTask; error?: string } {
@@ -88,10 +115,13 @@ export class AutomationsService {
             : `Cada ${mins} minutos`;
 
     const nextRun = new Date(Date.now() + mins * 60_000).toISOString();
+    const type = input.type === 'auditoria_sitio' ? 'auditoria_sitio'
+      : input.type === 'revision_libro_diario' ? 'revision_libro_diario'
+      : 'sincronizacion_sheets';
     const task: AutomationTask = {
       id: `auto-${crypto.randomUUID().slice(0, 8)}`,
       name: cleanName,
-      type: input.type === 'auditoria_sitio' ? 'auditoria_sitio' : 'sincronizacion_sheets',
+      type,
       cronLabel,
       intervalMinutes: mins,
       timezone: tz,
@@ -162,13 +192,24 @@ export class AutomationsService {
       } else {
         lastError = res.error || 'Error ejecutando auditoría.';
       }
+    } else if (target.type === 'revision_libro_diario') {
+      try {
+        const result = await (this.sheetsService as any).runTreasuryDailyVerification?.();
+        if (result) {
+          lastResult = `Verificación diaria completada: ${result.created} notificación(es) nueva(s). Hojas: ${(result.checked || []).join(', ')}.`;
+        } else {
+          lastError = 'La verificación diaria no está disponible.';
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : 'No se pudo verificar la tesorería.';
+      }
     } else {
       await this.sheetsService.syncFromSheetsIfNeeded(true);
       const status = this.sheetsService.getSheetsStatus();
       if (status.lastError) {
         lastError = status.lastError;
       } else if (!status.configured) {
-        lastResult = 'Revisión completada sobre almacenamiento local (Google Sheets sin credenciales).';
+        lastResult = 'Revisión completada (Google Sheets sin credenciales).';
       } else {
         lastResult = 'Sincronización con Google Sheets completada.';
       }

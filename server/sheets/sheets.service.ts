@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { buildTreasuryMajor } from '../treasury-major.js';
+import type { TreasuryMajorReport } from '../../shared/types';
 import type { AcademicRecord, AcademicRecordType, CommunityManagementRecord, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementPart, ManagementScope, PoliticalManagementRecord, ProjectRecord, ProjectRecordType, PoliticalRecord, SheetsStatusInfo, SiteSettings, TreasuryAccountRecord, TreasuryExpenseRecord, TreasuryIncomeRecord, TreasuryLedgerRecord } from '../../shared/types';
 import type { ServerConfig } from '../config/env';
 import { INITIAL_RECORDS, INITIAL_SETTINGS } from '../data/seed-data.js';
@@ -109,7 +111,6 @@ export class SheetsRepositoryService {
   private resolvedRecordsSheetName: string | null = null;
   private readonly cacheTtlMs = 60_000; // 60s cache to avoid hitting Google Sheets quota on every public read
   private systemSheetEnsured = false;
-  private systemSheetPending: Promise<string> | null = null;
 
   constructor(private readonly config: ServerConfig) {
     this.ensureStoreInitialized();
@@ -136,13 +137,6 @@ export class SheetsRepositoryService {
   }
 
   private async ensureSystemSheet(token?: string): Promise<string> {
-    if (!this.systemSheetPending) {
-      this.systemSheetPending = this.ensureSystemSheetInternal(token).finally(() => { this.systemSheetPending = null; });
-    }
-    return this.systemSheetPending;
-  }
-
-  private async ensureSystemSheetInternal(token?: string): Promise<string> {
     const { spreadsheetId } = this.config.googleSheets;
     if (!spreadsheetId) throw new Error('Falta GOOGLE_SHEETS_SPREADSHEET_ID.');
     const auth = token ?? await this.getServiceAccountAccessToken();
@@ -191,7 +185,7 @@ export class SheetsRepositoryService {
     if (!this.isSheetsConfigured()) return null;
     const token = await this.ensureSystemSheet();
     const { spreadsheetId } = this.config.googleSheets;
-    const range = encodeURIComponent(`'${SYSTEM_SHEET_NAME}'!A2:C1000`);
+    const range = encodeURIComponent(`'${SYSTEM_SHEET_NAME}'!A2:C`);
     const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId!)}/values/${range}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -226,7 +220,7 @@ export class SheetsRepositoryService {
     const token = await this.ensureSystemSheet();
     const { spreadsheetId } = this.config.googleSheets;
     const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId!)}`;
-    const range = encodeURIComponent(`'${SYSTEM_SHEET_NAME}'!A2:C1000`);
+    const range = encodeURIComponent(`'${SYSTEM_SHEET_NAME}'!A2:C`);
     const res = await fetch(`${baseUrl}/values/${range}`, { headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) throw new Error(`No se pudo leer ${SYSTEM_SHEET_NAME} (HTTP ${res.status}).`);
     const body = (await res.json()) as { values?: string[][] };
@@ -2007,13 +2001,13 @@ export class SheetsRepositoryService {
       const i = index(...names);
       return i >= 0 ? String(row[i] ?? '').trim() : '';
     };
-    return rows.slice(1).flatMap((row) => {
+    return rows.slice(1).flatMap((row, rowIndex) => {
       const id = read(row, 'id');
       const fecha = read(row, 'fecha');
       const descripcion = read(row, 'descripcion', 'descripción', 'concepto');
       if (!id && !fecha && !descripcion) return [];
       return [{
-        id: id || crypto.randomUUID(),
+        id: id || `fila-${rowIndex + 2}`,
         fecha,
         comprobante: read(row, 'comprobante', 'nro_comprobante', 'numero_comprobante'),
         descripcion,
@@ -2026,7 +2020,7 @@ export class SheetsRepositoryService {
         tercero: read(row, 'tercero', 'responsable'),
         soporte_url: read(row, 'soporte_url', 'soporte (url)', 'soporte'),
         observaciones: read(row, 'observaciones'),
-        estado: read(row, 'estado') || 'Registrado',
+        estado: read(row, 'estado'),
       } satisfies TreasuryLedgerRecord];
     });
   }
@@ -2480,8 +2474,7 @@ export class SheetsRepositoryService {
     const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}/values/${range}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (res.status === 400 || res.status === 404) return []; // La hoja aún puede no existir.
-    if (!res.ok) throw new Error(`No se pudo leer Notificaciones (HTTP ${res.status}).`);
+    if (!res.ok) return [];
     const body = (await res.json()) as { values?: string[][] };
     const rows = body.values || [];
     if (rows.length === 0) return [];
@@ -2576,189 +2569,114 @@ export class SheetsRepositoryService {
   }
 
   async runTreasuryDailyVerification(): Promise<{ created: number; checked: string[]; notifications: import('../../shared/types').TreasuryNotification[] }> {
-    const config = this.config.googleSheets;
-    if (!config.tesoreriaSpreadsheetId) throw new Error('Google Sheets de Tesorería no está configurado.');
-    const token = await this.getServiceAccountAccessToken();
-    const dateParts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit',
-    }).formatToParts(new Date());
-    const part = (type: string) => dateParts.find((p) => p.type === type)?.value || '';
-    const year = part('year'), month = part('month'), day = part('day');
-    const today = `${year}-${month}-${day}`;
-    const checks = [
-      { modulo: 'Tesorería / Libro Diario', hoja: config.libroDiarioSheetName, dateKeys: ['fecha'] },
-      { modulo: 'Tesorería / Ingresos', hoja: config.ingresosSheetName, dateKeys: ['fecha_ingreso'] },
-      { modulo: 'Tesorería / Gastos', hoja: config.gastosSheetName, dateKeys: ['fecha_gasto'] },
-      { modulo: 'Tesorería / Cuentas por cobrar', hoja: config.cuentasPorCobrarSheetName, dateKeys: ['fecha_emision', 'fecha_vencimiento'] },
-      { modulo: 'Tesorería / Cuentas por pagar', hoja: config.cuentasPorPagarSheetName, dateKeys: ['fecha_emision', 'fecha_vencimiento'] },
-    ];
-    const results: Array<{ modulo: string; hoja: string; count: number }> = [];
-    for (const check of checks) {
-      const range = encodeURIComponent("'" + check.hoja.replace(/'/g, "''") + "'!A1:AZ2000");
-      const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(config.tesoreriaSpreadsheetId) + '/values/' + range;
-      const response = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
-      if (!response.ok) throw new Error('No se pudo verificar ' + check.hoja + ' (HTTP ' + response.status + ').');
-      const body = await response.json() as { values?: string[][] };
-      const rows = body.values || [];
-      const headers = (rows[0] || []).map((v) => String(v).trim().toLowerCase());
-      const indexes = check.dateKeys.map((key) => headers.indexOf(key)).filter((i) => i >= 0);
-      if (indexes.length !== check.dateKeys.length) throw new Error('Faltan columnas de fecha en ' + check.hoja + '.');
-      const count = rows.slice(1).filter((row) => indexes.some((i) => {
-        const date = String(row[i] || '').trim();
-        return date.slice(0, 10) === today || date.split(' ')[0] === [day, month, year].join('/') ||
-          date.split(' ')[0] === [String(Number(day)), String(Number(month)), year].join('/');
-      })).length;
-      results.push({ modulo: check.modulo, hoja: check.hoja, count });
-    }
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth()+1).padStart(2,'0');
+    const d = String(today.getDate()).padStart(2,'0');
+    const todayIso = `${y}-${m}-${d}`;
+    const checks: Array<{ modulo: string; hoja: string; rows: Array<Record<string, string>>; dateKeys: string[] }> = [];
+    const safeRead = async (name: string, hoja: string, fn: () => Promise<any[]>, dateKeys: string[]) => {
+      try { checks.push({ modulo: name, hoja, rows: await fn() as any[], dateKeys }); } catch { checks.push({ modulo: name, hoja, rows: [], dateKeys }); }
+    };
+    await safeRead('Tesorería / Libro Diario', this.config.googleSheets.libroDiarioSheetName, () => this.getTreasuryLibroDiario(), ['fecha']);
+    await safeRead('Tesorería / Ingresos', this.config.googleSheets.ingresosSheetName, () => this.getTreasuryIngresos(), ['fecha_ingreso']);
+    await safeRead('Tesorería / Gastos', this.config.googleSheets.gastosSheetName, () => this.getTreasuryGastos(), ['fecha_gasto']);
+    await safeRead('Tesorería / Cuentas por cobrar', this.config.googleSheets.cuentasPorCobrarSheetName, () => this.getTreasuryCuentasPorCobrar(), ['fecha_emision','fecha_vencimiento']);
+    await safeRead('Tesorería / Cuentas por pagar', this.config.googleSheets.cuentasPorPagarSheetName, () => this.getTreasuryCuentasPorPagar(), ['fecha_emision','fecha_vencimiento']);
+
     const existing = await this.listTreasuryNotifications();
-    const keys = new Set(existing.map((n) => [n.fecha_revision, n.hoja, n.fecha_movimiento, n.detalle].join('|')));
-    let created = 0;
-    for (const result of results) {
-      const detalle = result.count
-        ? 'Se detectaron ' + result.count + ' movimiento(s) con fecha de hoy en ' + result.hoja + '.'
-        : 'No se detectaron movimientos con fecha de hoy en ' + result.hoja + '.';
-      const key = [today, result.hoja, today, detalle].join('|');
-      if (keys.has(key)) continue;
-      await this.appendTreasuryNotification({
-        fecha_revision: today, modulo: result.modulo, hoja: result.hoja,
-        fecha_movimiento: today, detalle, estado: 'notificacion',
-      });
-      keys.add(key);
-      created++;
+    const existingKeys = new Set(existing.map((n) => `${n.fecha_revision}|${n.hoja}|${n.fecha_movimiento}|${n.detalle}`));
+    const created: import('../../shared/types').TreasuryNotification[] = [];
+    for (const c of checks) {
+      const todayRows = c.rows.filter((r: any) => c.dateKeys.some((k) => String(r[k] || '').includes(todayIso) || String(r[k] || '').includes(`${d}/${m}/${y}`)));
+      const detail = todayRows.length > 0
+        ? `Se detectaron ${todayRows.length} movimiento(s) con fecha de hoy en ${c.hoja}.`
+        : `No se detectaron movimientos con fecha de hoy en ${c.hoja}.`;
+      const key = `${todayIso}|${c.hoja}|${todayIso}|${detail}`;
+      if (existingKeys.has(key)) continue;
+      const rec = await this.appendTreasuryNotification({ fecha_revision: todayIso, modulo: c.modulo, hoja: c.hoja, fecha_movimiento: todayIso, detalle: detail, estado: 'notificacion' });
+      created.push(rec);
+      existingKeys.add(key);
     }
-    return { created, checked: results.map((result) => result.hoja), notifications: await this.listTreasuryNotifications() };
+    const notifications = await this.listTreasuryNotifications();
+    return { created: created.length, checked: checks.map((c)=>c.hoja), notifications };
   }
 
-  private libroMayorHeaders() {
-    return ['fecha', 'periodo', 'codigo_puc', 'cuenta_contable', 'saldo_inicial_debito', 'saldo_inicial_credito', 'movimientos_debito', 'movimientos_credito', 'nuevo_saldo_debito', 'nuevo_saldo_credito'];
+  async getTreasuryLibroMayor(): Promise<TreasuryMajorReport> {
+    const diario = await this.getTreasuryLibroDiarioReadOnly();
+    let catalog: Set<string> | undefined;
+    if (this.config.googleSheets.spreadsheetId) {
+      try {
+        const accounts = await this.getPucAccounts();
+        if (accounts.length) catalog = new Set(accounts.map(account => account.codigo));
+      } catch {
+        // La consulta sigue disponible con validación estructural y un aviso visible.
+      }
+    }
+    const report = buildTreasuryMajor(diario, catalog);
+    if (!catalog) report.issues.unshift({
+      id: 'PUC', fecha: '', comprobante: '',
+      motivo: 'Catálogo PUC no disponible. Se validaron únicamente el formato y la consistencia de las cuentas.',
+    });
+    return report;
   }
 
-  async getTreasuryLibroMayor(): Promise<Array<{ fecha: string; periodo:string; codigo_puc:string; cuenta_contable:string; saldo_inicial_debito:string; saldo_inicial_credito:string; movimientos_debito:string; movimientos_credito:string; nuevo_saldo_debito:string; nuevo_saldo_credito:string }>> {
-    const { tesoreriaSpreadsheetId, libroMayorSheetName } = this.config.googleSheets as any;
-    if (!tesoreriaSpreadsheetId) return [];
-    const token = await this.getServiceAccountAccessToken();
-    const range = encodeURIComponent(`'${String(libroMayorSheetName).replace(/'/g, "''")}'!A1:J2000`);
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}/values/${range}`;
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) return [];
-    const body = (await res.json()) as { values?: string[][] };
-    const rows = body.values || [];
-    if (rows.length <= 1) return [];
-    const headers = rows[0].map((h) => String(h || '').trim().toLowerCase());
-    const idx = (name: string) => headers.indexOf(name);
-    const read = (row: string[], name: string) => { const i = idx(name); return i >= 0 ? String(row[i] ?? '').trim() : ''; };
-    return rows.slice(1).map((row) => ({
-      fecha: read(row, 'fecha'),
-      periodo: read(row,'periodo') || read(row,'mes') || (read(row,'fecha') ? String(read(row,'fecha')).slice(0,7) : ''),
-      codigo_puc: read(row,'codigo_puc'),
-      cuenta_contable: read(row,'cuenta_contable'),
-      saldo_inicial_debito: read(row,'saldo_inicial_debito'),
-      saldo_inicial_credito: read(row,'saldo_inicial_credito'),
-      movimientos_debito: read(row,'movimientos_debito'),
-      movimientos_credito: read(row,'movimientos_credito'),
-      nuevo_saldo_debito: read(row,'nuevo_saldo_debito'),
-      nuevo_saldo_credito: read(row,'nuevo_saldo_credito'),
-    })).filter((r) => r.fecha || r.periodo || r.codigo_puc || r.cuenta_contable || r.movimientos_debito || r.movimientos_credito || r.nuevo_saldo_debito || r.nuevo_saldo_credito);
-  }
-
-  async generateTreasuryLibroMayor(): Promise<{ rows: number; periods: string[] }> {
-    const { tesoreriaSpreadsheetId, libroMayorSheetName } = this.config.googleSheets as any;
+  async generateTreasuryLibroMayor(): Promise<{ report: TreasuryMajorReport; respaldo: string | null }> {
+    const { tesoreriaSpreadsheetId, libroMayorSheetName } = this.config.googleSheets;
     if (!tesoreriaSpreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_TESORERIA_SPREADSHEET_ID.');
-    const diario = await this.getTreasuryLibroDiario();
-    const toNum = (v: string) => { const n = Number(String(v||'').replace(/[^0-9.-]/g,'')); return Number.isFinite(n)?n:0; };
-    const normDate = (input: string): string => {
-      const raw = String(input||'').trim();
-      if (!raw) return '';
-      const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-      const dmy = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
-      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
-      const dt = new Date(raw);
-      if (!Number.isNaN(dt.getTime())) return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-      return '';
-    };
-    const monthKey = (d: string) => { const n = normDate(d); return n ? n.slice(0,7) : ''; };
-    const periodEndDate = (periodo: string) => {
-      const m = String(periodo || '').match(/^(\d{4})-(\d{2})$/);
-      if (!m) return '';
-      const end = new Date(Number(m[1]), Number(m[2]), 0); // last day of month
-      return `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
-    };
-
-    const periodSet = new Set<string>();
-    const accountMap = new Map<string, { codigo_puc:string; cuenta_contable:string }>();
-    for (const r of diario) {
-      const periodo = monthKey(r.fecha);
-      if (periodo) periodSet.add(periodo);
-      const codigo = String(r.codigo_puc || '').trim();
-      const cuenta = String(r.cuenta_contable || '').trim() || 'Sin cuenta';
-      const key = `${codigo}__${cuenta}`.toLowerCase();
-      if (!accountMap.has(key)) accountMap.set(key, { codigo_puc: codigo, cuenta_contable: cuenta });
+    if (libroMayorSheetName === this.config.googleSheets.libroDiarioSheetName) {
+      throw new Error('La hoja del mayor debe ser distinta de la hoja del Diario.');
     }
-    const periods = Array.from(periodSet).sort();
-    if (periods.length === 0 && diario.length > 0) periods.push('Sin periodo');
-
-    const movMap = new Map<string, { debito:number; credito:number }>();
-    for (const r of diario) {
-      const periodo = monthKey(r.fecha) || (periods[0] || 'Sin periodo');
-      const codigo = String(r.codigo_puc || '').trim();
-      const cuenta = String(r.cuenta_contable || '').trim() || 'Sin cuenta';
-      const key = `${periodo}__${codigo}__${cuenta}`.toLowerCase();
-      const curr = movMap.get(key) || { debito: 0, credito: 0 };
-      curr.debito += toNum(r.debito);
-      curr.credito += toNum(r.credito);
-      movMap.set(key, curr);
+    const report = await this.getTreasuryLibroMayor();
+    if (!report.rows.length) {
+      throw new Error('No se actualizó la hoja. No hay movimientos válidos para generar el mayor.');
     }
-
-    const accounts = Array.from(accountMap.values()).sort((a,b)=>(a.codigo_puc||a.cuenta_contable).localeCompare(b.codigo_puc||b.cuenta_contable,'es'));
-    const prevSaldo = new Map<string, number>();
-    for (const a of accounts) prevSaldo.set(`${a.codigo_puc}__${a.cuenta_contable}`.toLowerCase(), 0);
-
-    const rows: Array<{fecha:string; periodo:string; codigo_puc:string; cuenta_contable:string; saldo_inicial_debito:string; saldo_inicial_credito:string; movimientos_debito:string; movimientos_credito:string; nuevo_saldo_debito:string; nuevo_saldo_credito:string;}> = [];
-    for (const periodo of periods) {
-      const fecha = periodEndDate(periodo);
-      for (const a of accounts) {
-        const accKey = `${a.codigo_puc}__${a.cuenta_contable}`.toLowerCase();
-        const movKey = `${periodo}__${a.codigo_puc}__${a.cuenta_contable}`.toLowerCase();
-        const mov = movMap.get(movKey) || { debito: 0, credito: 0 };
-        const saldoInicial = prevSaldo.get(accKey) || 0;
-        const nuevoSaldo = saldoInicial + mov.debito - mov.credito;
-        if (saldoInicial !== 0 || mov.debito !== 0 || mov.credito !== 0 || nuevoSaldo !== 0) {
-          rows.push({
-            fecha,
-            periodo,
-            codigo_puc: a.codigo_puc,
-            cuenta_contable: a.cuenta_contable,
-            saldo_inicial_debito: saldoInicial > 0 ? String(saldoInicial) : '',
-            saldo_inicial_credito: saldoInicial < 0 ? String(Math.abs(saldoInicial)) : '',
-            movimientos_debito: mov.debito ? String(mov.debito) : '',
-            movimientos_credito: mov.credito ? String(mov.credito) : '',
-            nuevo_saldo_debito: nuevoSaldo > 0 ? String(nuevoSaldo) : '',
-            nuevo_saldo_credito: nuevoSaldo < 0 ? String(Math.abs(nuevoSaldo)) : '',
-          });
-        }
-        prevSaldo.set(accKey, nuevoSaldo);
-      }
-    }
-
     const token = await this.getServiceAccountAccessToken();
-    const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(tesoreriaSpreadsheetId)}`;
-    const metaRes = await fetch(`${baseUrl}?fields=sheets.properties(title)`, { headers: { Authorization: `Bearer ${token}` } });
-    if (metaRes.ok) {
-      const meta = (await metaRes.json()) as { sheets?: Array<{ properties?: { title?: string } }> };
-      const exists = meta.sheets?.some((sh) => sh.properties?.title === libroMayorSheetName);
-      if (!exists) {
-        await fetch(`${baseUrl}:batchUpdate`, { method:'POST', headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' }, body: JSON.stringify({ requests:[{ addSheet:{ properties:{ title: libroMayorSheetName, gridProperties:{ frozenRowCount:1 } } } }] }) });
+    const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(tesoreriaSpreadsheetId);
+    const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+    const metaRes = await fetch(base + '?fields=sheets.properties(sheetId,title,gridProperties)', { headers });
+    if (!metaRes.ok) throw new Error('No se pudieron consultar las hojas (HTTP ' + metaRes.status + ').');
+    const meta = await metaRes.json() as { sheets?: Array<{ properties: { sheetId: number; title: string; gridProperties: { rowCount: number; columnCount: number } } }> };
+    const sheets = meta.sheets || [];
+    const existing = sheets.find(s => s.properties.title === libroMayorSheetName)?.properties;
+    const usedIds = new Set(sheets.map(s => s.properties.sheetId));
+    const freshId = () => {
+      let id: number;
+      do { id = crypto.randomInt(1, 2147483647); } while (usedIds.has(id));
+      usedIds.add(id);
+      return id;
+    };
+    const columns = ['fecha', 'periodo', 'codigo_puc', 'cuenta_contable', 'saldo_inicial_debito', 'saldo_inicial_credito', 'movimientos_debito', 'movimientos_credito', 'nuevo_saldo_debito', 'nuevo_saldo_credito'] as const;
+    const values = [columns as readonly string[], ...report.rows.map(row => columns.map(key => row[key]))];
+    const requests: unknown[] = [];
+    const sheetId = existing?.sheetId ?? freshId();
+    let respaldo: string | null = null;
+    if (existing) {
+      respaldo = 'Respaldo mayor ' + new Date().toISOString().replace(/[:.]/g, '-') + ' ' + crypto.randomUUID().slice(0, 8);
+      requests.push({ duplicateSheet: { sourceSheetId: sheetId, newSheetId: freshId(), newSheetName: respaldo } });
+      if (existing.gridProperties.rowCount < values.length || existing.gridProperties.columnCount < 10) {
+        requests.push({ updateSheetProperties: { properties: { sheetId, gridProperties: {
+          rowCount: Math.max(existing.gridProperties.rowCount, values.length),
+          columnCount: Math.max(existing.gridProperties.columnCount, 10),
+        } }, fields: 'gridProperties.rowCount,gridProperties.columnCount' } });
       }
+    } else {
+      requests.push({ addSheet: { properties: { sheetId, title: libroMayorSheetName, gridProperties: {
+        rowCount: Math.max(1000, values.length), columnCount: 10, frozenRowCount: 1,
+      } } } });
     }
-    const clearRange = encodeURIComponent(`'${String(libroMayorSheetName).replace(/'/g, "''")}'!A1:J5000`);
-    await fetch(`${baseUrl}/values/${clearRange}:clear`, { method:'POST', headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' }, body: '{}' });
-    const values = [this.libroMayorHeaders(), ...rows.map((r) => [r.fecha,r.periodo,r.codigo_puc,r.cuenta_contable,r.saldo_inicial_debito,r.saldo_inicial_credito,r.movimientos_debito,r.movimientos_credito,r.nuevo_saldo_debito,r.nuevo_saldo_credito])];
-    const putRange = encodeURIComponent(`'${String(libroMayorSheetName).replace(/'/g, "''")}'!A1:J${values.length}`);
-    const putRes = await fetch(`${baseUrl}/values/${putRange}?valueInputOption=RAW`, { method:'PUT', headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' }, body: JSON.stringify({ values }) });
-    if (!putRes.ok) throw new Error(`No se pudo escribir Libro Mayor (HTTP ${putRes.status}).`);
-    return { rows: rows.length, periods };
+    const rows = values.map(row => ({ values: row.map(value => ({
+      userEnteredValue: typeof value === 'number' ? { numberValue: value } : { stringValue: value },
+    })) }));
+    // El respaldo y la escritura se aplican juntos. El rango elimina valores antiguos sobrantes.
+    requests.push({ updateCells: { range: { sheetId, startRowIndex: 0,
+      endRowIndex: Math.max(existing?.gridProperties.rowCount || 0, values.length),
+      startColumnIndex: 0, endColumnIndex: 10 }, rows, fields: 'userEnteredValue' } });
+    const result = await fetch(base + ':batchUpdate', { method: 'POST', headers, body: JSON.stringify({ requests }) });
+    if (!result.ok) throw new Error('No se pudo actualizar el Libro Mayor con respaldo (HTTP ' + result.status + ').');
+    return { report, respaldo };
   }
+
   async getPucAccounts(): Promise<Array<{ codigo: string; nombre: string; nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' }>> {
     const { spreadsheetId, pucSheetName } = this.config.googleSheets;
     if (!spreadsheetId) throw new Error('Falta configurar GOOGLE_SHEETS_SPREADSHEET_ID.');
@@ -2778,7 +2696,7 @@ export class SheetsRepositoryService {
     const read = (row: string[], ...names: string[]) => { const i = index(...names); return i >= 0 ? String(row[i] ?? '').trim() : ''; };
     const out: Array<{ codigo: string; nombre: string; nivel: 'clase' | 'grupo' | 'cuenta' | 'subcuenta' }> = [];
     for (const row of rows.slice(1)) {
-      const codigo = read(row, 'codigo', 'código', 'code').replace(/s+/g, '');
+      const codigo = read(row, 'codigo', 'código', 'code').replace(/\s+/g, '');
       const nombre = read(row, 'nombre', 'denominacion', 'denominación', 'cuenta contable', 'descripcion', 'descripción', 'name');
       const nivelRaw = read(row, 'nivel', 'tipo', 'level').toLowerCase();
       if (!codigo || !nombre) continue;

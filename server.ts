@@ -1,13 +1,12 @@
-import { buildTreasuryReport } from './server/treasury-reports.js';
-import { TREASURY_REPORT_TYPES, type TreasuryReportType } from './shared/treasury-reports.js';
-import { validBudget, type TreasuryBudget, type TreasuryBudgetView } from './shared/treasury-budget.js';
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import express from 'express';
+import type { Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AuditorService } from './server/ai/auditor.service.js';
 import { AiAgentsService } from './server/ai/agents.service.js';
+import { AgentTasksService } from './server/ai/agent-tasks.service.js';
 import { BoardDeliberationService } from './server/ai/board-deliberation.js';
 import { BoardExecutionService } from './server/ai/board-execution.js';
 import { boardResult } from './shared/board-deliberation.js';
@@ -18,6 +17,9 @@ import { loadServerConfig } from './server/config/env.js';
 import { getFacebookPreview, isAllowedFacebookPostUrl } from './server/facebook-preview.service.js';
 import { SheetsRepositoryService } from './server/sheets/sheets.service.js';
 import { ServiceCatalog } from './server/sheets/service-catalog.js';
+import { buildTreasuryReport } from './server/treasury-reports.js';
+import { TREASURY_REPORT_TYPES, type TreasuryReportType } from './shared/treasury-reports.js';
+import { validBudget, type TreasuryBudget, type TreasuryBudgetView } from './shared/treasury-budget.js';
 import { isExcludedProjectPath, seoForPath, seoHtmlFile } from './src/lib/seo-config.js';
 import type { AcademicRecord, AcademicRecordType, EmploymentRecord, EmploymentRecordType, EmploymentSector, ManagementScope, ProjectRecord, ProjectRecordType, RecordVisibility } from './shared/types';
 import { politicalManagementPath } from './shared/records.js';
@@ -123,20 +125,36 @@ function validateProjectInput(raw: Record<string, unknown>): Omit<ProjectRecord,
 export async function createApp(options: { includeFrontend?: boolean } = {}) {
   const includeFrontend = options.includeFrontend ?? true;
   const config = loadServerConfig();
-  const authService = new AuthService(config);
   const sheetsService = new SheetsRepositoryService(config);
+  const authService = new AuthService(config, sheetsService);
+  async function flushAuthChanges(res: Response): Promise<boolean> {
+    try {
+      await authService.flushPersistence();
+      return true;
+    } catch {
+      res.status(503).json({ error: 'No se pudo guardar la configuración de seguridad. Revisa Google Sheets y reinicia el servidor.' });
+      return false;
+    }
+  }
   const serviceCatalog = new ServiceCatalog(
     sheetsService.isSheetsConfigured() ? config.googleSheets.spreadsheetId : null,
     () => sheetsService.getServiceAccountAccessToken(),
   );
-  const auditorService = new AuditorService(config);
+  const auditorService = new AuditorService(config, sheetsService);
   const aiAgentsService = new AiAgentsService(config, sheetsService);
   const boardStore = sheetsService.isSheetsConfigured() || process.env.VERCEL
     ? sheetsService : new LocalTeamStore(config.dataDir);
+  const agentTasks = new AgentTasksService(boardStore,
+    async (id) => (await aiAgentsService.listAgents()).some((agent) => agent.id === id),
+    (id, instruction) => aiAgentsService.runAgent(id, instruction, { includeSource: false }));
+  if (!process.env.VERCEL) {
+    const timer = setInterval(() => { void agentTasks.tick().catch((error) => console.error('Error en tareas de agentes:', error)); }, 60_000);
+    timer.unref();
+  }
   const boardService = new BoardDeliberationService(boardStore, (id, task) => aiAgentsService.runAgent(id, task, { includeSource: false }),
     () => aiAgentsService.listAgents());
   const boardExecution = new BoardExecutionService(boardStore, boardService, sheetsService);
-  const automationsService = new AutomationsService(config, sheetsService, auditorService);
+  const automationsService = new AutomationsService(config, sheetsService, auditorService, sheetsService);
 
   const envAdmin = authService.getEnvAdminForSheetSync();
   if (envAdmin && sheetsService.isSheetsConfigured()) {
@@ -158,6 +176,19 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(express.json({ limit: '7mb' }));
+  app.get('/api/internal/agent-tasks/tick', async (req, res) => {
+    const secret = process.env.CRON_SECRET?.trim();
+    const supplied = req.get('authorization') || '';
+    const expected = secret ? 'Bearer ' + secret : '';
+    const a = Buffer.from(supplied);
+    const b = Buffer.from(expected);
+    if (!secret || secret.length < 16 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      res.status(401).json({ error: 'No autorizado.' }); return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json({ processed: await agentTasks.tick() }); }
+    catch { res.status(503).json({ error: 'No se pudieron procesar las tareas.' }); }
+  });
 
   // Basic security headers
   app.use((_req, res, next) => {
@@ -335,24 +366,42 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
+  app.get('/api/public/drive-image/:id', async (req, res) => {
+    const fileId = String(req.params.id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{10,200}$/.test(fileId)) {
+      res.status(400).json({ error: 'Identificador de imagen inválido.' });
+      return;
+    }
+    try {
+      const image = await sheetsService.readDriveImage(fileId);
+      res.setHeader('Content-Type', image.mimeType);
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
+      res.send(image.buffer);
+    } catch (error) {
+      res.status(404).json({ error: error instanceof Error ? error.message : 'No se pudo cargar la imagen.' });
+    }
+  });
+
   // Auth endpoints
   app.get('/api/auth/session', (req, res) => {
     res.json(authService.getSessionState(req));
   });
 
-  app.post('/api/auth/recovery/request', (req, res) => {
+  app.post('/api/auth/recovery/request', async (req, res) => {
     const result = authService.createLocalPasswordRecovery(req.socket.remoteAddress);
     if (!result.ok || !result.code || !result.username) {
       res.status(403).json({ error: result.error || 'No se pudo iniciar la recuperación.' });
       return;
     }
+    if (!await flushAuthChanges(res)) return;
     res.status(201).json({ code: result.code, username: result.username, expiresInSeconds: 600 });
   });
 
-  app.post('/api/auth/recovery/reset', (req, res) => {
+  app.post('/api/auth/recovery/reset', async (req, res) => {
     const code = typeof req.body?.code === 'string' ? req.body.code : '';
     const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
     const result = authService.resetLocalPassword(req.socket.remoteAddress, code, newPassword);
+    if (!await flushAuthChanges(res)) return;
     if (!result.ok || !result.username) {
       res.status(400).json({ error: result.error || 'No se pudo restablecer la contraseña.' });
       return;
@@ -360,7 +409,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.json({ ok: true, username: result.username });
   });
 
-  app.post('/api/auth/setup', (req, res) => {
+  app.post('/api/auth/setup', async (req, res) => {
     const username = typeof req.body?.username === 'string' ? req.body.username : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const result = authService.setupInitialAdmin(username, password);
@@ -368,6 +417,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.status(400).json({ error: result.error || 'No se pudo configurar el acceso inicial.' });
       return;
     }
+    if (!await flushAuthChanges(res)) return;
     const sessionToken = authService.issueSessionCookie(req, res, result.username);
     res.status(201).json({
       authenticated: true,
@@ -431,6 +481,10 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       ...state,
       authenticated: true,
       username: result.role,
+      kind: 'tesoreria',
+      role: result.role,
+      displayName: result.displayName || result.role,
+      permissions: authService.getTesoreriaPermissions(result.role),
       sessionToken,
     });
   });
@@ -446,10 +500,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   adminRouter.use((req: any, res, next) => {
     const auth = req.auth;
     if (auth?.kind === 'tesoreria') {
-      if (/^\/tesoreria\/(presupuesto|informes)(?:\/|$)/.test(String(req.path || ''))) {
-        res.status(403).json({ error: 'Solo el administrador puede acceder a esta sección de Junta Directiva.' });
-        return;
-      }
       const path = String(req.path || '');
       if (!path.startsWith('/tesoreria')) {
         res.status(403).json({ error: 'No autorizado para este módulo.' });
@@ -458,8 +508,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const role = String(auth.role || '');
       const perms = authService.getTesoreriaPermissions(role);
       const method = req.method.toUpperCase();
-      const notificationUpdate = method === 'POST' && /^\/tesoreria\/notifications\/[^/]+\/status$/.test(path);
-      const needs = notificationUpdate ? 'canUpdate' : method === 'GET' ? 'canRead' : method === 'POST' ? 'canCreate' : (method === 'PUT' || method === 'PATCH') ? 'canUpdate' : method === 'DELETE' ? 'canDelete' : null;
+      const needs = method === 'GET' ? 'canRead' : method === 'POST' ? 'canCreate' : (method === 'PUT' || method === 'PATCH') ? 'canUpdate' : method === 'DELETE' ? 'canDelete' : null;
       // Allow permissions endpoint read for self? manager config is PUT; block updates by members.
       if (path === '/tesoreria/permissions' && method !== 'GET') {
         res.status(403).json({ error: 'Solo el administrador/gerente puede configurar permisos.' });
@@ -475,39 +524,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       }
     }
     next();
-  });
-
-  adminRouter.get('/tesoreria/notifications', async (_req, res) => {
-    if (!config.googleSheets.tesoreriaSpreadsheetId) {
-      res.status(503).json({ error: 'Google Sheets de Tesorería no está configurado.' });
-      return;
-    }
-    try {
-      const notifications = await sheetsService.listTreasuryNotifications();
-      res.json({ notifications });
-    } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las notificaciones.' });
-    }
-  });
-
-  adminRouter.post('/tesoreria/notifications/check', async (_req, res) => {
-    try {
-      res.json(await sheetsService.runTreasuryDailyVerification());
-    } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo verificar Tesorería.' });
-    }
-  });
-
-  adminRouter.post('/tesoreria/notifications/:id/status', async (req, res) => {
-    const estado = req.body?.estado === 'aprobado' || req.body?.estado === 'rechazado' ? req.body.estado : null;
-    if (!estado) { res.status(400).json({ error: 'Estado inválido.' }); return; }
-    try {
-      const notification = await sheetsService.setTreasuryNotificationStatus(req.params.id, estado);
-      if (!notification) { res.status(404).json({ error: 'Notificación no encontrada.' }); return; }
-      res.json({ notification });
-    } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo actualizar la notificación.' });
-    }
   });
 
   adminRouter.get('/records', async (req, res) => {
@@ -668,14 +684,12 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
 
     const extension = mimeType === 'image/jpeg' ? 'jpg' : mimeType === 'image/png' ? 'png' : 'webp';
-    const uploadsDir = path.join(config.dataDir, 'uploads');
-    fs.mkdirSync(uploadsDir, { recursive: true });
     const filename = `profile-${crypto.randomUUID()}.${extension}`;
-    const photoUrl = `${config.appUrl.replace(/\/+$/, '')}/uploads/${filename}`;
     const currentSettings = sheetsService.getSettings();
 
     try {
-      fs.writeFileSync(path.join(uploadsDir, filename), image, { flag: 'wx', mode: 0o644 });
+      const uploaded = await sheetsService.uploadImageToDrive(filename, mimeType, image.toString('base64'));
+      const photoUrl = uploaded.url;
       const { settings: savedSettings } = await sheetsService.updateSettings({
         ...currentSettings,
         authorizedPhotoUrl: photoUrl,
@@ -685,23 +699,9 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         await sheetsService.updateUserProfileUrlInUsersSheet(req.adminUser, photoUrl).catch(() => undefined);
       }
 
-      let oldUploadPath = '';
-      try {
-        oldUploadPath = new URL(currentSettings.authorizedPhotoUrl, config.appUrl).pathname;
-      } catch {
-        oldUploadPath = '';
-      }
-      const oldFile = /^\/uploads\/profile-[0-9a-f-]+\.(?:jpg|png|webp)$/i.exec(oldUploadPath);
-      if (oldFile) {
-        const oldPath = path.join(uploadsDir, path.basename(oldUploadPath));
-        if (oldPath !== path.join(uploadsDir, filename) && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-      }
-
       res.status(201).json({ settings: savedSettings, sheetsWarning });
-    } catch {
-      const savedPath = path.join(uploadsDir, filename);
-      if (fs.existsSync(savedPath)) fs.unlinkSync(savedPath);
-      res.status(500).json({ error: 'No se pudo guardar la fotografía de perfil.' });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo guardar la fotografía de perfil.' });
     }
   });
 
@@ -902,6 +902,25 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo ejecutar el agente.' }); }
   });
 
+  adminRouter.get('/ai/agents/:id/tasks', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json({ tasks: await agentTasks.list(req.params.id) }); }
+    catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las tareas.' }); }
+  });
+  adminRouter.post('/ai/agents/:id/tasks', async (req, res) => {
+    if (!config.openAiApiKey) { res.status(503).json({ error: 'OpenAI no está configurado.' }); return; }
+    try { res.status(201).json({ task: await agentTasks.create(req.params.id, req.body || {}) }); }
+    catch (error) { res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo guardar la tarea.' }); }
+  });
+  adminRouter.post('/ai/agents/:id/tasks/:taskId/:action', async (req, res) => {
+    const action = req.params.action;
+    if (action !== 'pausar' && action !== 'reanudar' && action !== 'archivar') {
+      res.status(400).json({ error: 'Acción inválida.' }); return;
+    }
+    try { res.json({ task: await agentTasks.change(req.params.id, req.params.taskId, action) }); }
+    catch (error) { res.status(400).json({ error: error instanceof Error ? error.message : 'No se pudo actualizar la tarea.' }); }
+  });
+
   adminRouter.post('/ai/agents/:id/apply', async (req, res) => {
     try {
       const proposalId = typeof req.body?.proposalId === 'string' ? req.body.proposalId : '';
@@ -923,25 +942,13 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     });
   });
 
-  const tesoreriaPermsPath = path.join(config.dataDir, 'tesoreria-permissions.json');
-  const readTesoreriaPerms = () => {
-    try {
-      if (!fs.existsSync(tesoreriaPermsPath)) return { members: {} as Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> };
-      return JSON.parse(fs.readFileSync(tesoreriaPermsPath, 'utf8')) as { members: Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> };
-    } catch {
-      return { members: {} as Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> };
-    }
-  };
-  const writeTesoreriaPerms = (data: unknown) => {
-    fs.mkdirSync(path.dirname(tesoreriaPermsPath), { recursive: true });
-    fs.writeFileSync(tesoreriaPermsPath, JSON.stringify(data, null, 2), 'utf8');
-  };
+  // Permisos de tesorería persistidos en Google Sheets (sin archivos locales).
 
   adminRouter.get('/tesoreria/users', (_req, res) => {
     res.json({ members: authService.listTesoreriaUsers() });
   });
 
-  adminRouter.put('/tesoreria/users', (req, res) => {
+  adminRouter.put('/tesoreria/users', async (req, res) => {
     const body = (req.body || {}) as { role?: string; displayName?: string; password?: string; enabled?: boolean };
     const result = authService.upsertTesoreriaUser({
       role: String(body.role || ''),
@@ -953,14 +960,15 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.status(400).json({ error: result.error || 'No se pudo guardar el acceso.' });
       return;
     }
+    if (!await flushAuthChanges(res)) return;
     res.json({ ok: true, members: authService.listTesoreriaUsers() });
   });
 
   adminRouter.get('/tesoreria/permissions', (_req, res) => {
-    res.json(readTesoreriaPerms());
+    res.json({ members: authService.getTesoreriaPermissionsMap() });
   });
 
-  adminRouter.put('/tesoreria/permissions', (req, res) => {
+  adminRouter.put('/tesoreria/permissions', async (req, res) => {
     const body = (req.body || {}) as { members?: Record<string, Partial<{ canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }>> };
     const input = body.members && typeof body.members === 'object' ? body.members : {};
     const clean: Record<string, { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }> = {};
@@ -968,15 +976,15 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const key = String(role || '').trim().slice(0, 80);
       if (!key) continue;
       clean[key] = {
-        canCreate: Boolean(perms?.canCreate),
-        canRead: Boolean(perms?.canRead),
-        canUpdate: Boolean(perms?.canUpdate),
-        canDelete: Boolean(perms?.canDelete),
+        canCreate: perms?.canCreate === true,
+        canRead: perms?.canRead === true,
+        canUpdate: perms?.canUpdate === true,
+        canDelete: perms?.canDelete === true,
       };
     }
-    const payload = { members: clean };
-    writeTesoreriaPerms(payload);
-    res.json(payload);
+    authService.setTesoreriaPermissions(clean);
+    if (!await flushAuthChanges(res)) return;
+    res.json({ members: authService.getTesoreriaPermissionsMap() });
   });
 
   adminRouter.get('/tesoreria/ingresos', async (_req, res) => {
@@ -1087,6 +1095,23 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar el PUC.' });
     }
   });
+  adminRouter.get('/tesoreria/libro-mayor', async (_req, res) => {
+    try {
+      res.json(await sheetsService.getTreasuryLibroMayor());
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo cargar el libro mayor.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/libro-mayor/generate', async (_req, res) => {
+    try {
+      const { report, respaldo } = await sheetsService.generateTreasuryLibroMayor();
+      res.json({ ...report, respaldo });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo generar el libro mayor.' });
+    }
+  });
+
   adminRouter.get('/tesoreria/presupuesto', async (req, res) => {
     const year = typeof req.query.anio === 'string' ? req.query.anio : '';
     if (!/^(19|20|21)\d{2}$/.test(year)) {
@@ -1197,6 +1222,68 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.status(201).json({ record });
     } catch (error) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo guardar el movimiento en el libro diario.' });
+    }
+  });
+
+  adminRouter.get('/tesoreria/notifications', async (_req, res) => {
+    try {
+      const notifications = await sheetsService.listTreasuryNotifications();
+      res.json({ notifications });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las notificaciones.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/notifications/check', async (_req, res) => {
+    try {
+      const result = await sheetsService.runTreasuryDailyVerification();
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo verificar la tesorería.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/notifications/:id/status', async (req, res) => {
+    const estado = req.body?.estado === 'aprobado' || req.body?.estado === 'rechazado' ? req.body.estado : null;
+    if (!estado) { res.status(400).json({ error: 'Estado inválido.' }); return; }
+    try {
+      const notification = await sheetsService.setTreasuryNotificationStatus(req.params.id, estado);
+      if (!notification) { res.status(404).json({ error: 'Notificación no encontrada.' }); return; }
+      res.json({ notification });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo actualizar la notificación.' });
+    }
+  });
+
+  adminRouter.get('/tesoreria/routing-proposals', async (_req, res) => {
+    try {
+      const proposals = await sheetsService.listTreasuryRoutingProposals();
+      res.json({ proposals });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar las propuestas.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/routing-proposals/generate', async (_req, res) => {
+    try {
+      const result = await sheetsService.generateTreasuryRoutingProposals();
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo revisar el Libro Diario.' });
+    }
+  });
+
+  adminRouter.post('/tesoreria/routing-proposals/:id/approve', async (req: AuthenticatedRequest, res) => {
+    try {
+      const target = req.body?.target === 'ingresos' || req.body?.target === 'gastos' ? req.body.target : undefined;
+      const result = await sheetsService.approveTreasuryRoutingProposal(req.params.id, req.adminUser || 'admin', target);
+      if (!result.ok) {
+        res.status(400).json({ error: result.error || 'No se pudo aprobar la propuesta.' });
+        return;
+      }
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'No se pudo aprobar la propuesta.' });
     }
   });
 
@@ -1314,10 +1401,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   app.use('/api/admin', adminRouter);
 
-  const uploadsDir = path.join(config.dataDir, 'uploads');
-  fs.mkdirSync(uploadsDir, { recursive: true });
-  app.use('/uploads', express.static(uploadsDir, { immutable: true, maxAge: '1d' }));
-
   // Vite/static serving is for the local server. Vercel serves the built SPA
   // separately and invokes this Express app through its /api function.
   if (includeFrontend) {
@@ -1327,8 +1410,9 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     });
     if (!config.isProd) {
       const { createServer: createViteServer } = await import('vite');
+      const hmrPort = Number(process.env.VITE_HMR_PORT);
       const vite = await createViteServer({
-        server: { middlewareMode: true },
+        server: { middlewareMode: true, ...(Number.isInteger(hmrPort) && hmrPort > 0 && hmrPort <= 65535 ? { hmr: { port: hmrPort } } : {}) },
         appType: 'spa',
       });
       app.use(vite.middlewares);

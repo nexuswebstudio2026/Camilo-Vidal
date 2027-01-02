@@ -4,9 +4,7 @@ import type { TreasuryNotification } from '../../../shared/types';
 import { useAuth } from '../../context/AuthContext';
 
 export function AdminNotificationsTab() {
-  const { authFetch, session } = useAuth();
-  const canCreate = session.kind !== 'tesoreria' || session.permissions?.canCreate === true;
-  const canUpdate = session.kind !== 'tesoreria' || session.permissions?.canUpdate === true;
+  const { authFetch } = useAuth();
   const [items, setItems] = useState<TreasuryNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -66,20 +64,20 @@ export function AdminNotificationsTab() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--text-ink)] flex items-center gap-2">
+          <h2 className="font-editorial text-2xl font-semibold text-[var(--text-ink)] flex items-center gap-2">
             <Bell className="w-6 h-6 text-[var(--brand-green)]" aria-hidden="true" /> Notificaciones
-          </h1>
+          </h2>
           <p className="text-sm text-[var(--text-muted)] mt-1">
             El auxiliar contable verifica las subpáginas/hojas de Tesorería y reporta si hubo movimientos por fecha (día). Puedes aceptar o rechazar cada notificación.
           </p>
         </div>
-        {canCreate && <button type="button" onClick={() => void runCheck()} disabled={busy} className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-[var(--border-hairline)] text-sm text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] disabled:opacity-50">
+        <button type="button" onClick={() => void runCheck()} disabled={busy} className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-[var(--border-hairline)] text-sm text-[var(--text-ink)] hover:bg-[var(--bg-elevated)] disabled:opacity-50">
           <RefreshCw className="w-4 h-4" aria-hidden="true" /> {busy ? 'Verificando...' : 'Verificar tesorería'}
-        </button>}
+        </button>
       </div>
 
-      {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
-      {message && <p role="status" className="text-sm text-[var(--brand-green)]">{message}</p>}
+      {error && <p className="text-sm text-[var(--status-error)]">{error}</p>}
+      {message && <p className="text-sm text-[var(--brand-green)]">{message}</p>}
 
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden">
         <div className="px-4 py-3 border-b border-[var(--border-hairline)]">
@@ -115,13 +113,13 @@ export function AdminNotificationsTab() {
                     <td className="px-4 py-3 text-[var(--text-ink)] min-w-[260px]">{n.detalle || '—'}</td>
                     <td className="px-4 py-3 text-[var(--text-muted)]">{n.estado}</td>
                     <td className="px-4 py-3 text-right">
-                      {n.estado === 'notificacion' && canUpdate ? (
+                      {n.estado === 'notificacion' ? (
                         <div className="inline-flex gap-2">
                           <button type="button" disabled={busy} onClick={() => void setStatus(n.id, 'aprobado')} className="px-2.5 py-1.5 rounded-md border border-[var(--border-hairline)] text-xs hover:bg-[var(--bg-canvas)] disabled:opacity-50">Aceptar</button>
                           <button type="button" disabled={busy} onClick={() => void setStatus(n.id, 'rechazado')} className="px-2.5 py-1.5 rounded-md border border-[var(--border-hairline)] text-xs hover:bg-[var(--bg-canvas)] disabled:opacity-50">Rechazar</button>
                         </div>
                       ) : (
-                        <span className="text-xs text-[var(--text-muted)]">{n.estado === 'notificacion' ? 'Pendiente' : n.resuelto_en ? `Resuelto: ${n.resuelto_en.slice(0,10)}` : 'Resuelto'}</span>
+                        <span className="text-xs text-[var(--text-muted)]">{n.resuelto_en ? `Resuelto: ${n.resuelto_en.slice(0,10)}` : 'Resuelto'}</span>
                       )}
                     </td>
                   </tr>

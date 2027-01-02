@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { resolveChristmasWindow } from '../../../shared/christmas';
 import type { PoliticalRecord, SheetsStatusInfo, SiteSettings } from '../../../shared/types';
 import { useAuth } from '../../context/AuthContext';
+import { socialHandleSummary } from '../../lib/social-handles';
 
 interface Props {
   records: PoliticalRecord[];
@@ -57,6 +58,7 @@ export function AdminOverviewTab({ records, sheetsStatus, settings, onSettingsSa
   }, [settings]);
 
   const publicCount = records.filter((r) => r.visibility === 'publica').length;
+  const socialSummary = socialHandleSummary(form.socialLinks);
   const privateCount = records.filter((r) => r.visibility === 'privada').length;
   const pendingCount = records.filter((r) =>
     r.status.toLowerCase().includes('pendiente')
@@ -162,6 +164,14 @@ export function AdminOverviewTab({ records, sheetsStatus, settings, onSettingsSa
           <h3 className="text-sm font-semibold text-[var(--text-ink)]">
             Enlaces editables a redes sociales
           </h3>
+          {socialSummary.differ && (
+            <p role="status" className="text-sm text-[var(--text-muted)]">
+              Los enlaces contienen distintos nombres de usuario. Revisa cada perfil antes de guardar.
+            </p>
+          )}
+          <p className="text-xs text-[var(--text-muted)]">
+            La comparación usa los nombres visibles en las URL y no comprueba la titularidad de las cuentas.
+          </p>
           <div className="space-y-3">
             {form.socialLinks.map((link, idx) => (
               <div
@@ -189,6 +199,13 @@ export function AdminOverviewTab({ records, sheetsStatus, settings, onSettingsSa
                     placeholder={link.network === 'WhatsApp' ? 'https://wa.me/573...' : 'https://...'}
                     className="w-full px-3 py-1.5 text-xs font-mono-tabular rounded border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-ink)]"
                   />
+                  {link.enabled && link.network !== 'WhatsApp' && (
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      {socialSummary.profiles.find((profile) => profile.network === link.network)?.handle
+                        ? `Usuario en el enlace: @${socialSummary.profiles.find((profile) => profile.network === link.network)?.handle}`
+                        : 'No se puede identificar el usuario desde este enlace.'}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}

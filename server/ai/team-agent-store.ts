@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { TEAM_AI_ROLES } from '../../shared/ai-team-roster.js';
+import { RETIRED_WEB_AGENT_IDS } from '../../shared/work-team-specialists.js';
 import type { AiAgentProfile } from '../../shared/types.js';
 
 export interface TeamSystemStore {
@@ -31,7 +32,7 @@ export class TeamAgentStore {
         byId.set(agent.id, agent);
       }
     }
-    if (!this.store.isSheetsConfigured()) return [...byId.values()];
+    if (!this.store.isSheetsConfigured()) return [...byId.values()].filter((agent) => !RETIRED_WEB_AGENT_IDS.has(agent.id));
     const legacy = await this.store.readSystemJson<AiAgentProfile[]>("ai_agents");
     const events = await this.store.listSystemJsonByPrefix<AgentEvent>(EVENT_PREFIX);
     if (legacy !== null && !Array.isArray(legacy)) throw new Error('Los perfiles guardados tienen un formato inválido.');
@@ -54,7 +55,7 @@ export class TeamAgentStore {
       if (value.profile === null) byId.delete(value.agentId);
       else byId.set(value.agentId, value.profile);
     }
-    return [...byId.values()];
+    return [...byId.values()].filter((agent) => !RETIRED_WEB_AGENT_IDS.has(agent.id));
   }
 
   async save(profile: AiAgentProfile | null, agentId: string): Promise<void> {

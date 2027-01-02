@@ -261,7 +261,6 @@ export function BoardRoundtable() {
     {error && <p role="alert" className="rounded-lg border border-[var(--status-error)] p-3 text-sm text-[var(--status-error)]">{error}</p>}
     <section className="space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4">
       <h2 className="text-lg font-semibold text-[var(--text-ink)]">Acuerdos y ejecución</h2>
-      <Link className="text-sm text-[var(--brand-green)] underline" to="/dashboard/equipos/autonomia">Abrir autonomía de equipos</Link>
       <p className="text-sm text-[var(--text-muted)]">Cada reunión finalizada genera un acta. Los acuerdos aprobados se asignan al gerente de Desarrollo Web. Las tareas sin un proceso conectado quedan pendientes de implementación.</p>
       <button type="button" className={primary} disabled={executionBusy || busy} onClick={() => void executeApproved()}>
         <RotateCcw className="size-4" /> {executionBusy ? 'Ejecutando acuerdos…' : 'Ejecutar y reintentar acuerdos'}

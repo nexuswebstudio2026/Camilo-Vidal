@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -37,13 +36,14 @@ export interface ServerConfig {
     libroDiarioSheetName: string;
     pucSheetName: string;
     tesoreriaNotificationsSheetName: string;
+    libroMayorSheetName: string;
     serviceAccountEmail: string | null;
     privateKey: string | null;
   };
   dataDir: string;
 }
 
-function resolveSessionSecret(dataDir: string): { secret: string; fromEnv: boolean } {
+function resolveSessionSecret(): { secret: string; fromEnv: boolean } {
   const envSecret = process.env.SESSION_SECRET?.trim();
   if (envSecret && envSecret.length >= 16) {
     return { secret: envSecret, fromEnv: true };
@@ -63,27 +63,18 @@ function resolveSessionSecret(dataDir: string): { secret: string; fromEnv: boole
     return { secret: derived, fromEnv: false };
   }
 
-  fs.mkdirSync(dataDir, { recursive: true });
-  const secretFile = path.join(dataDir, '.session-secret');
-  if (fs.existsSync(secretFile)) {
-    const saved = fs.readFileSync(secretFile, 'utf8').trim();
-    if (saved.length >= 32) {
-      return { secret: saved, fromEnv: false };
-    }
-  }
-  const generated = crypto.randomBytes(32).toString('hex');
-  fs.writeFileSync(secretFile, generated, { mode: 0o600 });
-  return { secret: generated, fromEnv: false };
+  // Último recurso en memoria (no persistente). En producción se recomienda SESSION_SECRET.
+  return { secret: crypto.randomBytes(32).toString('hex'), fromEnv: false };
 }
 
 export function loadServerConfig(): ServerConfig {
-  // Vercel's function bundle is read-only. Use its writable temporary area for
-  // per-instance caches; Google Sheets remains the durable data source.
+  // Sin almacenamiento local persistente: en Vercel se usa /tmp solo como caché efímera.
+  // Los datos durables viven en Google Sheets y los archivos en Google Drive.
   const dataDir = process.env.VERCEL
     ? path.join(os.tmpdir(), 'camilo-vidal')
     : path.resolve(process.cwd(), 'data');
   const port = Number(process.env.PORT) || 3000;
-  const session = resolveSessionSecret(dataDir);
+  const session = resolveSessionSecret();
   const vercelHostname = process.env.VERCEL
     ? process.env.VERCEL_ENV === 'production'
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
@@ -166,6 +157,7 @@ export function loadServerConfig(): ServerConfig {
       libroDiarioSheetName: process.env.GOOGLE_SHEETS_LIBRO_DIARIO_SHEET_NAME?.trim() || 'Libro Diario',
       pucSheetName: process.env.GOOGLE_SHEETS_PUC_SHEET_NAME?.trim() || 'PUC',
       tesoreriaNotificationsSheetName: process.env.GOOGLE_SHEETS_NOTIFICACIONES_SHEET_NAME?.trim() || 'Notificaciones',
+      libroMayorSheetName: process.env.GOOGLE_SHEETS_LIBRO_MAYOR_SHEET_NAME?.trim() || 'Libro Mayor y de Balances',
       serviceAccountEmail,
       privateKey: privateKey ? privateKey.replace(/\\n/g, '\n') : null,
     },

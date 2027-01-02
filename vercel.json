@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/app.ts": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/proyectos/:excluded(ganapro|1)",
