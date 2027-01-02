@@ -126,7 +126,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     () => sheetsService.getServiceAccountAccessToken(),
   );
   const auditorService = new AuditorService(config);
-  const aiAgentsService = new AiAgentsService(config);
+  const aiAgentsService = new AiAgentsService(config, sheetsService);
   const automationsService = new AutomationsService(config, sheetsService, auditorService);
 
   const envAdmin = authService.getEnvAdminForSheetSync();
@@ -768,52 +768,51 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.status(201).json({ report: result.report });
   });
 
-  adminRouter.get('/ai/agents', (_req, res) => {
-    res.json({ agents: aiAgentsService.listAgents(), openAiAvailable: aiAgentsService.isProviderConfigured(), provider: 'OpenAI', model: aiAgentsService.getModel() });
+  adminRouter.get('/ai/agents', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      res.json({ agents: await aiAgentsService.listAgents(), openAiAvailable: aiAgentsService.isProviderConfigured(), provider: 'OpenAI', model: aiAgentsService.getModel() });
+    } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudieron cargar los agentes.' }); }
   });
 
-  adminRouter.post('/ai/agents', (req, res) => {
-    const agent = aiAgentsService.saveAgent({
-      name: String(req.body?.name || ''),
-      description: String(req.body?.description || ''),
-      instructions: String(req.body?.instructions || ''),
-      trainingMaterial: String(req.body?.trainingMaterial || ''),
-    });
-    if (!agent) { res.status(400).json({ error: 'Revisa el nombre, la descripción y las instrucciones del agente.' }); return; }
-    res.status(201).json({ agent });
+  adminRouter.post('/ai/agents', async (req, res) => {
+    try {
+      const agent = await aiAgentsService.saveAgent({ name: String(req.body?.name || ''), description: String(req.body?.description || ''), instructions: String(req.body?.instructions || ''), trainingMaterial: String(req.body?.trainingMaterial || '') });
+      if (!agent) { res.status(400).json({ error: 'Revisa el nombre, la descripción y las instrucciones del agente.' }); return; }
+      res.status(201).json({ agent });
+    } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo guardar el agente.' }); }
   });
 
-  adminRouter.put('/ai/agents/:id', (req, res) => {
-    const agent = aiAgentsService.saveAgent({
-      name: String(req.body?.name || ''),
-      description: String(req.body?.description || ''),
-      instructions: String(req.body?.instructions || ''),
-      trainingMaterial: String(req.body?.trainingMaterial || ''),
-    }, req.params.id);
-    if (!agent) { res.status(400).json({ error: 'No se encontró el agente o faltan datos requeridos.' }); return; }
-    res.json({ agent });
+  adminRouter.put('/ai/agents/:id', async (req, res) => {
+    try {
+      const agent = await aiAgentsService.saveAgent({ name: String(req.body?.name || ''), description: String(req.body?.description || ''), instructions: String(req.body?.instructions || ''), trainingMaterial: String(req.body?.trainingMaterial || '') }, req.params.id);
+      if (!agent) { res.status(400).json({ error: 'No se encontró el agente o faltan datos requeridos.' }); return; }
+      res.json({ agent });
+    } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo guardar el agente.' }); }
   });
 
-  adminRouter.delete('/ai/agents/:id', (req, res) => {
-    if (!aiAgentsService.deleteAgent(req.params.id)) { res.status(404).json({ error: 'Agente no encontrado.' }); return; }
-    res.json({ ok: true });
+  adminRouter.delete('/ai/agents/:id', async (req, res) => {
+    try {
+      if (!await aiAgentsService.deleteAgent(req.params.id)) { res.status(400).json({ error: 'El agente no existe o pertenece al equipo fijo.' }); return; }
+      res.json({ ok: true });
+    } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo eliminar el agente.' }); }
   });
 
   adminRouter.post('/ai/agents/:id/run', async (req, res) => {
     try {
       const result = await aiAgentsService.runAgent(req.params.id, String(req.body?.task || ''));
       res.json(result);
-    } catch (error) {
-      res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo ejecutar el agente.' });
-    }
+    } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo ejecutar el agente.' }); }
   });
 
-  adminRouter.post('/ai/agents/:id/apply', (req, res) => {
-    const proposalId = typeof req.body?.proposalId === 'string' ? req.body.proposalId : '';
-    if (!proposalId) { res.status(400).json({ error: 'Selecciona una propuesta de código válida.' }); return; }
-    const result = aiAgentsService.applyCodeProposal(req.params.id, proposalId);
-    if (!result.ok) { res.status(400).json({ error: result.error || 'No se pudo aplicar la propuesta.' }); return; }
-    res.json({ ok: true, files: result.files || [] });
+  adminRouter.post('/ai/agents/:id/apply', async (req, res) => {
+    try {
+      const proposalId = typeof req.body?.proposalId === 'string' ? req.body.proposalId : '';
+      if (!proposalId) { res.status(400).json({ error: 'Selecciona una propuesta de código válida.' }); return; }
+      const result = await aiAgentsService.applyCodeProposal(req.params.id, proposalId);
+      if (!result.ok) { res.status(400).json({ error: result.error || 'No se pudo aplicar la propuesta.' }); return; }
+      res.json({ ok: true, files: result.files || [] });
+    } catch (error) { res.status(503).json({ error: error instanceof Error ? error.message : 'No se pudo aplicar la propuesta.' }); }
   });
 
   // Tesorería

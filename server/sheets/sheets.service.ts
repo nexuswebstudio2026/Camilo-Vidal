@@ -109,6 +109,7 @@ export class SheetsRepositoryService {
   private resolvedRecordsSheetName: string | null = null;
   private readonly cacheTtlMs = 60_000; // 60s cache to avoid hitting Google Sheets quota on every public read
   private systemSheetEnsured = false;
+  private systemSheetPending: Promise<string> | null = null;
 
   constructor(private readonly config: ServerConfig) {
     this.ensureStoreInitialized();
@@ -135,6 +136,13 @@ export class SheetsRepositoryService {
   }
 
   private async ensureSystemSheet(token?: string): Promise<string> {
+    if (!this.systemSheetPending) {
+      this.systemSheetPending = this.ensureSystemSheetInternal(token).finally(() => { this.systemSheetPending = null; });
+    }
+    return this.systemSheetPending;
+  }
+
+  private async ensureSystemSheetInternal(token?: string): Promise<string> {
     const { spreadsheetId } = this.config.googleSheets;
     if (!spreadsheetId) throw new Error('Falta GOOGLE_SHEETS_SPREADSHEET_ID.');
     const auth = token ?? await this.getServiceAccountAccessToken();
@@ -196,6 +204,21 @@ export class SheetsRepositoryService {
     } catch {
       throw new Error('El registro de configuración almacenado contiene JSON inválido.');
     }
+  }
+
+  async listSystemJsonByPrefix<T>(prefix: string): Promise<Array<{ key: string; value: T }>> {
+    if (!this.isSheetsConfigured()) throw new Error('Google Sheets no está configurado.');
+    const token = await this.ensureSystemSheet();
+    const { spreadsheetId } = this.config.googleSheets;
+    const range = encodeURIComponent("'" + SYSTEM_SHEET_NAME + "'!A2:C");
+    const response = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(spreadsheetId!) + "/values/" + range, {
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (!response.ok) throw new Error("No se pudieron leer los perfiles guardados (HTTP " + response.status + ").");
+    const body = await response.json() as { values?: string[][] };
+    return (body.values || []).filter((row) => String(row[0] || "").startsWith(prefix)).map((row) => ({
+      key: String(row[0]), value: JSON.parse(String(row[1])) as T,
+    }));
   }
 
   async writeSystemJson(key: string, value: unknown): Promise<void> {
