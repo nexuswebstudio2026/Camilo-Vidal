@@ -24,8 +24,9 @@ export function AiRolePanel({ module }: { module: string }) {
         const response = await authFetch(`/api/admin/ai/agents?catalog=team-v2&ts=${Date.now()}`, { cache: 'no-store' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'No se pudo consultar el agente.');
-        const found = (data.agents as AiAgentProfile[] | undefined)?.find((item) => item.id === id);
-        if (!found) throw new Error('Este perfil de IA todavía no está disponible en el servidor.');
+        const agents: AiAgentProfile[] = Array.isArray(data.agents) ? data.agents : [];
+        const found = agents.find((item) => item.id === id);
+        if (!found) throw new Error(`Este perfil de IA todavía no está disponible. ID solicitado: ${id || 'sin asignar'}. Perfiles recibidos: ${agents.length}.`);
         if (active) { setAgent(found); setAvailable(Boolean(data.openAiAvailable)); }
       } catch (reason) {
         if (active) setError(reason instanceof Error ? reason.message : 'Error consultando el agente.');
