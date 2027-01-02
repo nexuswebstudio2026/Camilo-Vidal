@@ -21,7 +21,7 @@ export function AiRolePanel({ module }: { module: string }) {
     setLoading(true); setAgent(null); setError(''); setAnswer(''); setTask(''); setConsent(false);
     void (async () => {
       try {
-        const response = await authFetch('/api/admin/ai/agents?catalog=team-v1', { cache: 'no-store' });
+        const response = await authFetch(`/api/admin/ai/agents?catalog=team-v2&ts=${Date.now()}`, { cache: 'no-store' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'No se pudo consultar el agente.');
         const found = (data.agents as AiAgentProfile[] | undefined)?.find((item) => item.id === id);
